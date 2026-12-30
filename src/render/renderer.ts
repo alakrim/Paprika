@@ -206,6 +206,8 @@ export class Renderer {
   }
   /** A part died: hide it without rebuilding the chunk. */
   hidePart(i: number) { const s = this.partSlot.get(i); if (!s) return; const a = s.geo.attributes.iScl as THREE.InstancedBufferAttribute; (a.array as Float32Array).fill(0, s.slot * 3, s.slot * 3 + 3); a.addUpdateRange(s.slot * 3, 3); a.needsUpdate = true; }
+  /** A part was rebuilt. */
+  showPart(i: number) { const s = this.partSlot.get(i); const p = this.realm.parts; if (!s) { const k = this.key(p.pos[i * 3], p.pos[i * 3 + 2]), c = this.chunks.get(k); if (c) { this.dropChunk(c); this.chunks.delete(k); } return; } const a = s.geo.attributes.iScl as THREE.InstancedBufferAttribute; (a.array as Float32Array).set(p.scl.subarray(i * 3, i * 3 + 3), s.slot * 3); a.addUpdateRange(s.slot * 3, 3); a.needsUpdate = true; }
   /** Blacken a part (burning building). */
   charPart(i: number) { const s = this.partSlot.get(i); const p = this.realm.parts; for (let c = 0; c < 3; c++) p.col[i * 4 + c] *= 0.35; if (!s) return; const a = s.geo.attributes.iCol as THREE.InstancedBufferAttribute; for (let c = 0; c < 3; c++) (a.array as Uint8Array)[s.slot * 4 + c] = p.col[i * 4 + c]; a.addUpdateRange(s.slot * 4, 4); a.needsUpdate = true; }
   /** New parts were appended to the realm at runtime (construction). */

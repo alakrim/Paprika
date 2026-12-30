@@ -1,0 +1,173 @@
+// Pure data: creatures, weapons, goods, skills, factions, names.
+import { Rng } from '../core/math';
+import type { Look, WeaponKind } from '../render/bodies';
+
+// ------------------------------------------------------------------ factions
+export interface FactionDef { id: string; name: string; color: number; lawful: boolean; desc: string }
+export const FACTIONS: Record<string, FactionDef> = {
+  crown: { id: 'crown', name: 'The Auren Crown', color: 0xc8a040, lawful: true, desc: 'Keeps the roads, the peace and most of your money.' },
+  salt: { id: 'salt', name: 'The Salt Compact', color: 0x4a8aa0, lawful: true, desc: 'Merchant princes. Everything has a price; they wrote the list.' },
+  korr: { id: 'korr', name: 'The Korr Holds', color: 0xc86a30, lawful: true, desc: 'Mountain-born. They remember every debt, in stone.' },
+  chain: { id: 'chain', name: 'The Gilded Chain', color: 0xa02a2a, lawful: false, desc: 'Slavers of the red desert.' },
+  leaves: { id: 'leaves', name: 'The Court of Leaves', color: 0x5a9a5a, lawful: true, desc: 'The forest, and those who speak for it.' },
+  horn: { id: 'horn', name: 'The Horn Clans', color: 0x9a6a3a, lawful: false, desc: 'Nomads. Nobody owns a gorrak twice.' },
+  fen: { id: 'fen', name: 'The Fenfolk', color: 0x6a8a6a, lawful: false, desc: 'Small, patient, and always counting you.' },
+  gull: { id: 'gull', name: 'The Free Crews', color: 0x5a6a8a, lawful: false, desc: 'Pirates, by the unkind.' },
+  crows: { id: 'crows', name: "Crow's Banner", color: 0x3a3a44, lawful: false, desc: 'Deserters who found a second trade.' },
+  cinder: { id: 'cinder', name: 'The Cinder Faith', color: 0xd04a20, lawful: true, desc: 'They wait for what sleeps beneath the Crown of fire.' },
+  free: { id: 'free', name: 'Free Folk', color: 0x9a9a88, lawful: true, desc: 'No banner, no master.' },
+  beast: { id: 'beast', name: 'The Wild', color: 0x5a5a4a, lawful: false, desc: '' },
+  undead: { id: 'undead', name: 'The Unquiet', color: 0x7a8a9a, lawful: false, desc: '' },
+  player: { id: 'player', name: 'Your Company', color: 0xd8482a, lawful: false, desc: 'Whoever follows you.' },
+};
+/** starting relations -100..100 */
+export const RELATIONS: [string, string, number][] = [
+  ['crown', 'salt', 25], ['crown', 'korr', 20], ['crown', 'chain', -30], ['crown', 'leaves', -5], ['crown', 'horn', -20], ['crown', 'crows', -80], ['crown', 'gull', -55], ['crown', 'cinder', 0], ['crown', 'fen', 5], ['crown', 'free', 30],
+  ['salt', 'chain', 10], ['salt', 'gull', -45], ['salt', 'korr', 30], ['salt', 'crows', -60], ['salt', 'free', 30], ['salt', 'fen', 10], ['salt', 'horn', -10],
+  ['korr', 'chain', -40], ['korr', 'crows', -50], ['korr', 'cinder', -20], ['korr', 'free', 20], ['korr', 'horn', 0],
+  ['chain', 'horn', -90], ['chain', 'free', -45], ['chain', 'fen', -60], ['chain', 'leaves', -60], ['chain', 'crows', 10], ['chain', 'gull', 5], ['chain', 'cinder', 5],
+  ['leaves', 'horn', 10], ['leaves', 'crows', -50], ['leaves', 'fen', 30], ['leaves', 'cinder', -35], ['leaves', 'free', 10],
+  ['horn', 'crows', -30], ['horn', 'free', 5], ['horn', 'gull', 0], ['fen', 'crows', -40], ['free', 'crows', -60], ['free', 'gull', -10], ['free', 'cinder', 10], ['gull', 'crows', 10],
+];
+export const RACES: Record<string, { name: string; skin: number[]; hair: number[]; scale: [number, number]; stout: number; hp: number; dmg: number; speed: number; look: Partial<Look> }> = {
+  human: { name: 'human', skin: [0xd8b090, 0xb98a6a, 0x8a5c40, 0xc89c78], hair: [0x3a2a20, 0x6a4a2c, 0xb08a4a, 0x8a8480, 0x1c1816], scale: [0.95, 1.06], stout: 1, hp: 1, dmg: 1, speed: 1, look: {} },
+  durn: { name: 'durn', skin: [0xc89878, 0xa87858, 0xb08468], hair: [0x8a3a1c, 0x5a3a24, 0x9a9490, 0x2c2420], scale: [0.8, 0.88], stout: 1.32, hp: 1.35, dmg: 1.12, speed: 0.88, look: { beard: true } },
+  sylfen: { name: 'sylfen', skin: [0xd8c8a8, 0xb8a888, 0xa0b098], hair: [0xd8d0b8, 0x6a7a4a, 0x3a4a40, 0xb87a4a], scale: [1.06, 1.16], stout: 0.88, hp: 0.9, dmg: 1.05, speed: 1.12, look: { ears: true } },
+  gorrak: { name: 'gorrak', skin: [0x7a5844, 0x5c4436, 0x8a6a50], hair: [0x2a201a, 0x4a3020], scale: [1.18, 1.34], stout: 1.26, hp: 1.6, dmg: 1.35, speed: 0.98, look: { horns: true } },
+  ashen: { name: 'ashen', skin: [0x6a6462, 0x55504e, 0x7a7470], hair: [0xb8b0a8, 0x1c1a19, 0xc85a2a], scale: [0.98, 1.08], stout: 0.95, hp: 1, dmg: 1.12, speed: 1, look: { glow: 0xff7a2a } },
+  fenling: { name: 'fenling', skin: [0x8a9a6a, 0x7a8a72, 0x9aa080], hair: [0x3a4a30, 0x5a5a3a], scale: [0.64, 0.74], stout: 1.02, hp: 0.7, dmg: 0.8, speed: 1.1, look: { ears: true, glow: 0xc8e070 } },
+};
+
+// ------------------------------------------------------------------ names
+const SYL: Record<string, [string[], string[]]> = {
+  human: [['Al', 'Bren', 'Cor', 'Dav', 'El', 'Fen', 'Gar', 'Hal', 'Is', 'Jor', 'Ket', 'Lor', 'Mar', 'Ned', 'Os', 'Per', 'Ros', 'Sel', 'Tam', 'Wil', 'Yor', 'Mir', 'Ana', 'Bea'], ['ric', 'na', 'an', 'eth', 'wyn', 'ock', 'a', 'is', 'en', 'da', 'ford', 'mund', 'la', 'ara', 'in', 'ette', 'o', 'us']],
+  durn: [['Bru', 'Dag', 'Gro', 'Hul', 'Kaz', 'Mog', 'Orm', 'Skar', 'Tor', 'Und', 'Vig', 'Bol', 'Hild', 'Rag'], ['dak', 'na', 'rik', 'mund', 'a', 'gar', 'dis', 'bur', 'ek', 'olt', 'var', 'hild']],
+  sylfen: [['Ae', 'Ili', 'Lua', 'Nyr', 'Oro', 'Syl', 'Tha', 'Vae', 'Yse', 'Ela', 'Fae', 'Mir'], ['riel', 'wen', 'nor', 'las', 'thir', 'dra', 'mere', 'viel', 'sha', 'ros', 'lin']],
+  gorrak: [['Gra', 'Kho', 'Mur', 'Oru', 'Rha', 'Tro', 'Urg', 'Zha', 'Bhur', 'Dro'], ['kh', 'ma', 'gul', 'rak', 'sha', 'dun', 'vok', 'nar', 'tha', 'zu']],
+  ashen: [['Cin', 'Em', 'Ash', 'Sol', 'Ver', 'Pyr', 'Kael', 'Sere', 'Ign'], ['der', 'ra', 'ith', 'an', 'ius', 'ael', 'ora', 'eth']],
+  fenling: [['Bib', 'Nix', 'Pog', 'Quil', 'Tik', 'Wub', 'Mip', 'Zil', 'Fliss', 'Dob'], ['ble', 'a', 'wick', 'it', 'ko', 'nit', 'lo', 'sy', 'er']],
+};
+const EPI = ['Ashhand', 'of the Ford', 'Saltborn', 'Nine-Fingers', 'the Quiet', 'Oakwright', 'Marsh', 'Copperlane', 'Thorn', 'the Younger', 'Vane', 'Harrow', 'Pell', 'Stonesong', 'Crane', 'Embery', 'Holloway', 'Rook', 'Tarn', 'Wick', 'Barrow', 'Sedge', 'Quill', 'Fallow'];
+export const makeName = (r: Rng, race: string) => { const [a, b] = SYL[race] ?? SYL.human; return `${r.pick(a)}${r.pick(b)} ${r.pick(EPI)}`; };
+export const TOWN_A = ['New ', 'Little ', 'High ', 'Far ', 'Last ', 'Good ', '']; export const TOWN_B = ['Haven', 'Harrow', 'Amber', 'Thistle', 'Copper', 'Lark', 'Ember', 'Willow', 'Stone', 'Fox', 'Barley', 'Raven']; export const TOWN_C = ['field', 'stead', 'reach', 'well', 'hollow', 'bridge', 'watch', 'garden', 'rest', 'croft'];
+
+// ------------------------------------------------------------------ creatures
+export interface Species { body: string; name: string; hp: number; dmg: number; speed: number; reach: number; size: number; radius: number; height: number; scale: number; skin: number; cloth?: number; cloth2?: number; weapon?: WeaponKind; glow?: number; faction: string; xp: number; aggro: number; flee?: boolean; poise: number; wind: number; cool: number; swing?: number[]; loot: [string, number][]; robe?: boolean; hood?: boolean; ranged?: string; fire?: boolean; smash?: number; human?: boolean }
+const sp = (s: Partial<Species> & Pick<Species, 'body' | 'name' | 'hp' | 'dmg' | 'speed' | 'xp'>): Species => ({ reach: 1.5, size: 1, radius: 0.45, height: 1.2, scale: 1, skin: 0x5c4a3a, faction: 'beast', aggro: 15, poise: 12, wind: 0.42, cool: 1.5, loot: [], ...s });
+export const SPECIES: Record<string, Species> = {
+  wolf: sp({ body: 'wolf', name: 'Greyback', hp: 42, dmg: 9, speed: 7.4, xp: 14, skin: 0x6a6660, loot: [['hide', 0.7], ['meat', 0.8]] }),
+  boar: sp({ body: 'boar', name: 'Thorn Boar', hp: 70, dmg: 13, speed: 6.2, xp: 16, skin: 0x5a4232, poise: 26, aggro: 8, loot: [['hide', 0.6], ['meat', 1]] }),
+  deer: sp({ body: 'deer', name: 'Roe', hp: 28, dmg: 2, speed: 8.4, xp: 5, skin: 0x8a6440, flee: true, aggro: 16, height: 1.6, loot: [['meat', 1], ['hide', 0.8]] }),
+  ox: sp({ body: 'ox', name: 'Hauler', hp: 160, dmg: 14, speed: 3.4, xp: 5, skin: 0x5a4636, aggro: 0, height: 1.7, radius: 0.8, loot: [['meat', 1], ['hide', 1]] }),
+  rat: sp({ body: 'rat', name: 'Cellar Rat', hp: 16, dmg: 5, speed: 5.5, xp: 5, skin: 0x4a4440, scale: 0.95, height: 0.5, poise: 4, loot: [['meat', 0.2]] }),
+  spider: sp({ body: 'spider', name: 'Weaver', hp: 48, dmg: 11, speed: 5.6, xp: 18, skin: 0x3a3238, poise: 14, loot: [['silk', 0.7], ['venom', 0.4]] }),
+  scorpion: sp({ body: 'scorpion', name: 'Sandtail', hp: 74, dmg: 16, speed: 4.6, xp: 22, skin: 0x8a5a34, poise: 24, reach: 2.1, scale: 1.15, loot: [['venom', 0.6], ['chitin', 0.7]] }),
+  crab: sp({ body: 'crab', name: 'Tidecrawler', hp: 85, dmg: 13, speed: 3.6, xp: 16, skin: 0xa85a40, poise: 40, aggro: 9, loot: [['meat', 1], ['chitin', 0.6]] }),
+  bat: sp({ body: 'bat', name: 'Duskwing', hp: 18, dmg: 6, speed: 6.6, xp: 7, skin: 0x3a3036, poise: 3, height: 2, loot: [['hide', 0.2]] }),
+  wisp: sp({ body: 'wisp', name: 'Marsh Light', hp: 26, dmg: 10, speed: 4.6, xp: 16, skin: 0x7af0c0, glow: 0x7af0c0, faction: 'undead', poise: 3, height: 2, reach: 9, ranged: 'wisp', cool: 2.4, loot: [['ember', 0.5]] }),
+  drake: sp({ body: 'drake', name: 'Ash Drake', hp: 190, dmg: 24, speed: 6.0, xp: 60, skin: 0x5a3a34, glow: 0xff7a2a, poise: 60, scale: 1.35, radius: 0.8, height: 1.8, reach: 2.6, ranged: 'fire', cool: 2.0, fire: true, smash: 25, loot: [['scale', 1], ['ember', 0.8], ['meat', 1]] }),
+  skeleton: sp({ body: 'skeleton', name: 'Restless', hp: 46, dmg: 12, speed: 3.8, xp: 18, skin: 0xcfc4a8, cloth: 0x4a4236, cloth2: 0x3a342c, weapon: 'sword', glow: 0x7ad0e0, faction: 'undead', poise: 10, reach: 1.9, swing: [0, 1, 2], loot: [['bone', 0.8], ['coin', 0.5]] }),
+  wraith: sp({ body: 'wraith', name: 'Hollow', hp: 80, dmg: 19, speed: 4.4, xp: 38, skin: 0x2a3038, cloth: 0x262c36, cloth2: 0x1c222c, weapon: 'greatsword', glow: 0x9ae0ff, faction: 'undead', poise: 30, reach: 2.4, robe: true, hood: true, swing: [0, 3], scale: 1.18, loot: [['ember', 0.9], ['coin', 0.6]] }),
+  golem: sp({ body: 'golem', name: 'Stone Warden', hp: 420, dmg: 38, speed: 2.7, xp: 110, skin: 0x6a6c72, cloth: 0x5a5c62, cloth2: 0x4c4e55, weapon: 'none', glow: 0xffa030, poise: 160, scale: 1.75, radius: 1.0, height: 3.2, reach: 3.2, wind: 0.75, cool: 2.4, swing: [2, 0], smash: 90, loot: [['ore', 1], ['gem', 0.6], ['ember', 1]] }),
+  ogre: sp({ body: 'ogre', name: 'Mire Ogre', hp: 340, dmg: 34, speed: 3.6, xp: 90, skin: 0x6a7450, cloth: 0x4a3a28, cloth2: 0x3a2e20, weapon: 'hammer', poise: 110, scale: 1.6, radius: 0.95, height: 3, reach: 3.3, wind: 0.65, cool: 2.1, swing: [2, 0, 3], smash: 70, loot: [['meat', 1], ['coin', 1], ['gem', 0.3]] }),
+  troll: sp({ body: 'troll', name: 'Frost Troll', hp: 390, dmg: 36, speed: 4.4, xp: 105, skin: 0x8a9aa8, cloth: 0x6a7884, cloth2: 0x5a6672, weapon: 'none', glow: 0x9ad8ff, poise: 90, scale: 1.7, radius: 0.95, height: 3.1, reach: 2.9, wind: 0.5, cool: 1.7, swing: [0, 1, 2], smash: 60, loot: [['hide', 1], ['gem', 0.5]] }),
+  wyrm: sp({ body: 'wyrm', name: 'Wyrm', hp: 1700, dmg: 60, speed: 6.4, xp: 900, skin: 0x5a2c24, glow: 0xff5a1a, poise: 400, scale: 2.2, radius: 1.8, height: 4, reach: 6.5, wind: 0.8, cool: 2.2, ranged: 'fire', fire: true, smash: 160, aggro: 40, loot: [['scale', 1], ['gem', 1], ['ember', 1]] }),
+  titan: sp({ body: 'titan', name: 'The Walking Hill', hp: 6000, dmg: 90, speed: 1.9, xp: 2500, skin: 0x55544e, glow: 0x7ae0b0, faction: 'titan', poise: 2000, scale: 1.25, radius: 5, height: 12, reach: 9, wind: 1.3, cool: 4.5, smash: 500, aggro: 0, loot: [['gem', 1], ['ember', 1], ['ore', 1]] }),
+  bandit: sp({ body: 'human', name: 'Bandit', human: true, hp: 60, dmg: 11, speed: 4.6, xp: 20, faction: 'crows', reach: 1.9, swing: [0, 1, 2], loot: [['coin', 1], ['bread', 0.5]] }),
+  slaver: sp({ body: 'human', name: 'Chain Hand', human: true, hp: 75, dmg: 13, speed: 4.5, xp: 26, faction: 'chain', reach: 1.9, swing: [0, 1, 4], loot: [['coin', 1], ['shackle', 0.5]] }),
+  cultist: sp({ body: 'human', name: 'Cinder Zealot', human: true, hp: 58, dmg: 13, speed: 4.4, xp: 24, faction: 'undead', reach: 1.9, swing: [0, 4], loot: [['ember', 0.7], ['coin', 0.6]] }),
+};
+
+// ------------------------------------------------------------------ weapons & goods
+export interface WeaponDef { kind: WeaponKind; name: string; dmg: number; speed: number; reach: number; arc: number; poise: number; stam: number; swings: number[]; heavy: number; struct: number }
+export const WEAPONS: Record<string, WeaponDef> = {
+  none: { kind: 'none', name: 'Fists', dmg: 6, speed: 1.35, reach: 1.4, arc: 1.2, poise: 6, stam: 6, swings: [4, 4, 1], heavy: 2, struct: 0.3 },
+  dagger: { kind: 'dagger', name: 'Dagger', dmg: 11, speed: 1.55, reach: 1.5, arc: 1.5, poise: 7, stam: 7, swings: [0, 1, 4, 4], heavy: 4, struct: 0.2 },
+  sword: { kind: 'sword', name: 'Sword', dmg: 17, speed: 1.1, reach: 2.1, arc: 2.0, poise: 14, stam: 11, swings: [0, 1, 2], heavy: 3, struct: 0.5 },
+  axe: { kind: 'axe', name: 'Axe', dmg: 21, speed: 0.95, reach: 2.0, arc: 1.7, poise: 20, stam: 13, swings: [0, 2, 1], heavy: 2, struct: 1.6 },
+  spear: { kind: 'spear', name: 'Spear', dmg: 16, speed: 1.12, reach: 3.0, arc: 0.7, poise: 12, stam: 10, swings: [4, 4, 0], heavy: 3, struct: 0.4 },
+  hammer: { kind: 'hammer', name: 'Hammer', dmg: 27, speed: 0.76, reach: 2.2, arc: 1.7, poise: 42, stam: 17, swings: [0, 2], heavy: 2, struct: 4 },
+  greatsword: { kind: 'greatsword', name: 'Greatsword', dmg: 29, speed: 0.78, reach: 2.8, arc: 2.3, poise: 32, stam: 16, swings: [0, 1, 2], heavy: 3, struct: 1.6 },
+  staff: { kind: 'staff', name: 'Staff', dmg: 12, speed: 1.05, reach: 2.4, arc: 1.7, poise: 11, stam: 9, swings: [0, 1, 4], heavy: 3, struct: 0.4 },
+};
+export interface Item { id: string; name: string; kind: 'weapon' | 'armor' | 'charm' | 'use' | 'good' | 'key'; weapon?: string; tier: number; power?: number; value: number; desc: string; color?: number; fx?: Partial<Stats>; heal?: number; mana?: number; n?: number; burn?: number }
+export interface Stats { hp: number; stam: number; mana: number; dmg: number; magic: number; armor: number; crit: number; speed: number; leech: number; fire: number; storm: number; stone: number; regen: number; luck: number }
+export const GOODS: Record<string, Omit<Item, 'id' | 'tier'>> = {
+  bread: { name: 'Traveller’s Bread', kind: 'use', value: 4, heal: 25, desc: 'Dense enough to stop a knife. Has done so.' },
+  meat: { name: 'Raw Meat', kind: 'use', value: 5, heal: 14, desc: 'Better near a fire.' },
+  salve: { name: 'Red Salve', kind: 'use', value: 24, heal: 70, desc: 'Paprika, tallow, and something the alchemist will not name.' },
+  draught: { name: 'Ember Draught', kind: 'use', value: 28, mana: 60, desc: 'Restores focus. Tastes like a struck match.' },
+  hide: { name: 'Hide', kind: 'good', value: 7, desc: 'Sells anywhere people get cold.' }, silk: { name: 'Weaver Silk', kind: 'good', value: 16, desc: 'Still faintly sticky.' }, venom: { name: 'Venom Sac', kind: 'good', value: 18, desc: 'Handle by the edges.' }, chitin: { name: 'Chitin', kind: 'good', value: 11, desc: 'Armour that grew.' }, bone: { name: 'Old Bone', kind: 'good', value: 3, desc: 'It turns, slightly, to face north.' }, scale: { name: 'Drake Scale', kind: 'good', value: 60, desc: 'Warm to the touch, always.' }, ore: { name: 'Ore', kind: 'good', value: 12, desc: 'Heavy, honest.' }, gem: { name: 'Uncut Gem', kind: 'good', value: 85, desc: 'Someone bled for this.' }, ember: { name: 'Ember Shard', kind: 'good', value: 30, desc: 'A splinter of whatever the shrines are made of.' }, shackle: { name: 'Broken Shackle', kind: 'good', value: 9, desc: 'The Horn Clans pay double.' }, cloth: { name: 'Bolt of Cloth', kind: 'good', value: 14, desc: 'Saltmere blue.' }, herb: { name: 'Bitterleaf', kind: 'good', value: 6, desc: 'Grows where someone was forgiven.' },
+};
+const PRE: [string, Partial<Stats>, number][] = [['Kind', { regen: 1.2 }, 0x8ac088], ['Cinder', { fire: 0.2 }, 0xff7a3a], ['Weeping', { leech: 0.05 }, 0x9a4a5a], ['Thunder-touched', { storm: 0.2 }, 0x9ac8ff], ['Patient', { crit: 0.1 }, 0xc8c8d8], ['Mountain', { stone: 0.2, armor: 4 }, 0x9a9488], ['Hungry', { dmg: 0.12 }, 0xc85a4a], ['Salt-worn', { luck: 0.15 }, 0x7ab0b8], ['Moonlit', { magic: 0.15 }, 0xb8c8f0], ['Fleet', { speed: 0.06 }, 0xd8d080]];
+const NOUN: Record<string, string[]> = { sword: ['Longtooth', 'Oathblade', 'Sabre', 'Sword'], greatsword: ['Greatsword', 'Kingcutter', 'Slab'], axe: ['Hatchet', 'Bearded Axe', 'Woodsorrow'], hammer: ['Maul', 'Bell-Hammer', 'Mason’s Regret'], spear: ['Spear', 'Boarpike', 'Long Answer'], dagger: ['Knife', 'Stiletto', 'Whisper'], staff: ['Staff', 'Crook', 'Lantern-Rod'] };
+const ARM = ['Patched Coat', 'Boiled Leathers', 'Ringmail', 'Warden Plate', 'Relic Plate'], CHM = ['Copper Ring', 'Bone Charm', 'Glass Eye', 'Reliquary', 'Star-Iron Seal'];
+export function rollItem(r: Rng, tier: number, kind?: 'weapon' | 'armor' | 'charm'): Item {
+  tier = Math.max(1, Math.min(5, Math.round(tier + r.range(-0.6, 0.6)))); const k = kind ?? r.weighted([['weapon', 5], ['armor', 3], ['charm', 2]] as const); const n = tier >= 4 ? 2 : r.chance(0.25 + tier * 0.18) ? 1 : 0; const px = r.shuffle([...PRE]).slice(0, n); const fx: Partial<Stats> = {}; for (const p of px) for (const [a, v] of Object.entries(p[1])) (fx as any)[a] = ((fx as any)[a] ?? 0) + (v as number) * (0.7 + tier * 0.2);
+  const pre = px.map((p) => p[0]).join(' '), id = 'i' + Math.floor(r.next() * 1e9).toString(36), color = px[0]?.[2] ?? [0xa7adb8, 0xb0b6c0, 0xc0b8a0, 0xd8b868, 0xff9a5a][tier - 1];
+  if (k === 'weapon') { const w = r.pick(Object.keys(NOUN)); return { id, kind: 'weapon', weapon: w, tier, power: +(1 + (tier - 1) * 0.42 + r.range(0, 0.15)).toFixed(2), name: `${pre} ${r.pick(NOUN[w])}`.trim(), value: Math.round(22 * tier ** 1.9 * (1 + n * 0.5)), desc: '', color, fx }; }
+  if (k === 'armor') { fx.armor = (fx.armor ?? 0) + Math.round(5 + tier * 6 + r.range(0, 4)); if (tier > 2) fx.hp = 10 * tier; return { id, kind: 'armor', tier, name: `${pre} ${ARM[tier - 1]}`.trim(), value: Math.round(20 * tier ** 1.9 * (1 + n * 0.5)), desc: '', color: [0x6a4a34, 0x5a4a3a, 0x7a7e88, 0x9a9ea8, 0xd8b868][tier - 1], fx }; }
+  if (!Object.keys(fx).length) { const p = r.pick(PRE); Object.assign(fx, p[1]); } return { id, kind: 'charm', tier, name: `${pre} ${CHM[tier - 1]}`.trim(), value: Math.round(26 * tier ** 1.8 * (1 + n * 0.4)), desc: '', color, fx };
+}
+export const good = (id: string, n = 1): Item => ({ id, tier: 1, n, ...GOODS[id] });
+
+// ------------------------------------------------------------------ skills
+export type Branch = 'blade' | 'ember' | 'stone' | 'storm' | 'veil' | 'bond';
+export const BRANCH: Record<Branch, { name: string; color: number; motto: string }> = {
+  blade: { name: 'Blade', color: 0xd8d0c0, motto: 'The oldest argument.' }, ember: { name: 'Ember', color: 0xff6a2a, motto: 'What burns remembers.' }, stone: { name: 'Stone', color: 0xc0a070, motto: 'The ground has opinions.' },
+  storm: { name: 'Storm', color: 0x7ab8ff, motto: 'Ask the sky nicely.' }, veil: { name: 'Veil', color: 0xb88af0, motto: 'Be elsewhere.' }, bond: { name: 'Bond', color: 0x8ad07a, motto: 'Nobody survives alone.' },
+};
+export interface Skill { id: string; branch: Branch; name: string; desc: string; tier: number; x: number; req: string[]; active?: boolean; cd?: number; cost?: number; glyph: string; max: number; fx?: Partial<Stats> }
+const S = (id: string, branch: Branch, tier: number, x: number, glyph: string, name: string, desc: string, req: string[] = [], o: Partial<Skill> = {}): Skill => ({ id, branch, tier, x, glyph, name, desc, req, max: o.active ? 3 : 3, ...o });
+export const SKILLS: Skill[] = [
+  // blade
+  S('edge', 'blade', 0, 0, '/', 'Whetted Edge', '+7% weapon damage per rank.', [], { fx: { dmg: 0.07 } }),
+  S('lunge', 'blade', 1, -1, '>', 'Lunge', 'Burst forward through everything in the way.', ['edge'], { active: true, cd: 5, cost: 14 }),
+  S('whirl', 'blade', 1, 1, '@', 'Whirl', 'A full turn that pulls the grass with it. Hits all around, breaks light cover.', ['edge'], { active: true, cd: 7, cost: 18 }),
+  S('wind', 'blade', 2, 0, '~', 'Second Wind', '+12 stamina and faster recovery per rank.', ['edge'], { fx: { stam: 12 } }),
+  S('riposte', 'blade', 2, -1, '\\', 'Riposte', 'After a well-timed dodge your next blow lands for +60% per rank.', ['lunge']),
+  S('reaper', 'blade', 3, 1, '%', 'Red Harvest', 'Kills restore 5 health per rank.', ['whirl']),
+  S('sky', 'blade', 4, 0, 'X', 'Skysplitter', 'Throw a crescent that carves through men, trees and walls.', ['wind', 'riposte'], { active: true, cd: 14, cost: 34 }),
+  // ember
+  S('kindle', 'ember', 0, 0, '*', 'Kindle', 'Hurl a fireball. Sets grass, trees and houses alight. Mind the wind.', [], { active: true, cd: 2.2, cost: 12 }),
+  S('heat', 'ember', 1, -1, ':', 'Inner Heat', '+10% fire damage per rank; you burn less.', ['kindle'], { fx: { fire: 0.1 } }),
+  S('wave', 'ember', 1, 1, '^', 'Flame Wave', 'A rolling fan of fire in front of you.', ['kindle'], { active: true, cd: 9, cost: 26 }),
+  S('brand', 'ember', 2, -1, '+', 'Emberbrand', 'Weapon hits have an 18% chance per rank to ignite.', ['heat']),
+  S('phoenix', 'ember', 3, -1, 'Y', 'Ashes, Again', 'Once per rest, rise from a killing blow in a burst of flame.', ['brand'], { max: 1 }),
+  S('mana', 'ember', 2, 1, 'o', 'Banked Coals', '+14 focus per rank.', ['wave'], { fx: { mana: 14 } }),
+  S('meteor', 'ember', 4, 0, '#', 'Meteor', 'Call down a burning stone. Leaves a crater where there used to be something.', ['mana', 'heat'], { active: true, cd: 26, cost: 55 }),
+  // stone
+  S('hide', 'stone', 0, 0, '0', 'Stoneskin', '+5 armour and +10 health per rank.', [], { fx: { armor: 5, hp: 10 } }),
+  S('quake', 'stone', 1, -1, '=', 'Quake', 'Slam the ground. Staggers everyone, cracks walls, dents the earth.', ['hide'], { active: true, cd: 9, cost: 24 }),
+  S('wall', 'stone', 1, 1, 'H', 'Raise Earth', 'Pull a rampart out of the ground. It stays.', ['hide'], { active: true, cd: 12, cost: 22 }),
+  S('heft', 'stone', 2, -1, 'M', 'Heft', '+10% stone damage; blows stagger more and break structures faster.', ['quake'], { fx: { stone: 0.1 } }),
+  S('boulder', 'stone', 3, 1, 'O', 'Boulder', 'Tear a rock from the ground and throw it. Real mass, real consequences.', ['wall'], { active: true, cd: 8, cost: 26 }),
+  S('root', 'stone', 2, 1, 'T', 'Rooted', 'Standing still, take 8% less damage per rank.', ['wall']),
+  S('ruin', 'stone', 4, 0, 'V', 'Undermine', 'Open the earth in a long line. What stands on it, falls.', ['heft', 'boulder'], { active: true, cd: 28, cost: 55 }),
+  // storm
+  S('spark', 'storm', 0, 0, 'z', 'Spark', 'Lightning that jumps between enemies. Loves water and wet ground.', [], { active: true, cd: 3, cost: 13 }),
+  S('gale', 'storm', 1, -1, '"', 'Gale', 'A wall of wind: throws people, turns arrows, drives fire where you point it.', ['spark'], { active: true, cd: 8, cost: 18 }),
+  S('static', 'storm', 1, 1, ';', 'Static', '+10% storm damage per rank.', ['spark'], { fx: { storm: 0.1 } }),
+  S('rain', 'storm', 2, 0, "'", 'Call Rain', 'Bring the weather in. Puts out fires, soaks everything, strengthens storm.', ['gale', 'static'], { active: true, cd: 60, cost: 30 }),
+  S('quick', 'storm', 3, -1, 'i', 'Quickened', '+4% movement speed per rank.', ['gale'], { fx: { speed: 0.04 } }),
+  S('conduct', 'storm', 3, 1, 'w', 'Conductor', 'Lightning jumps to 2 more targets per rank.', ['static']),
+  S('thunder', 'storm', 4, 0, 'W', 'Thunderfall', 'The sky strikes nine times around you.', ['rain'], { active: true, cd: 24, cost: 50 }),
+  // veil
+  S('blink', 'veil', 0, 0, '.', 'Blink', 'Step through the world. Leaves outlines of who you were a moment ago.', [], { active: true, cd: 3.2, cost: 10 }),
+  S('soft', 'veil', 1, -1, ',', 'Soft Steps', 'Enemies notice you 15% later per rank.', ['blink']),
+  S('double', 'veil', 1, 1, '&', 'Shade', 'Leave a double behind. They will believe it for a while.', ['blink'], { active: true, cd: 14, cost: 22 }),
+  S('eye', 'veil', 2, -1, 'e', 'Keen Eye', '+5% critical chance per rank.', ['soft'], { fx: { crit: 0.05 } }),
+  S('echo', 'veil', 2, 1, '(', 'Echoes', 'Your afterimages strike when you do.', ['double']),
+  S('hush', 'veil', 3, 0, '_', 'Hush', 'Vanish for a few breaths. The next strike is a certain critical.', ['eye'], { active: true, cd: 20, cost: 24 }),
+  S('thousand', 'veil', 4, 0, 'N', 'Nowhere, Everywhere', 'Strike every enemy in sight, one blink each.', ['hush', 'echo'], { active: true, cd: 30, cost: 50 }),
+  // bond
+  S('voice', 'bond', 0, 0, 'v', 'Steady Voice', 'People like you a little more. Better prices, easier recruits.', []),
+  S('company', 'bond', 1, -1, 'c', 'Company', '+1 companion per rank.', ['voice']),
+  S('mend', 'bond', 1, 1, 'u', 'Mend', 'Heal yourself and everyone beside you.', ['voice'], { active: true, cd: 16, cost: 28 }),
+  S('rally', 'bond', 2, -1, 'P', 'Rally', 'A shout: allies hit harder and stop being afraid.', ['company'], { active: true, cd: 22, cost: 22 }),
+  S('breaker', 'bond', 2, 1, '8', 'Chainbreaker', 'Freed captives join you and fight. +12% damage against slavers per rank.', ['mend']),
+  S('blood', 'bond', 3, 0, 'd', 'Shared Blood', 'Companions gain +15% health and damage per rank.', ['rally', 'breaker']),
+  S('call', 'bond', 4, 0, 'A', 'The Long Call', 'Something very old hears you, and comes walking.', ['blood'], { active: true, cd: 120, cost: 60 }),
+];
+export const SKILL: Record<string, Skill> = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
+export const xpFor = (lv: number) => Math.round(60 * Math.pow(lv, 1.55));

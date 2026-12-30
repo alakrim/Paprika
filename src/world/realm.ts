@@ -203,6 +203,39 @@ export class Realm {
         if (l) l.push(i); else this.cells.set(k, [i]);
       }
   }
+  private all = new Map<number, number[]>();
+  /** Every part (including roofs and trim) by 8 m cell of its centre: used by explosions, fire and collapse. */
+  indexAll(i: number) {
+    const k = this.ck(Math.floor(this.parts.pos[i * 3] / 8), Math.floor(this.parts.pos[i * 3 + 2] / 8));
+    const l = this.all.get(k);
+    if (l) l.push(i); else this.all.set(k, [i]);
+  }
+  forAll(x: number, z: number, r: number, fn: (i: number) => void) {
+    const p = this.parts;
+    for (let cz = Math.floor((z - r) / 8); cz <= Math.floor((z + r) / 8); cz++)
+      for (let cx = Math.floor((x - r) / 8); cx <= Math.floor((x + r) / 8); cx++) {
+        const l = this.all.get(this.ck(cx, cz));
+        if (l) for (const i of l) if (!(p.flags[i] & F.DEAD)) fn(i);
+      }
+  }
+  /** Add part i to every index (runtime construction). */
+  index(i: number) { this.indexPart(i); this.indexAll(i); }
+  /** World-space half extents of a part's bounding box. */
+  halfExt(i: number, out: [number, number, number]) {
+    const q = this.parts.quat, s = this.parts.scl, a = i * 4, b = i * 3;
+    const x = q[a], y = q[a + 1], z = q[a + 2], w = q[a + 3], hx = s[b] / 2, hy = s[b + 1] / 2, hz = s[b + 2] / 2;
+    out[0] = Math.abs(1 - 2 * (y * y + z * z)) * hx + Math.abs(2 * (x * y - w * z)) * hy + Math.abs(2 * (x * z + w * y)) * hz;
+    out[1] = Math.abs(2 * (x * y + w * z)) * hx + Math.abs(1 - 2 * (x * x + z * z)) * hy + Math.abs(2 * (y * z - w * x)) * hz;
+    out[2] = Math.abs(2 * (x * z - w * y)) * hx + Math.abs(2 * (y * z + w * x)) * hy + Math.abs(1 - 2 * (x * x + y * y)) * hz;
+    return out;
+  }
+  /** World-space centre of a part (its origin is the base). */
+  centre(i: number, out: [number, number, number]) {
+    const q = this.parts.quat, a = i * 4, b = i * 3, h = this.parts.scl[b + 1] / 2;
+    const x = q[a], y = q[a + 1], z = q[a + 2], w = q[a + 3];
+    out[0] = this.parts.pos[b] + 2 * (x * y - w * z) * h; out[1] = this.parts.pos[b + 1] + (1 - 2 * (x * x + z * z)) * h; out[2] = this.parts.pos[b + 2] + 2 * (y * z + w * x) * h;
+    return out;
+  }
   indexTree(i: number) {
     const k = this.ck(Math.floor(this.trees.x[i] / CELL), Math.floor(this.trees.z[i] / CELL));
     const l = this.treeCells.get(k);

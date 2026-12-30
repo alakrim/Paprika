@@ -60,7 +60,7 @@ export async function generateWorld(progress: Progress = () => {}, only?: string
   };
   growWilds(r, roads, mask, near);
   await progress('Walking every path once', 0.88);
-  for (let i = 0; i < r.parts.n; i++) r.indexPart(i);
+  for (let i = 0; i < r.parts.n; i++) r.index(i);
   if (!only) r.bakeNav();
   await progress('Waking the people', 0.96);
   return { over: r, roads };
@@ -99,7 +99,7 @@ export function generateCave(id: string): Realm {
     for (let b = -2; b <= 2 && !near; b++) for (let a = -2; a <= 2; a++) { const q = (j + b) * n + i + a; if (q >= 0 && q < n * n && r.kind[q] !== GROUND.void.id && r.kind[q] !== GROUND.cliff.id) { near = true; break; } }
     if (near) r.kind[k] = GROUND.cliff.id;
   }
-  for (let i = 0; i < r.parts.n; i++) r.indexPart(i);
+  for (let i = 0; i < r.parts.n; i++) r.index(i);
   r.bakeNav();
   // solid rock blocks walking even where the slope test is ambiguous
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (r.kind[j * n + i] === GROUND.void.id) r.nav[j * n + i] = 1;
