@@ -138,6 +138,7 @@ export class Realm {
   parts = new PartStore(4096);
   lights: LightDef[] = [];
   spots: Spot[] = [];
+  smokes: { x: number; y: number; z: number; bld: number; part: number }[] = [];
   trees: TreeStore = { n: 0, x: new Float32Array(1024), y: new Float32Array(1024), z: new Float32Array(1024), s: new Float32Array(1024), yaw: new Float32Array(1024), kind: new Uint8Array(1024), state: new Uint8Array(1024) };
   private cells = new Map<number, number[]>();
   private treeCells = new Map<number, number[]>();

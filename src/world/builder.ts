@@ -2,6 +2,7 @@
 //   TerrainKit (t) - sculpt & paint the ground, runs first
 //   Builder    (b) - place geometry, props, lights and gameplay spots, runs second
 // Coordinates are local metres: +x east, +z south, origin at the location centre.
+import { Shell, seedAt, shell, tint, trimmings } from './facade';
 import { clamp, lerp, Rng, sat, segDist, smooth, smoothPath, TAU, vnoise } from '../core/math';
 import { GROUND, GroundName, MATS, MatName } from './materials';
 import { F, NOWATER, Realm, SHAPE_ID, ShapeName, SpotKind, TREE_ID, TreeKind } from './realm';
@@ -329,6 +330,9 @@ export class Builder {
     this.r.lights.push({ x: this.wx(x, z), y: this.f.y + y, z: this.wz(x, z), r: r / 255, g: g / 255, b: b / 255, power, radius, flicker: o.flicker ?? 0.2, night: o.night ?? false, bld: this.bld, part: o.part ?? -1 });
   }
 
+  /** chimney smoke rises from here while someone is home */
+  smoke(x: number, y: number, z: number) { this.r.smokes.push({ x: this.wx(x, z), y: this.f.y + y, z: this.wz(x, z), bld: this.bld, part: this.r.parts.n - 1 }); }
+
   // ------------------------------------------------------------ gameplay spots
   spot(kind: SpotKind, x: number, z: number, data: Record<string, any> = {}, y = 0, yaw = 0) {
     const X = this.wx(x, z), Z = this.wz(x, z);
@@ -456,9 +460,11 @@ export class Builder {
   shelf(x: number, z: number, yaw = 0, books = false) { this.at(x, z, yaw, () => { this.box('wood', 0, 0, 0, 1.6, 2.0, 0.4, { color: 0x4a3220 }); for (let i = 0; i < 3; i++) this.box(books ? 'paper' : 'cloth', 0, 0.3 + i * 0.6, 0.12, 1.4, 0.36, 0.3, { solid: false, color: books ? this.rng.pick([0x7a3a2a, 0x3a5a4a, 0x8a7040]) : this.rng.pick([0x8a6a4a, 0x5a6a5a]) }); }); }
   stall(x: number, z: number, yaw = 0, color = 0x8a2f2a, goods: 'food' | 'cloth' | 'metal' | 'potion' = 'food') {
     this.at(x, z, yaw, () => {
-      for (const a of [-1, 1]) for (const c of [-1, 1]) this.box('wood', a * 1.4, 0, c * 0.9, 0.12, c > 0 ? 2.1 : 2.6, 0.12, { solid: false });
-      this.box('plank', 0, 0, 0.5, 2.8, 0.85, 0.8);
-      this.part('box', 'cloth', 0, 2.3, 0, 3.2, 0.08, 2.4, { pitch: 0.24, color, solid: false });
+      const q = seedAt(this.f.x, this.f.z), pc = 0x5a4230; for (const a of [-1, 1]) for (const c of [-1, 1]) this.box('wood', a * 1.4, -0.1, c * 0.9, 0.11, c > 0 ? 2.2 : 2.7, 0.11, { solid: false, color: tint(pc, q.range(0.8, 1.2)), roll: q.range(-0.03, 0.03) });
+      this.box('plank', 0, 0, 0.5, 2.8, 0.85, 0.8); this.box('plank', 0, 0.84, 0.5, 3.0, 0.07, 1.0, { ghost: true, color: 0x7a5c40 }); this.beam('wood', [-1.5, 2.55, -0.9], [1.5, 2.6, -0.9], 0.1, { color: pc }); this.beam('wood', [-1.5, 2.08, 0.9], [1.5, 2.05, 0.9], 0.1, { color: pc });
+      // striped canvas, sagging between its poles, with a cut fringe
+      const n = 7, w = 3.3 / n; for (let i = 0; i < n; i++) { const x = -1.65 + (i + 0.5) * w, dip = 0.10 * Math.sin((Math.PI * (i + 0.5)) / n), c = i % 2 ? color : tint(0xb8a888, q.range(0.9, 1)); this.part('box', 'cloth', x, 2.33 - dip, 0, w + 0.01, 0.05, 2.35, { pitch: 0.235, color: c, solid: false }); this.cloth(x, 1.76 - dip, 1.16, w, 0.32 + (i % 2 ? 0.05 : 0), c, { ghost: true }); }
+      if (q.chance(0.6)) { this.crate(1.9, 0.2, q.range(0.45, 0.65), 0); this.sphere('cloth', 1.95, 0.32, 0.95, 0.32, { ghost: true, color: 0x9a845c }); } if (q.chance(0.5)) for (let i = 0; i < 4; i++) this.beam('rope', [-1 + i * 0.6, 2.45, -0.6], [-1 + i * 0.6, 1.95, -0.6], 0.03, { ghost: true }), this.part('sphere', 'leather', -1 + i * 0.6, 1.7, -0.6, 0.16, 0.3, 0.16, { ghost: true, color: q.pick([0x8a5a3a, 0xa87a4a, 0x7a3a2c]) });
       for (let i = 0; i < 5; i++) {
         const gx = -1.1 + i * 0.55;
         if (goods === 'food') this.sphere('leaf', gx, 0.98, 0.5, 0.17, { solid: false, color: this.rng.pick([0xb8442a, 0xc8903a, 0x6a8a3a, 0x9a5a7a]) });
@@ -569,15 +575,19 @@ export class Builder {
     const R = o.r ?? 3, h = o.h ?? 12, mat = o.mat ?? 'stone', col = o.color ?? MATS[mat].color;
     this.at(x, z, o.yaw ?? 0, () => {
       const sh: ShapeName = o.square ? 'box' : 'cyl';
-      this.part(sh, mat, 0, -2, 0, R * 2.25, 3, R * 2.25, { color: shade(col, 0.85) });
-      this.part(sh, mat, 0, 0.9, 0, R * 2, h - 0.9, R * 2, { color: col });
-      this.part(sh, mat, 0, h - 1, 0, R * 2.3, 0.8, R * 2.3, { color: shade(col, 1.1), solid: false });
+      const q = seedAt(this.f.x, this.f.z), rim = (n: number, rr: number, fn: (x: number, z: number, a: number) => void) => { for (let i = 0; i < n; i++) { const a = ((i + 0.5) / n) * TAU, k = o.square ? 1 / Math.max(Math.abs(Math.sin(a)), Math.abs(Math.cos(a))) : 1; fn(Math.sin(a) * rr * k, Math.cos(a) * rr * k, o.square ? Math.round(a / (Math.PI / 2)) * (Math.PI / 2) : a); } };
+      this.part(sh, mat, 0, -2, 0, R * 2.3, 2.7, R * 2.3, { color: shade(col, 0.85) }); this.part(sh, mat, 0, 0.6, 0, R * 2.14, 0.7, R * 2.14, { color: shade(col, 0.92), solid: false });
+      this.part(sh, mat, 0, 0.6, 0, R * 2, h - 0.6, R * 2, { color: col }); if (h > 9) this.part(sh, mat, 0, h * 0.52, 0, R * 2.08, 0.28, R * 2.08, { color: shade(col, 1.12), solid: false });
+      rim(Math.round(R * 5), R * 1.06, (x, z, a) => this.box(mat, x, h - 1.75, z, 0.34, 0.8, R * 0.24, { yaw: a, color: shade(col, 0.9), ghost: true })); // corbels
+      this.part(sh, mat, 0, h - 1, 0, R * 2.34, 0.8, R * 2.34, { color: shade(col, 1.1), solid: false });
+      if (o.square) for (const a of [-1, 1]) for (const c of [-1, 1]) { this.part('taper', mat, a * R * 0.98, -1, c * R * 0.98, 1.15, h * 0.55 + 1, 1.15, { solid: false, color: shade(col, 0.95) }); for (let y = 0.8; y < h - 2; y += 1.15) this.box(mat, a * (R - 0.2), y, c * (R - 0.2), y % 2.3 < 1.15 ? 0.95 : 0.62, 0.52, y % 2.3 < 1.15 ? 0.62 : 0.95, { ghost: true, color: shade(col, q.range(0.95, 1.2)) }); }
+      for (let i = 0; i < R * 5; i++) { const a = q.range(0, TAU), rr = q.range(0.5, 1.1), k = o.square ? 1 / Math.max(Math.abs(Math.sin(a)), Math.abs(Math.cos(a))) : 1, x = Math.sin(a) * R * 1.15 * k, z = Math.cos(a) * R * 1.15 * k; this.part('rock', mat, x, this.g(x, z) - rr * 0.35, z, rr * 1.2, rr, rr, { yaw: a * 7, ghost: true, color: shade(col, q.range(0.7, 1)) }); }
       const rm = o.roofMat ?? 'slate', rc = o.roofColor ?? MATS[rm].color, top = o.top ?? 'cone';
       if (top === 'cone') this.part(o.square ? 'pyramid' : 'cone', rm, 0, h - 0.2, 0, R * 2.5, R * 2.1, R * 2.5, { color: rc, solid: false });
       if (top === 'spire') this.part(o.square ? 'pyramid' : 'cone', rm, 0, h - 0.2, 0, R * 2.4, R * 4.6, R * 2.4, { color: rc, solid: false });
       if (top === 'dome') this.dome(rm, 0, h - 0.2, 0, R * 1.12, R * 1.2, { color: rc, solid: false });
       if (top === 'crenel') { const n = o.square ? 12 : 10; for (let i = 0; i < n; i++) { const a = (i / n) * TAU; const k = o.square ? 1 / Math.max(Math.abs(Math.sin(a)), Math.abs(Math.cos(a))) : 1; this.box(mat, Math.sin(a) * R * k * 1.02, h - 0.2, Math.cos(a) * R * k * 1.02, 0.8, 0.9, 0.8, { yaw: o.square ? 0 : a, color: col, solid: false }); } }
-      if (o.windows !== false) for (let f = 3; f < h - 2; f += 3.6) for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU + (o.square ? 0 : f); this.box('glow', Math.sin(a) * R, f, Math.cos(a) * R, 0.55, 1.1, 0.16, { yaw: a, night: true, color: o.lit ?? 0xffb45a, ghost: true }); }
+      if (o.windows !== false) for (let f = 3; f < h - 2; f += 3.6) for (let i = 0; i < 4; i++) { const a = (i / 4) * TAU + (o.square ? 0 : f); this.box('glow', Math.sin(a) * R, f, Math.cos(a) * R, 0.55, 1.1, 0.16, { yaw: a, night: true, color: o.lit ?? 0xffb45a, ghost: true }); this.box(mat, Math.sin(a) * (R + 0.05), f - 0.2, Math.cos(a) * (R + 0.05), 1.0, 0.2, 0.3, { yaw: a, color: shade(col, 1.15), ghost: true }); this.box(mat, Math.sin(a) * (R + 0.04), f + 1.1, Math.cos(a) * (R + 0.04), 1.05, 0.26, 0.26, { yaw: a, color: shade(col, 1.15), ghost: true }); }
       if (o.flag !== undefined) { const t = h + (top === 'spire' ? R * 4.4 : top === 'cone' ? R * 2 : R); this.box('wood', 0, t - 0.4, 0, 0.1, 3, 0.1, { solid: false }); this.cloth(0.85, t + 1.2, 0, 1.6, 1, o.flag); }
     });
   }
@@ -592,6 +602,8 @@ export class Builder {
         let hh = h;
         if (o.ruin) { if (this.rng.chance(o.ruin * 0.35)) { this.rocks(x, z, 2, 3, 0.4, 1, mat); continue; } hh = h * (1 - o.ruin * this.rng.range(0, 0.8)); }
         this.box(mat, x, y - 1.2, z, t, hh + 1.2, l + 0.05, { yaw, color: shade(col, this.rng.range(0.94, 1.06)), walk: true });
+        { const q = seedAt(this.wx(x, z), this.wz(x, z)), S = Math.sin(yaw), C = Math.cos(yaw); this.box(mat, x, y - 1.2, z, t * 1.26, 2.1 + q.range(0, 0.4), l + 0.05, { yaw, color: shade(col, 0.88), solid: false }); if (!o.ruin) { if (h > 3.5) this.box(mat, x, y + hh - 0.42, z, t + 0.34, 0.26, l + 0.05, { yaw, color: shade(col, 1.14), solid: false }); if (h > 4.5) for (const s of [-1, 1]) if ((k + (s > 0 ? 1 : 0)) % 2 === 0) this.part('taper', mat, x + C * s * t * 0.62, y - 1, z - S * s * t * 0.62, 0.95, h * 0.72 + 1, 1.25, { yaw, solid: false, color: shade(col, 0.95) }); }
+          for (let i = 0; i < 3; i++) { const s = q.chance(0.5) ? 1 : -1, e = q.range(-0.5, 0.5) * l, r = q.range(0.4, 0.95), X = x + S * e + C * s * t * 0.68, Z = z + C * e - S * s * t * 0.68; this.part('rock', mat, X, this.g(X, Z) - r * 0.35, Z, r * 1.2, r, r, { yaw: e * 9, ghost: true, color: shade(col, q.range(0.7, 1)) }); } }
         if (o.crenel !== false && !o.ruin) for (const q of [-0.25, 0.25]) this.box(mat, x + Math.sin(yaw) * q * l + Math.cos(yaw) * t * 0.36, y + hh, z + Math.cos(yaw) * q * l - Math.sin(yaw) * t * 0.36, t * 0.3, 0.8, l * 0.28, { yaw, color: col, solid: false });
       }
     }
@@ -690,43 +702,18 @@ export class Builder {
         this.box(bm, 0, lo - 0.6, 0, w + 0.5, fy - lo + 0.6, d + 0.5, { walk: true, solid: true });
         if (fy > 0.45) this.stairs(0, d / 2 + 0.25 + fy * 0.8, 0, 1.8, fy * 1.6, fy, bm, 0);
         this.box('plank', 0, fy, 0, w - 0.3, 0.04, d - 0.3, { solid: false, ghost: true, color: 0x5c4028 });
-        const T = 0.28, door = 1.5, top = fy + H * floors;
-        // walls
-        const seg = (x: number, z: number, sx: number, sz: number, y = fy, sy = top - fy) => this.box(wall, x, y, z, sx, sy, sz, { color: wc });
-        seg(0, -d / 2 + T / 2, w, T); seg(-w / 2 + T / 2, 0, T, d - T * 2); seg(w / 2 - T / 2, 0, T, d - T * 2);
-        const side = (w - door) / 2;
-        seg(-(door + side) / 2, d / 2 - T / 2, side, T); seg((door + side) / 2, d / 2 - T / 2, side, T);
-        seg(0, d / 2 - T / 2, door, T, fy + 2.15, top - fy - 2.15);
-        // timber frame
-        if (o.frame !== null) {
-          const fm = o.frame ?? 'darkwood', fc = o.frameColor;
-          for (const a of [-1, 1]) for (const b of [-1, 1]) this.box(fm, a * (w / 2 - 0.05), fy, b * (d / 2 - 0.05), 0.3, top - fy, 0.3, { solid: false, color: fc });
-          for (let f = 1; f <= floors; f++) for (const b of [-1, 1]) { this.box(fm, 0, fy + H * f - 0.25, b * (d / 2), w + 0.1, 0.22, 0.18, { solid: false, color: fc }); this.box(fm, b * (w / 2), fy + H * f - 0.25, 0, 0.18, 0.22, d + 0.1, { solid: false, color: fc }); }
-          for (const a of [-1, 1]) this.box(fm, a * (door / 2 + 0.1), fy, d / 2 + 0.03, 0.18, 2.2, 0.16, { solid: false, color: fc });
-        }
-        // windows
-        if (o.windows !== false) {
-          const lit = o.lit ?? 0xffb45a;
-          for (let f = 0; f < floors; f++) {
-            const y = fy + H * f + 1.05;
-            const nx = Math.max(1, Math.round(w / 3.2)), nz = Math.max(1, Math.round(d / 3.2));
-            for (let i = 0; i < nx; i++) {
-              const x = -w / 2 + (w * (i + 0.5)) / nx;
-              if (this.rng.chance(0.85)) this.box('glow', x, y, -d / 2, 0.8, 1.0, 0.12, { night: true, color: lit, ghost: true });
-              if ((f > 0 || Math.abs(x) > door / 2 + 0.6) && this.rng.chance(0.9)) this.box('glow', x, y, d / 2, 0.8, 1.0, 0.12, { night: true, color: lit, ghost: true });
-            }
-            for (let i = 0; i < nz; i++) { const z = -d / 2 + (d * (i + 0.5)) / nz; for (const s of [-1, 1]) if (this.rng.chance(0.85)) this.box('glow', (s * w) / 2, y, z, 0.12, 1.0, 0.8, { night: true, color: lit, ghost: true }); }
-          }
-        }
+        const door = 1.5, top = fy + H * floors, q = seedAt(this.f.x, this.f.z);
+        const sh: Shell = { w, d, fy, H, floors, top, wall, wc, bm, door, o, lit: o.lit ?? 0xffb45a };
+        const jet = shell(this, sh, q), W = w + jet * 2, D = d + jet * 2;
         // roof
         const rh = o.roofH ?? Math.min(w, d) * 0.62, rf = o.roof ?? 'gable';
         const alongX = w >= d;
-        if (rf === 'gable') { this.part('gable', roofMat, 0, top, 0, (alongX ? w : d) + 1.1, rh, (alongX ? d : w) + 1.2, { yaw: alongX ? 0 : Math.PI / 2, color: rc, solid: false }); }
-        if (rf === 'hip') this.part('hip', roofMat, 0, top, 0, (alongX ? w : d) + 1.1, rh, (alongX ? d : w) + 1.1, { yaw: alongX ? 0 : Math.PI / 2, color: rc, solid: false });
+        if (rf === 'gable') this.part('gable', roofMat, 0, top - 0.06, 0, (alongX ? W : D) + 1.1, rh, (alongX ? D : W) + 1.2, { yaw: alongX ? 0 : Math.PI / 2, color: rc, solid: false });
+        if (rf === 'hip') this.part('hip', roofMat, 0, top - 0.06, 0, (alongX ? W : D) + 1.1, rh, (alongX ? D : W) + 1.1, { yaw: alongX ? 0 : Math.PI / 2, color: rc, solid: false });
         if (rf === 'flat') { this.box(roofMat, 0, top, 0, w + 0.3, 0.3, d + 0.3, { color: rc, solid: false, walk: true }); for (const s of [-1, 1]) { this.box(wall, (s * w) / 2, top + 0.3, 0, 0.3, 0.6, d + 0.3, { color: wc, solid: false }); this.box(wall, 0, top + 0.3, (s * d) / 2, w, 0.6, 0.3, { color: wc, solid: false }); } }
         if (rf === 'dome') { this.box(wall, 0, top, 0, w + 0.3, 0.3, d + 0.3, { color: wc, solid: false }); this.dome(roofMat, 0, top + 0.3, 0, Math.min(w, d) * 0.44, rh, { color: rc, solid: false }); }
         if (rf === 'cone') this.part('cone', roofMat, 0, top, 0, w * 1.35, rh, d * 1.35, { color: rc, solid: false });
-        if (o.chimney ?? (use === 'home' && this.rng.chance(0.6))) this.box('brick', w * 0.3, top, -d * 0.2, 0.7, rh + 0.6, 0.7, { solid: false });
+        trimmings(this, sh, q, jet, { kind: rf, mat: roofMat, c: rc, h: rh }, rf !== 'none' && (o.chimney ?? (use === 'home' && q.chance(0.75))));
         if (o.sign !== undefined) { this.box('wood', 1.3, fy + 2.4, d / 2 + 0.5, 0.08, 0.08, 1, { solid: false }); this.box('plank', 1.3, fy + 1.75, d / 2 + 0.6, 0.08, 0.6, 0.7, { solid: false, color: o.sign }); }
         // interior
         this.light(0, fy + 2, 0, o.lit ?? 0xffa050, 0.75, Math.max(w, d) * 1.1, { night: use === 'home' });
