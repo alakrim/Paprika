@@ -189,7 +189,7 @@ export class Ruin {
         const target = f > 1.5 ? 255 : 90; r.flame[k] = clamp(r.flame[k] + (target - r.flame[k]) * 0.25 - env.rain * 70 * h, 0, 255); r.burnt[k] = Math.min(255, r.burnt[k] + h * 38); this.dirtyFire(x, z);
         if (f <= 0 || (env.rain > 0.35 && Math.random() < env.rain * h * 0.8)) { r.flame[k] = 0; this.active.delete(k); this.fuel.delete(k); r.burnt[k] = Math.max(r.burnt[k], 190); continue; }
         const s = r.flame[k] / 255; if (s < 0.35) continue;
-        for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { if (!a && !b) continue; const q = k + a * n + b; if (q < 0 || q >= n * n || this.active.has(q) || r.burnt[q] > 150) continue; const g = r.ground(x + b * r.hs, z + a * r.hs).burn; const wd = 1 + 2.6 * (b * wx + a * wz) / Math.hypot(a, b); if (Math.random() < h * 0.34 * s * g * Math.max(0.12, wd) * (1 - this.wet * 0.9)) ig.push(q); }
+        for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { if (!a && !b) continue; const q = k + a * n + b; if (q < 0 || q >= n * n || this.active.has(q) || r.burnt[q] > 150) continue; const g = r.ground(x + b * r.hs, z + a * r.hs).burn; const wd = 1 + 2.6 * (b * wx + a * wz) / Math.hypot(a, b); if (Math.random() < h * 0.17 * s * g * Math.max(0.12, wd) * (1 - this.wet * 0.9)) ig.push(q); }
         if (Math.random() < h * 0.5 * s) r.forTrees(x, z, 2.2, (t) => { if (Math.random() < 0.35) this.igniteTree(t); });
         if (Math.random() < h * 0.7 * s) r.forAll(x, z, 2, (i) => { r.centre(i, c); r.halfExt(i, e); if (Math.abs(c[0] - x) < e[0] + 1.2 && Math.abs(c[2] - z) < e[2] + 1.2 && c[1] - e[1] < r.height[k] + 2.5 && Math.random() < 0.2) this.ignitePart(i); });
       }
@@ -208,6 +208,14 @@ export class Ruin {
     const cam = this.R.cam; const near = (x: number, z: number) => Math.abs(x - cam.x) < 55 && Math.abs(z - cam.z) < 55;
     for (const [i, f] of this.parts) { if (Math.random() > dt * 9 * Math.min(1, f.t)) continue; r.centre(i, c); if (!near(c[0], c[2])) continue; r.halfExt(i, e); emit(c[0] + (Math.random() - 0.5) * 2 * e[0], c[1] + (Math.random() - 0.1) * e[1], c[2] + (Math.random() - 0.5) * 2 * e[2], 1); }
     for (const [t, v] of this.trees) { if (!near(r.trees.x[t], r.trees.z[t]) || Math.random() > dt * 26) continue; const H = TREE_DIM[TREE_KINDS[r.trees.kind[t]]][1] * r.trees.s[t] * Math.min(1, v / 4 + 0.2); const w = H * 0.24; emit(r.trees.x[t] + (Math.random() - 0.5) * 2 * w, r.trees.y[t] + (0.3 + Math.random() * 0.7) * H, r.trees.z[t] + (Math.random() - 0.5) * 2 * w, 1.4); }
+  }
+  /** where fire stands right now, nearest first enough: (x, y, z, size) for up to n flames */
+  tongues(x: number, z: number, reach: number, n: number, cb: (x: number, y: number, z: number, s: number, seed: number) => void) {
+    const r = this.r, p = r.parts, c: [number, number, number] = [0, 0, 0], e: [number, number, number] = [0, 0, 0]; let k = 0;
+    for (const [i, f] of this.parts) { if (k > n * 0.55) break; r.centre(i, c); if (Math.abs(c[0] - x) > reach || Math.abs(c[2] - z) > reach) continue; r.halfExt(i, e); const m = Math.min(5, 1 + Math.round((e[0] + e[2]) * 0.9)), up = Math.min(1, f.t / 2); for (let j = 0; j < m; j++) { const a = ((i * 7 + j * 31) % 17) / 17 - 0.5, b = ((i * 13 + j * 11) % 19) / 19 - 0.5; cb(c[0] + a * 2 * e[0], c[1] + (((i + j * 5) % 7) / 7 - 0.3) * e[1] * 1.3, c[2] + b * 2 * e[2], (0.7 + ((i * 5 + j) % 9) / 11) * up, i * 3 + j); k++; } }
+    for (const q of this.active) { if (k > n) break; const fl = r.flame[q]; if (fl < 40) continue; const [X, Z] = this.cellPos(q); if (Math.abs(X - x) > reach || Math.abs(Z - z) > reach) continue; const m = r.hs > 1.5 ? 2 : 1; for (let j = 0; j < m; j++) { const a = ((q * 7 + j * 29) % 23) / 23 - 0.5, b = ((q * 11 + j * 17) % 29) / 29 - 0.5, px = X + a * r.hs, pz = Z + b * r.hs; cb(px, r.h(px, pz), pz, (0.25 + ((q * 3 + j) % 13) / 15) * (fl / 255), q + j * 7); k++; } }
+    for (const [t, v] of this.trees) { if (Math.abs(r.trees.x[t] - x) > reach || Math.abs(r.trees.z[t] - z) > reach) continue; const H = TREE_DIM[TREE_KINDS[r.trees.kind[t]]][1] * r.trees.s[t], g = Math.min(1, v / 4); for (let j = 0; j < 14; j++) { const u = ((t * 3 + j * 5) % 14) / 14; if (u > g + 0.1) continue; const a = j * 2.4 + t, R = H * 0.2 * (1.1 - Math.abs(u - 0.4)); cb(r.trees.x[t] + Math.cos(a) * R, r.trees.y[t] + H * (0.25 + u * 0.7), r.trees.z[t] + Math.sin(a) * R, 1.1 + (j % 3) * 0.3, t * 5 + j); } }
+    void p;
   }
   /** Damage that happened while nobody was looking (sacked towns). */
   scar(r: Realm, parts: number[], chance: number) {

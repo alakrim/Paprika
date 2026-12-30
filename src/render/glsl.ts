@@ -97,8 +97,8 @@ void main(){
  if(n.y<.80&&k!=${G('lava')}&&k!=${G('void')}){ float s=smoothstep(.80,.60,n.y+(n2-.5)*.25); if(s>0.){ vec3 an=abs(n); u=an.x>an.z?vW.zy:vW.xy; float y=vW.y+vn(u*.4)*2.2,st=vn(vec2(u.x*.35,y*2.1)),s2=vn(vec2(u.x*1.7,y*5.)); vec3 r=mix(vec3(.23,.225,.23),vec3(.37,.345,.315),st)*(.62+.5*s2+.18*vn(u*9.)); r*=1.-.6*crack(u*vec2(.45,.22),.03); if(M==${m('sand')}) r*=vec3(1.45,1.08,.74); if(M==${m('snow')}) r=mix(r,c,smoothstep(.55,.7,n.y+.2*n2)); r=mix(r,mossC(u),smoothstep(.55,.75,vn(u*.7))*.45*uBiome.x*smoothstep(.3,.7,n.y)); c=mix(c,r,s); if(s>.5) mat=${f(m('darkstone'))}; b+=vec2(vn(vec2(u.x*1.7,y*5.))-.5,s2-.5)*s*1.3; gs=mix(gs,.55,s); } }
  if(k==${G('void')}&&uInterior>.5){ c=vec3(.014,.013,.017); gs=.2; }
  if(uInterior<.5&&uBiome.y>.01&&M!=${m('snow')}){ float s=smoothstep(.62,.40,fbm2(p*.33+3.)+.15*(1.-uBiome.y))*uBiome.y*step(.6,n.y)*(1.-sh.y); c=mix(c,vec3(.66,.73,.82)*(.86+.14*n3),s*.85); }
- vec2 fr=fireAt(p+(vec2(vn(p*1.9),vn(p*1.9+60.))-.5)*2.6); float bn=smoothstep(.05,.6,fr.r+(n3-.5)*.2); if(bn>0.){ c=mix(c,vec3(.062,.055,.052)*(.6+.9*nz),bn); if(bn>.5) mat=${f(m('char'))}; }
- if(fr.g>.02){ float e=fr.g*smoothstep(.3,.6,vn(p*4.+uTime)); c=mix(c,vec3(1.,.36,.08),e); em=max(em,e); }
+ vec2 fr=fireAt(p+(vec2(vn(p*1.9),vn(p*1.9+60.))-.5)*2.6); float bn=smoothstep(.05,.6,fr.r+(n3-.5)*.2); if(bn>0.){ c=mix(c,vec3(.062,.055,.052)*(.6+.9*nz),bn); if(bn>.5) mat=${f(m('char'))}; float eg=smoothstep(.10,.02,abs(vn(p*9.+vec2(0.,uTime*.10))-.5))*smoothstep(.05,.5,fr.g)*smoothstep(.35,.7,vn(p*1.6+uTime*.08)); c=mix(c,vec3(.95,.27,.05),eg*.8); em=max(em,eg*.45); }
+ if(fr.g>.02){ float e=fr.g*.5*smoothstep(.52,.8,vn(p*3.1+vec2(uTime*.6,-uTime*.4))); c=mix(c,vec3(.95,.27,.05),e); em=max(em,e*.8); }
  float wl=hw(p).y,wd=smoothstep(.75,.05,vW.y-wl); if(wl>-500.) c*=1.-.45*wd;
  c*=1.-.62*sh.x*sh.x; n=normalize(n+vec3(-b.x,0.,-b.y)*(uInterior>.5?.7:1.)*det);
  put(c,mat,n,em,.004,cellOf(u,max(dot(n,V),.3),.0),gs);
@@ -244,11 +244,11 @@ void main(){ int id=gl_InstanceID; int N=int(uRing.y); vec2 ij=vec2(id%N,id/N)-u
  float t=position.y,an=r.x*6.283; vec2 lean=vec2(cos(an),sin(an))*(.15+.5*r2.x*r2.x);
  float gust=vn(p*.07-uWind.xy*uTime*1.7)*1.3; float sw=(.12+.85*gust*uWind.z)*(.8+.4*sin(uTime*2.4+r.y*6.3+p.x*.6)); vec2 bend=lean+uWind.xy*sw*.75;
  for(int i=0;i<8;i++){ if(uPush[i].w<=0.) continue; vec2 d=p-uPush[i].xy; float l=length(d); float R=uPush[i].w; if(l<R&&abs(uPush[i].z-q.x)<2.) { float a=1.-l/R; bend+=d/(l+.01)*a*1.7; H*=1.-a*.45; } }
- bool fire=flame>.08&&r2.y>.25; if(fire){ H=(.5+flame*1.7*r.x)*(.7+.6*sin(uTime*9.+r.y*40.)); bend=uWind.xy*(.35+uWind.z)+vec2(sin(uTime*7.+r.x*30.),cos(uTime*6.+r.y*30.))*.16; }
+ float fp=vn(p*.8+vec2(uTime*.5,0.)); bool fire=flame>.08&&r2.y>.62&&fp>.36; if(fire){ float lick=fract(uTime*(1.1+r.x)+r.y*9.); H=(.25+flame*(.5+1.3*r.x*r.x)*smoothstep(.36,.7,fp))*(.45+.75*sin(lick*3.14159)); bend=uWind.xy*(.35+uWind.z)+vec2(sin(uTime*7.+r.x*30.),cos(uTime*6.+r.y*30.))*.22; }
  vec3 tip=base+vec3(bend.x*H*t*t,H*t*(1.-.18*min(dot(bend,bend),2.)*t),bend.y*H*t*t);
- vec3 al=mix(b2.rgb,b3.rgb,clamp(cl*.75+r.y*.65-.25,0.,1.)); al=mix(al,al*vec3(1.22,.98,.62),smoothstep(.55,.85,vn(p*.17+3.))*.6); al*=.78+.45*r.x; if(k==${G('flowers')}&&r.y>.86) al=mix(vec3(.75,.36,.30),vec3(.86,.78,.52),step(.5,r.x)); al=lin(al)*1.12; al=mix(al,vec3(.02),burnt); if(uBiome.y>.01) al=mix(al,vec3(.42,.47,.53),uBiome.y*step(r2.x*2.,b1.a)*t*.7);
+ vec3 al=mix(b2.rgb,b3.rgb,clamp(cl*.75+r.y*.65-.25,0.,1.)); al=mix(al,al*vec3(1.22,.98,.62),smoothstep(.55,.85,vn(p*.17+3.))*.6); al*=.78+.45*r.x; if(k==${G('flowers')}&&r.y>.86) al=mix(vec3(.75,.36,.30),vec3(.86,.78,.52),step(.5,r.x)); al=lin(al)*1.05; float yl=al.g/max(al.b,.02); al*=1.-.42*smoothstep(3.,7.,yl); al=mix(al,vec3(dot(al,vec3(.35,.5,.15))),.10); al=mix(al,vec3(.02),burnt); if(uBiome.y>.01) al=mix(al,vec3(.42,.47,.53),uBiome.y*step(r2.x*2.,b1.a)*t*.7);
  vec3 w=base+vec3(0.,H*t,0.),n=normalize(groundN(p)+vec3(bend.x,.2,bend.y)*.5); vC=lit(w,al,n,shadowAt(w+uSunDir*.12+vec3(0.,.12,0.),.0012),(.18+.82*t)*(1.-.55*sd.x),.8); vB=0.;
- if(fire){ vC=tone(mix(vec3(1.5,.75,.18),vec3(1.,.16,.03),t)*(.8+flame)); vB=.8*(1.-t*.5); } if(k==${G('glowmoss')}){ vC+=b3.rgb*t*(.25+.2*sin(uTime+p.x)); vB=.25; }
+ if(fire){ vC=mix(vec3(1.,.70,.26),mix(vec3(.93,.34,.07),vec3(.52,.09,.03),smoothstep(.45,1.,t)),smoothstep(0.,.5,t+.25*r.x)); vB=.55*(1.-t*.6); } if(k==${G('glowmoss')}){ vC+=b3.rgb*t*(.25+.2*sin(uTime+p.x)); vB=.25; }
  ribbon(tip,vec3(bend.x*(.1+t*.4),.2,bend.y*(.1+t*.4))*.4,.021*(k==${G('wheat')}?1.4:1.)*(1.+uRing.x*2.4)*(.7+.6*r.y),0,1.15); }`;
 
 /** Straw, shingle edges, ivy, ferns, fur: anything grown or laid on a surface. */
@@ -258,7 +258,7 @@ void main(){ gl_Position=OUT; vC=vec3(0.); vB=0.; float wd=iA.w*uSc.w; if(wd<=0.
  if(stat) a=crooked(a); if(uClip.w!=0.&&a.y<uClip.y) return; if(uPass==0&&stat){ if(uInside>.5&&bd==int(mod(uInside,251.))+1&&a.y>uCutY-.1) return; if(cutK(a)>rn*.8+.1) return; }
  vec3 p=a+dd*t+cross(dd,n)*(rn-.5)*.55*t*(1.-t); if(flex>0){ float k=float(flex)/15.*length(dd)*t; float g=vn(a.xz*.12-uWind.xy*uTime*1.5); p.xz+=uWind.xy*k*(.10+uWind.z*g*.55); p+=vec3(sin(uTime*2.7+a.x*4.+rn*6.),0.,cos(uTime*2.3+a.z*4.+rn*6.))*k*.06*(.5+uWind.z*2.); }
  float em=iC.a; vec3 al=lin(iC.rgb)*1.08; if(uBiome.y>.01&&stat&&em<.1) al=mix(al,vec3(.46,.52,.60),uBiome.y*smoothstep(.35,.7,n.y+.35*(rn-.5)));
- vC=lit(p+n*.04,al,n,shadowAt(p+n*.10+uSunDir*.12,.0012),.55+.45*t,flex>3?.7:.15); if(em>.1){ vC=mix(vC,iC.rgb,em); vB=em*.8; }
+ vC=lit(p+n*.04,al,n,shadowAt(p+n*.10+uSunDir*.12,.0012),.55+.45*t,flex>3?.7:.15); if(em>.1){ vec3 e=iC.rgb; if(!stat){ e=mix(vec3(1.,.78,.36),e,smoothstep(.0,.45,t+rn*.2)); e=mix(e,e*vec3(.62,.30,.25),smoothstep(.55,1.,t)); } vC=mix(vC,e,em); vB=em*(stat?.8:.6*(1.-t*.7)); }
  ribbon(p+normalize(uCam-p)*.035,dd*.2,wd*uWk,prof,1.); }`;
 
 /** Leaves and needles: strokes live in one texture, trees in another, and an instance is (tree, stroke). */
@@ -305,6 +305,6 @@ export const PART_SYS_FS = `precision highp float; in vec2 vUv; in vec4 vC; flat
 void main(){ float a=vC.a; if(vG>=0.){ float row=floor(vG/${f(RAMP)}),col=mod(vG,${f(RAMP)}); a*=texture(tAtlas,vec2((col+clamp(vUv.x,.03,.97))/${f(RAMP)},(${f(MAT_BY_ID.length + 2)}+row+1.-clamp(vUv.y,.03,.97))/${f(ROWS)})).r; } if(a<.04) discard; o=vec4(vC.rgb*a,a*.35); }`;
 
 export const RIBBON_VS = `${HEAD}
-in vec3 position; in vec4 color; in float along; out vec4 vC; out float vL; void main(){ vC=color; vL=along; gl_Position=uVP*vec4(position,1.); }`;
-export const RIBBON_FS = `precision highp float; in vec4 vC; in float vL; out vec4 o; uniform float uDash;
-void main(){ float a=vC.a; if(uDash>.5&&uDash<1.5&&fract(vL)>.62) discard; if(a<.02) discard; o=vec4(vC.rgb*a,a*(uDash>1.5?.95:.2)); }`;
+in vec3 position; in vec4 color; in float along; out vec4 vC; out float vL; out float vS; void main(){ vC=color; vL=along; vS=float(gl_VertexID%2); gl_Position=uVP*vec4(position,1.); }`;
+export const RIBBON_FS = `precision highp float; in vec4 vC; in float vL; in float vS; out vec4 o; uniform float uDash;
+void main(){ float a=vC.a; vec3 q=vC.rgb; if(uDash>1.5){ float e=vS+.12*sin(vL*5.3); q*=.58+.5*smoothstep(.0,.35,e)-.30*smoothstep(.55,.75,e)+.22*smoothstep(.8,.95,e); q*=.85+.15*sin(vL*9.+vS*4.); if(vS<.04+.05*sin(vL*31.)||vS>.96+.05*sin(vL*27.+2.)) discard; } if(uDash>.5&&uDash<1.5&&fract(vL)>.62) discard; if(a<.02) discard; o=vec4(q*a,a*(uDash>1.5?.95:.2)); }`;

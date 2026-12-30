@@ -5,6 +5,8 @@ import { Physics } from './physics/physics';
 import { Renderer } from './render/renderer';
 import { Input } from './ui/input';
 import { UI } from './ui/ui';
+import { Rng } from './core/math';
+import { makeCreature } from './sim/actor';
 import { ATLAS_BY_ID, CAVES } from './world/atlas';
 import { generateWorld, loadLocations } from './world/worldgen';
 
@@ -34,9 +36,9 @@ async function boot() {
     ui.fade(true); await new Promise((r) => setTimeout(r, 420)); t.className = 'load'; t.innerHTML = '<div class="st">Finding everyone a bed</div>'; await idle();
     if (saved) { try { g.restore(JSON.parse(saved)); g.begin(); const d = JSON.parse(saved); if (d.realm && d.realm !== 'over' && CAVES.some((c) => c.id === d.realm)) await g.enter(d.realm); } catch (e) { console.warn('save unreadable', e); saved = null; } }
     if (!saved) { g.soc.populate(); g.soc.strays(); g.begin(); }
-    t.remove(); playing = true; g.paused = false; ui.show(true); ui.fade(false); if (!saved) { ui.banner('Paprika', 'You wake on a riverbank. Someone has already named the town after you left it.'); g.hour = 7.4; }
+    ui.buildMap(); t.remove(); playing = true; g.paused = false; ui.show(true); ui.fade(false); if (!saved) { ui.banner('Paprika', 'You wake on a riverbank. Someone has already named the town after you left it.'); g.hour = 7.4; g.regionT = 8; }
   };
-  const has = stored(); t.className = ''; t.innerHTML = `${has ? '<button class="btn" id="go">Continue</button>' : ''}<button class="btn" id="new">${has ? 'New life' : 'Begin'}</button><div class="cr">An open world that does not wait for you. Best with sound.</div>`;
+  const has = stored(); t.className = ''; t.innerHTML = `<h1>Paprika</h1><p>a red scarf, a broken crown, a world that keeps going</p>${has ? '<button class="btn" id="go">Continue</button>' : ''}<button class="btn" id="new">${has ? 'New life' : 'Begin'}</button><div class="cr">An open world that does not wait for you. Best with sound.</div>`;
   const press = (id: string, f: () => void) => { const b = document.getElementById(id); if (b) b.onclick = () => { audio.unlock(); (document.querySelectorAll('#title .btn') as NodeListOf<HTMLButtonElement>).forEach((e) => (e.disabled = true)); f(); }; };
   let sure = false; press('go', () => start(has)); const nb = document.getElementById('new')!; nb.onclick = () => { audio.unlock(); if (has && !sure) { sure = true; nb.textContent = 'Let the old life go?'; return; } (document.querySelectorAll('#title .btn') as NodeListOf<HTMLButtonElement>).forEach((e) => (e.disabled = true)); start(null); };
 
@@ -47,7 +49,9 @@ async function boot() {
     if (ui.set.q === 'auto' && !g.paused && document.visibilityState === 'visible') { if (dt > 0.036) slow += dt; else if (dt < 0.019) fine += dt; else { slow *= 0.98; fine *= 0.995; } if (slow > 4) { slow = fine = 0; if (level === 'high') apply('mid'); else if (level === 'mid') apply('low'); else if (R.q.scale > 0.75) { R.q.scale = 0.75; R.q.grass = 0.3; R.resize(); } } else if (fine > 45 && level === 'mid' && (devicePixelRatio > 1.6)) { fine = -1e9; } }
   };
   document.addEventListener('visibilitychange', () => { const h = document.visibilityState === 'hidden'; audio.suspend(h); if (h && playing) g.save(); });
-  Object.assign(window as any, { game: g, R, P, ui, audio, __start: start });
+  Object.assign(window as any, { ATLAS: ATLAS_BY_ID, game: g, R, P, ui, audio, __start: start }); (g as any).__mk = (k: string, l: number) => makeCreature(k, l, new Rng(Math.random() * 1e9));
+  // a new version of the page: keep the life that was being lived
+  const hot = (window as any).claude?.hot; hot?.snapshot?.(() => { if (playing) g.save(); return { resume: playing }; }); hot?.ready?.((d: any) => { if (d?.resume && !playing && stored()) void start(stored()); });
   if (q.has('play')) { audio.unlock(); await start(null); } if (!q.has('manual')) requestAnimationFrame(frame); (window as any).__booted = true;
 }
 
