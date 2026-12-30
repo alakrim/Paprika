@@ -1,0 +1,14 @@
+import { defineLocation } from '../location';
+export default defineLocation({ id: 'brackenford', build(b) {
+  const row = (z: number, fns: ((x: number) => void)[], dx = 6) => fns.forEach((f, i) => f(-((fns.length - 1) * dx) / 2 + i * dx));
+  const R = (z: number, dx: number, fns: ((x: number, z: number) => void)[]) => fns.forEach((f, i) => f(-((fns.length - 1) * dx) / 2 + i * dx, z));
+  void row;
+  R(-46, 12, [(x, z) => b.house({ x, z }), (x, z) => b.house({ x, z, floors: 2, roof: 'hip', roofMat: 'tile', use: 'tavern', w: 10, d: 8 }), (x, z) => b.house({ x, z, use: 'smith', wall: 'stone', roofMat: 'slate' }), (x, z) => b.house({ x, z, roof: 'dome', wall: 'sandstone', roofMat: 'gold', base: 'sandstone', frame: null }), (x, z) => b.house({ x, z, roof: 'flat', wall: 'sandstone', roofMat: 'sandstone', frame: null, use: 'shop' })]);
+  R(-30, 11, [(x, z) => b.tower(x, z, {}), (x, z) => b.tower(x, z, { top: 'crenel', square: true, h: 9 }), (x, z) => b.tower(x, z, { top: 'spire', mat: 'whitestone', r: 2, flag: 0x8a2f2a }), (x, z) => b.gate(x, z, 0, { banner: 0x8a2f2a }), (x, z) => b.windmill(x + 5, z), (x, z) => b.waterwheel(x + 6, z, 0.4, 2.5, 2.5)]);
+  R(-14, 6, [(x, z) => b.well(x, z), (x, z) => b.fountain(x, z, 0.7), (x, z) => b.statue(x, z, 4, 'marble', 0, 'sword'), (x, z) => b.statue(x, z, 4, 'stone', 0, 'orb'), (x, z) => b.stall(x, z), (x, z) => b.stall(x, z, 0, 0x3a5a7a, 'potion'), (x, z) => b.tent(x, z), (x, z) => b.yurt(x + 2, z), (x, z) => b.cart(x + 3, z), (x, z) => b.cage(x + 3, z)]);
+  R(-3, 4, [(x, z) => b.lamp(x, z), (x, z) => b.torch(x, z), (x, z) => b.brazier(x, z), (x, z) => b.campfire(x, z), (x, z) => b.bench(x, z), (x, z) => b.table(x, z), (x, z) => b.bed(x, z), (x, z) => b.shelf(x, z), (x, z) => b.shelf(x, z, 0, true), (x, z) => b.crate(x, z), (x, z) => b.barrel(x, z), (x, z) => b.sacks(x, z), (x, z) => b.banner(x, z, 0x8a2f2a), (x, z) => b.grave(x, z), (x, z) => b.chest(x, z, 4), (x, z) => b.pillar(x, z)]);
+  R(8, 7, [(x, z) => b.crystal(x, z, 3), (x, z) => b.shroom(x, z, 3), (x, z) => b.shrine(x, z, 'Test'), (x, z) => b.ruin(x, z, 0.3), (x, z) => b.stairs(x, z, 0, 3, 5, 3), (x, z) => b.deck(x, z, 4, 6, 1, { rail: true }), (x, z) => b.boat(x, z, 0, 1, 0xb8ac94, 0.6), (x, z) => b.waterfall(x, z, 0, 4, 6), (x, z) => b.rock(x, z, 2)]);
+  b.wall([[-45, 20], [-20, 22], [0, 19]]); b.fence([[4, 20], [16, 20]]); b.fence([[18, 20], [30, 20]], 2.4, 'palisade'); b.fence([[32, 20], [42, 20]], 1.2, 'hedge'); b.fence([[44, 20], [54, 20]], 1.6, 'iron');
+  b.ship(-30, 38, Math.PI / 2, 0x8a3a2a, 1.5); b.bridge([-5, 34], [20, 34], { hump: 2, lamps: true }); b.crops(32, 32, 12, 8, 0, 'vines'); b.crops(48, 32, 10, 8, 0, 'pumpkin');
+  (['pine', 'oak', 'birch', 'dead', 'palm', 'willow', 'maple', 'bush', 'shroom', 'cypress', 'cactus'] as const).forEach((k, i) => b.tree(k, -44 + i * 8.5, 52));
+} });
