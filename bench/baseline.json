@@ -1,0 +1,86 @@
+{
+ "v": 1,
+ "level": "mid",
+ "rows": [
+  {
+   "id": "river",
+   "calls": 183,
+   "tris": 1301122,
+   "strokes": 85641,
+   "people": 19,
+   "sim": 0.8
+  },
+  {
+   "id": "road",
+   "calls": 139,
+   "tris": 1020634,
+   "strokes": 33159,
+   "people": 19,
+   "sim": 0.4
+  },
+  {
+   "id": "city",
+   "calls": 258,
+   "tris": 1596782,
+   "strokes": 78364,
+   "people": 43,
+   "sim": 0.4
+  },
+  {
+   "id": "harbour",
+   "calls": 263,
+   "tris": 1369543,
+   "strokes": 41516,
+   "people": 21,
+   "sim": 0.4
+  },
+  {
+   "id": "night",
+   "calls": 349,
+   "tris": 1792740,
+   "strokes": 109505,
+   "people": 48,
+   "sim": 0.5
+  },
+  {
+   "id": "woods",
+   "calls": 154,
+   "tris": 2050056,
+   "strokes": 154832,
+   "people": 4,
+   "sim": 0.3
+  },
+  {
+   "id": "cave",
+   "calls": 55,
+   "tris": 525452,
+   "strokes": 353,
+   "people": 2,
+   "sim": 1.1
+  },
+  {
+   "id": "battle",
+   "calls": 262,
+   "tris": 1969063,
+   "strokes": 79214,
+   "people": 31,
+   "sim": 2.4
+  },
+  {
+   "id": "giant",
+   "calls": 118,
+   "tris": 1045288,
+   "strokes": 39055,
+   "people": 6,
+   "sim": 0.4
+  },
+  {
+   "id": "fire",
+   "calls": 284,
+   "tris": 1876487,
+   "strokes": 79212,
+   "people": 19,
+   "sim": 8
+  }
+ ]
+}

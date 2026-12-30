@@ -29,7 +29,7 @@ export class Ruin {
   constructor(private R: Renderer, private P: Physics) {}
 
   setRealm(r: Realm) {
-    this.r = r; this.active.clear(); this.parts.clear(); this.trees.clear(); this.fuel.clear(); this.fallQ.length = 0; this.navRect = this.fireRect = null;
+    this.r = r; this.active.clear(); this.parts.clear(); this.trees.clear(); this.fuel.clear(); this.fallQ.length = this.waveQ.length = 0; this.navRect = this.fireRect = null;
     if (!this.states.has(r.id)) this.states.set(r.id, { dead: [], craters: [], burnt: [], trees: [] });
     this.st = this.states.get(r.id)!;
   }
@@ -114,27 +114,30 @@ export class Ruin {
     this.onCollapse(cx, cy, cz, Math.cbrt(vol), mat); this.onPartDead(i);
     this.navDirty(cx - hx - 1, cz - hz - 1, cx + hx + 1, cz + hz + 1);
     // whatever rested on it may come down
-    const top = cy + hy, e: [number, number, number] = [0, 0, 0], c: [number, number, number] = [0, 0, 0];
-    r.forAll(cx, cz, Math.max(hx, hz) + 9, (j) => { r.centre(j, c); r.halfExt(j, e); const b = c[1] - e[1]; if (b > cy - hy + 0.3 && b < top + 0.6 && Math.abs(c[0] - cx) < e[0] + hx && Math.abs(c[2] - cz) < e[2] + hz) this.fallQ.push({ i: j, t: 0.06 + Math.random() * 0.16 }); });
+    const top = cy + hy;
+    r.forAll(cx, cz, Math.max(hx, hz) + 9, (j) => { const o = r.box(j), B = r.boxes; if (Math.abs(B[o] - cx) >= B[o + 3] + hx || Math.abs(B[o + 2] - cz) >= B[o + 5] + hz) return; const b = B[o + 1] - B[o + 4]; if (b > cy - hy + 0.3 && b < top + 0.6) this.fallQ.push({ i: j, t: 0.06 + Math.random() * 0.16 }); });
   }
   private supported(i: number): boolean {
     const r = this.r, p = r.parts, c: [number, number, number] = [0, 0, 0], e: [number, number, number] = [0, 0, 0]; r.centre(i, c); r.halfExt(i, e);
     const b = c[1] - e[1]; if (r.h(c[0], c[2]) > b - 0.7) return true;
-    let sup = 0, seen = 0; const c2: [number, number, number] = [0, 0, 0], e2: [number, number, number] = [0, 0, 0];
+    let sup = 0, seen = 0;
     r.forAll(c[0], c[2], Math.max(e[0], e[2]) + 9, (j) => {
-      if (j === i) return; r.centre(j, c2); r.halfExt(j, e2); if (p.scl[j * 3 + 1] * p.scl[j * 3] * p.scl[j * 3 + 2] < 0.03) return;
-      const lo = c2[1] - e2[1], hi = c2[1] + e2[1]; if (lo > b - 0.12 || hi < b - 0.45) return;
-      const ox = Math.min(c[0] + e[0], c2[0] + e2[0]) - Math.max(c[0] - e[0], c2[0] - e2[0]), oz = Math.min(c[2] + e[2], c2[2] + e2[2]) - Math.max(c[2] - e[2], c2[2] - e2[2]);
-      if (ox > 0 && oz > 0) { sup += ox * oz; seen |= c2[0] < c[0] ? 1 : 2; seen |= c2[2] < c[2] ? 4 : 8; }
+      if (j === i) return; const o = r.box(j), B = r.boxes, x = B[o], z = B[o + 2], hx = B[o + 3], hz = B[o + 5], lo = B[o + 1] - B[o + 4], hi = B[o + 1] + B[o + 4]; if (lo > b - 0.12 || hi < b - 0.45) return;
+      if (p.scl[j * 3 + 1] * p.scl[j * 3] * p.scl[j * 3 + 2] < 0.03) return;
+      const ox = Math.min(c[0] + e[0], x + hx) - Math.max(c[0] - e[0], x - hx), oz = Math.min(c[2] + e[2], z + hz) - Math.max(c[2] - e[2], z - hz);
+      if (ox > 0 && oz > 0) { sup += ox * oz; seen |= x < c[0] ? 1 : 2; seen |= z < c[2] ? 4 : 8; }
     });
     const area = 4 * e[0] * e[2]; // a wide roof needs something under more than one side
     return area < 9 ? sup > 0 : sup > 0.4 && ((seen & 3) === 3 || (seen & 12) === 12 || sup > area * 0.3);
   }
+  private waveQ: { i: number; dmg: number; dx: number; dz: number; hot: number; t: number }[] = [];
+  private strike(h: { i: number; dmg: number; dx: number; dz: number; hot: number }) { if (!this.hitPart(h.i, h.dmg, h.dx, h.dz, 6, h.hot) && h.hot > 0) this.ignitePart(h.i); }
   /** Spherical explosion / slam damage to structures and trees. */
   blast(x: number, y: number, z: number, rad: number, dmg: number, hot = 0) {
-    const r = this.r, e: [number, number, number] = [0, 0, 0], c: [number, number, number] = [0, 0, 0], hits: [number, number, number, number][] = [];
-    r.forAll(x, z, rad + 9, (i) => { r.centre(i, c); r.halfExt(i, e); const dx = Math.max(0, Math.abs(c[0] - x) - e[0]), dy = Math.max(0, Math.abs(c[1] - y) - e[1]), dz = Math.max(0, Math.abs(c[2] - z) - e[2]), d = Math.hypot(dx, dy, dz); if (d < rad) { const l = Math.hypot(c[0] - x, c[2] - z) || 1; hits.push([i, dmg * (1 - (d / rad) * 0.7), (c[0] - x) / l, (c[2] - z) / l]); } });
-    for (const h of hits) { if (hot > 0 && !this.hitPart(h[0], h[1], h[2], h[3], 6, hot)) this.ignitePart(h[0]); else if (hot <= 0) this.hitPart(h[0], h[1], h[2], h[3], 6); }
+    const r = this.r, hits: { i: number; dmg: number; dx: number; dz: number; hot: number; t: number }[] = [];
+    r.forAll(x, z, rad + 9, (i) => { const o = r.box(i), B = r.boxes, X = B[o] - x, Z = B[o + 2] - z, dx = Math.max(0, Math.abs(X) - B[o + 3]), dy = Math.max(0, Math.abs(B[o + 1] - y) - B[o + 4]), dz = Math.max(0, Math.abs(Z) - B[o + 5]), d = Math.hypot(dx, dy, dz); if (d < rad) { const l = Math.hypot(X, Z) || 1; hits.push({ i, dmg: dmg * (1 - (d / rad) * 0.7), dx: X / l, dz: Z / l, hot, t: d }); } });
+    // the shock travels outwards: what is nearest breaks now, the rest over the next moments, never a whole house in one frame
+    hits.sort((a, b) => a.t - b.t); hits.forEach((h, k) => { if (k < 14) this.strike(h); else { h.t = Math.max(h.t / 45, ((k - 14) / 14) * 0.016); this.waveQ.push(h); } });
     r.forTrees(x, z, rad, (t) => { const d = Math.hypot(r.trees.x[t] - x, r.trees.z[t] - z); if (d < rad && r.trees.state[t] < 2) { if (dmg * (1 - d / rad) > 45 * r.trees.s[t]) this.fellTree(t, x, z, 5); else if (hot > 0) this.igniteTree(t); } });
     this.P.blast(x, y, z, rad * 1.6, dmg * 0.12);
   }
@@ -177,7 +180,8 @@ export class Ruin {
 
   update(dt: number, env: { rain: number; wet: number; wind: number; dir: number }, emit: (x: number, y: number, z: number, size: number) => void) {
     this.wet = env.wet; const r = this.r, p = r.parts;
-    // falling pieces
+    // the rest of a blast, then falling pieces
+    if (this.waveQ.length) { const q = this.waveQ; this.waveQ = []; for (const h of q) if ((h.t -= dt) > 0) this.waveQ.push(h); else this.strike(h); }
     if (this.fallQ.length) { const q = this.fallQ; this.fallQ = []; const done = new Set<number>(); for (const f of q) { f.t -= dt; if (f.t > 0) { this.fallQ.push(f); continue; } if (done.has(f.i) || p.flags[f.i] & (F.DEAD | F.FIXED)) continue; done.add(f.i); if (!this.supported(f.i)) this.kill(f.i, 0, 0, 0.5, this.parts.has(f.i) ? 1 : 0, true); } }
     if (this.navRect && (this.navT += dt) > 0.6) { this.navT = 0; const n = this.navRect; this.navRect = null; r.bakeNav(n[0] - 1, n[1] - 1, n[2] + 1, n[3] + 1); }
     const c: [number, number, number] = [0, 0, 0], e: [number, number, number] = [0, 0, 0];

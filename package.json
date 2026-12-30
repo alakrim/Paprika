@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "shot": "node tools/shot.mjs",
-    "check": "tsx tools/check.ts"
+    "check": "tsx tools/check.ts",
+    "bench": "npm run build && node tools/bench.mjs"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",

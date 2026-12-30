@@ -1,5 +1,6 @@
 import './ui/ui.css';
 import { Audio } from './audio/audio';
+import { Bench } from './bench';
 import { Game, SAVE_KEY } from './game/game';
 import { Physics } from './physics/physics';
 import { Renderer } from './render/renderer';
@@ -31,19 +32,24 @@ async function boot() {
   const input = new Input(g, ui, $('#c'));
 
   // behind the title the camera drifts over the first town
-  await step('Waking the people', 0.96); const a = ATLAS_BY_ID.brackenford; g.begin(); g.paused = true; let playing = false, t0 = performance.now(), slow = 0, fine = 0;
+  await step('Waking the people', 0.96); const a = ATLAS_BY_ID.brackenford; g.begin(); P.warm(a.x, a.z); g.paused = true; let playing = false, benching = false, t0 = performance.now(), slow = 0, fine = 0;
   const start = async (saved: string | null) => {
     ui.fade(true); await new Promise((r) => setTimeout(r, 420)); t.className = 'load'; t.innerHTML = '<div class="st">Finding everyone a bed</div>'; await idle();
     if (saved) { try { g.restore(JSON.parse(saved)); g.begin(); const d = JSON.parse(saved); if (d.realm && d.realm !== 'over' && CAVES.some((c) => c.id === d.realm)) await g.enter(d.realm); } catch (e) { console.warn('save unreadable', e); saved = null; } }
     if (!saved) { g.soc.populate(); g.soc.strays(); g.begin(); }
     ui.buildMap(); t.remove(); playing = true; g.paused = false; ui.show(true); ui.fade(false); if (!saved) { ui.banner('Paprika', 'You wake on a riverbank. Someone has already named the town after you left it.'); g.hour = 7.4; g.regionT = 8; }
   };
-  const has = stored(); t.className = ''; t.innerHTML = `<h1>Paprika</h1><p>a red scarf, a broken crown, a world that keeps going</p>${has ? '<button class="btn" id="go">Continue</button>' : ''}<button class="btn" id="new">${has ? 'New life' : 'Begin'}</button><div class="cr">An open world that does not wait for you. Best with sound.</div>`;
+  const has = stored(); t.className = ''; t.innerHTML = `<h1>Paprika</h1><p>a red scarf, a broken crown, a world that keeps going</p>${has ? '<button class="btn" id="go">Continue</button>' : ''}<button class="btn" id="new">${has ? 'New life' : 'Begin'}</button><button class="lk" id="bn">Benchmark this device, about 80 seconds</button><div class="cr">An open world that does not wait for you. Best with sound.</div>`;
   const press = (id: string, f: () => void) => { const b = document.getElementById(id); if (b) b.onclick = () => { audio.unlock(); (document.querySelectorAll('#title .btn') as NodeListOf<HTMLButtonElement>).forEach((e) => (e.disabled = true)); f(); }; };
   let sure = false; press('go', () => start(has)); const nb = document.getElementById('new')!; nb.onclick = () => { audio.unlock(); if (has && !sure) { sure = true; nb.textContent = 'Let the old life go?'; return; } (document.querySelectorAll('#title .btn') as NodeListOf<HTMLButtonElement>).forEach((e) => (e.disabled = true)); start(null); };
 
+  const bench = async (quick = false) => {
+    benching = true; t.remove(); return new Bench({ g, R, P, ui, level, loadMs, make: (k, l) => makeCreature(k, l, new Rng(Math.random() * 1e9)), apply, choose: (l) => { ui.set.q = l; try { localStorage.setItem('paprika.set', JSON.stringify(ui.set)); } catch { /* private mode */ } } }, quick).run();
+  };
+  document.getElementById('bn')!.onclick = () => void bench();
+
   const frame = (now: number) => {
-    requestAnimationFrame(frame); const dt = Math.min(0.1, (now - t0) / 1000); t0 = now; if (dt <= 0) return;
+    if (benching) return; requestAnimationFrame(frame); const dt = Math.min(0.1, (now - t0) / 1000); t0 = now; if (dt <= 0) return;
     if (!playing) { g.update(0); const s = now / 1000; g.cam.yaw = 0.5 + Math.sin(s * 0.03) * 0.5; g.cam.pitch = 0.5; g.cam.dist = 30; g.player.x = a.x - 6; g.player.z = a.z - 4; g.hour = 19.1; g.draw(dt); return; }
     input.update(dt); g.update(dt); g.draw(dt); ui.frame(dt);
     if (ui.set.q === 'auto' && !g.paused && document.visibilityState === 'visible') { if (dt > 0.036) slow += dt; else if (dt < 0.019) fine += dt; else { slow *= 0.98; fine *= 0.995; } if (slow > 4) { slow = fine = 0; if (level === 'high') apply('mid'); else if (level === 'mid') apply('low'); else if (R.q.scale > 0.75) { R.q.scale = 0.75; R.q.grass = 0.3; R.resize(); } } else if (fine > 45 && level === 'mid' && (devicePixelRatio > 1.6)) { fine = -1e9; } }
@@ -52,6 +58,7 @@ async function boot() {
   Object.assign(window as any, { ATLAS: ATLAS_BY_ID, game: g, R, P, ui, audio, __start: start }); (g as any).__mk = (k: string, l: number) => makeCreature(k, l, new Rng(Math.random() * 1e9));
   // a new version of the page: keep the life that was being lived
   const hot = (window as any).claude?.hot; hot?.snapshot?.(() => { if (playing) g.save(); return { resume: playing }; }); hot?.ready?.((d: any) => { if (d?.resume && !playing && stored()) void start(stored()); });
+  const loadMs = performance.now(); (window as any).__bench = bench;
   if (q.has('play')) { audio.unlock(); await start(null); } if (!q.has('manual')) requestAnimationFrame(frame); (window as any).__booted = true;
 }
 

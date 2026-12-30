@@ -223,6 +223,12 @@ export class Realm {
   /** Add part i to every index (runtime construction). */
   index(i: number) { this.indexPart(i); this.indexAll(i); }
   /** World-space half extents of a part's bounding box. */
+  /** Upright box around part i as cx, cy, cz, hx, hy, hz at boxes[o]. Worked out once, since a standing part never moves. */
+  boxes = new Float32Array(0); private boxed = new Uint8Array(0); private bc: [number, number, number] = [0, 0, 0];
+  box(i: number): number {
+    if (i >= this.boxed.length) { const n = Math.max(this.parts.n, i + 1) + 512, b = new Float32Array(n * 6), k = new Uint8Array(n); b.set(this.boxes); k.set(this.boxed); this.boxes = b; this.boxed = k; }
+    const o = i * 6; if (!this.boxed[i]) { this.boxed[i] = 1; this.boxes.set(this.centre(i, this.bc), o); this.boxes.set(this.halfExt(i, this.bc), o + 3); } return o;
+  }
   halfExt(i: number, out: [number, number, number]) {
     const q = this.parts.quat, s = this.parts.scl, a = i * 4, b = i * 3;
     const x = q[a], y = q[a + 1], z = q[a + 2], w = q[a + 3], hx = s[b] / 2, hy = s[b + 1] / 2, hz = s[b + 2] / 2;
