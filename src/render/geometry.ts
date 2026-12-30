@@ -65,6 +65,11 @@ export function unitShapes(): THREE.BufferGeometry[] {
   out.ring = from(new THREE.TorusGeometry(0.45, 0.05, 6, 24));
   { const T: Tri[] = [], N = 16, R = 0.5, r = 0.42, p = (a: number, q: number, y: number): V3 => [Math.cos(a) * q, y, -S(a) * q]; for (let i = 0; i < N; i++) { const a = (i / N) * TAU, b = ((i + 1) / N) * TAU; T.push(...quad(p(a, R, 0), p(b, R, 0), p(b, R, 1), p(a, R, 1)), ...quad(p(b, r, 0), p(a, r, 0), p(a, r, 1), p(b, r, 1)), ...quad(p(a, R, 1), p(b, R, 1), p(b, r, 1), p(a, r, 1))); } out.tube = mesh(T); }
   { const g = new THREE.PlaneGeometry(1, 1, 5, 8).toNonIndexed(); g.translate(0, 0.5, 0); g.deleteAttribute('uv'); out.cloth = g; }
+  // bodies: lathes with an uneven profile
+  const lathe = (n: string, seg: number, prof: [number, number][], fold: (a: number, y: number) => number, a0 = 0, a1 = TAU) => { const T: Tri[] = [], P = (i: number, j: number): V3 => { const [y, r] = prof[j], a = a0 + ((a1 - a0) * i) / seg, k = r * (1 + fold(a, y)); return [S(a) * k, y + (j === 0 ? 0.02 * S(a * 5 + 1) * (fold(1, 0) !== 0 ? 1 : 0) : 0), Math.cos(a) * k]; }; for (let j = 0; j < prof.length - 1; j++) for (let i = 0; i < seg; i++) T.push(...quad(P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1))); out[n] = mesh(T, 1); };
+  const folds = (a: number, y: number) => (1 - y) ** 0.8 * (0.10 * S(a * 7 + 0.6) + 0.05 * S(a * 12 + 2.1)); const flare: [number, number][] = [[0, 0.5], [0.12, 0.475], [0.32, 0.42], [0.55, 0.36], [0.8, 0.31], [1, 0.29]];
+  lathe('skirt', 30, flare, folds); lathe('drape', 20, [[0, 0.5], [0.15, 0.47], [0.4, 0.42], [0.7, 0.36], [0.9, 0.33], [1, 0.22]], folds, PI * 0.42, PI * 1.58);
+  lathe('torso', 14, [[0, 0.40], [0.14, 0.41], [0.36, 0.44], [0.62, 0.5], [0.8, 0.49], [0.9, 0.4], [0.97, 0.22], [1, 0.02]], () => 0); lathe('limb', 8, [[0, 0.02], [0.015, 0.34], [0.07, 0.48], [0.3, 0.5], [0.65, 0.42], [0.93, 0.36], [0.985, 0.24], [1, 0.02]], () => 0);
   return SHAPES.map((s) => out[s]);
 }
 

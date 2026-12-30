@@ -124,8 +124,8 @@ void main(){
  if(uPass==1){ if((fl&32)!=0) discard; o0=vec4(1.);o1=o2=vec4(0.);return; }
  bool stat=(fl&512)==0; if(uPass==0&&stat){ if(uInside>.5&&abs(vM.x-uInside)<.5&&vW.y>uCutY+.25*vn(vW.xz*2.)) discard; if(cutK(vW)>h21(floor(gl_FragCoord.xy*.5))*.9+.05) discard; }
  vec3 V=normalize(uCam-vW),nl=normalize(vNl),n=normalize(vN); if(dot(n,V)<0.&&uCloth>.5){ n=-n; nl=-nl; }
- vec3 lp=vL*vS.xyz,an=abs(nl),T,B; vec2 u,S; bool rnd=sh==3||sh==4||sh==5||sh==6||sh==8||sh==14||sh==11; float sl=max(sqrt(1.-nl.y*nl.y),.3);
- if(an.y>.8&&!(sh==5||sh==8||sh==6)){ u=lp.xz; T=vec3(1.,0.,0.); B=vec3(0.,0.,1.); S=vS.xz; }
+ vec3 lp=vL*vS.xyz,an=abs(nl),T,B; vec2 u,S; bool rnd=sh==3||sh==4||sh==5||sh==6||sh==8||sh==14||sh==11||sh>=16; float sl=max(sqrt(1.-nl.y*nl.y),.3);
+ if(an.y>.8&&!(sh==5||sh==8||sh==6||sh>=16)){ u=lp.xz; T=vec3(1.,0.,0.); B=vec3(0.,0.,1.); S=vS.xz; }
  else if(rnd){ float R=(vS.x+vS.z)*.25; u=vec2(atan(lp.x*vS.z,lp.z*vS.x)*R,lp.y/sl); T=normalize(vec3(nl.z,0.,-nl.x)+1e-5); B=cross(nl,T); S=vec2(6.28*R,vS.y); }
  else if(an.x>an.z){ float s=sign(nl.x); u=vec2(-lp.z*s,lp.y/sl); T=vec3(0.,0.,-s); B=cross(nl,T); S=vS.zy; } else { float s=sign(nl.z); u=vec2(lp.x*s,lp.y/sl); T=vec3(s,0.,0.); B=cross(nl,T); S=vS.xy; }
  float mat=vC.a*255.; vec3 vc=vC.rgb; if((sh==2||sh==12)&&an.x>.8&&(fl&12)==0){ mat=${f(m('wood'))}; vc=mix(vec3(.36,.27,.19),vC.rgb,.12)*(.8+.4*vS.w); } int M=int(mat+.5); float mpp=uPx.x/gl_FragCoord.w,det=1.-smoothstep(.025,.085,mpp); float up=max(n.y,0.);

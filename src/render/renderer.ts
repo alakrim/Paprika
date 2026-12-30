@@ -388,7 +388,7 @@ export class DynBatch {
   private b: { geo: THREE.InstancedBufferGeometry; mesh: THREE.Mesh; pos: Float32Array; scl: Float32Array; qt: Float32Array; col: Uint8Array; meta: Float32Array; n: number }[] = [];
   constructor(shapes: THREE.BufferGeometry[], mat: THREE.Material, scene: THREE.Object3D, private flag: number, cap = 1600) {
     shapes.forEach((s, i) => {
-      const C = i === SHAPE_ID.box || i === SHAPE_ID.taper || i === SHAPE_ID.sphere || i === SHAPE_ID.cyl || i === SHAPE_ID.cone ? cap : 256;
+      const C = i === SHAPE_ID.limb ? cap * 2 : i === SHAPE_ID.box || i === SHAPE_ID.taper || i === SHAPE_ID.sphere || i === SHAPE_ID.cyl || i === SHAPE_ID.cone || i === SHAPE_ID.torso ? cap : 256;
       const geo = new THREE.InstancedBufferGeometry(); geo.setAttribute('position', s.attributes.position); geo.setAttribute('normal', s.attributes.normal);
       const e = { geo, mesh: new THREE.Mesh(geo, mat), pos: new Float32Array(C * 3), scl: new Float32Array(C * 3), qt: new Float32Array(C * 4), col: new Uint8Array(C * 4), meta: new Float32Array(C * 2), n: 0 };
       const at = (n: string, a: any, k: number, norm = false) => geo.setAttribute(n, new THREE.InstancedBufferAttribute(a, k, norm).setUsage(THREE.DynamicDrawUsage));

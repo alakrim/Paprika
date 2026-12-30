@@ -4,6 +4,7 @@ import { GROUND, GROUND_BY_ID, MAT_BY_ID } from './materials';
 export const SHAPES = [
   'box', 'ramp', 'gable', 'cyl', 'cone', 'sphere', 'dome', 'pyramid', 'rock', 'crystal',
   'arch', 'ring', 'hip', 'taper', 'tube', 'cloth',
+  'skirt', 'torso', 'limb', 'drape', // rounded, folded forms for bodies
 ] as const;
 export type ShapeName = (typeof SHAPES)[number];
 export const SHAPE_ID = Object.fromEntries(SHAPES.map((s, i) => [s, i])) as Record<ShapeName, number>;

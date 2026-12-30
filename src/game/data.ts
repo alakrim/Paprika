@@ -28,6 +28,7 @@ export const RELATIONS: [string, string, number][] = [
   ['chain', 'horn', -90], ['chain', 'free', -45], ['chain', 'fen', -60], ['chain', 'leaves', -60], ['chain', 'crows', 10], ['chain', 'gull', 5], ['chain', 'cinder', 5],
   ['leaves', 'horn', 10], ['leaves', 'crows', -50], ['leaves', 'fen', 30], ['leaves', 'cinder', -35], ['leaves', 'free', 10],
   ['horn', 'crows', -30], ['horn', 'free', 5], ['horn', 'gull', 0], ['fen', 'crows', -40], ['free', 'crows', -60], ['free', 'gull', -10], ['free', 'cinder', 10], ['gull', 'crows', 10],
+  ['player', 'crows', -62], ['player', 'chain', -20], ['player', 'gull', -25], ['player', 'free', 10],
 ];
 export const RACES: Record<string, { name: string; skin: number[]; hair: number[]; scale: [number, number]; stout: number; hp: number; dmg: number; speed: number; look: Partial<Look> }> = {
   human: { name: 'human', skin: [0xd8b090, 0xb98a6a, 0x8a5c40, 0xc89c78], hair: [0x3a2a20, 0x6a4a2c, 0xb08a4a, 0x8a8480, 0x1c1816], scale: [0.95, 1.06], stout: 1, hp: 1, dmg: 1, speed: 1, look: {} },

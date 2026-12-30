@@ -1,2 +1,55 @@
+import './ui/ui.css';
+import { Audio } from './audio/audio';
+import { Game, SAVE_KEY } from './game/game';
+import { Physics } from './physics/physics';
+import { Renderer } from './render/renderer';
+import { Input } from './ui/input';
+import { UI } from './ui/ui';
+import { ATLAS_BY_ID, CAVES } from './world/atlas';
+import { generateWorld, loadLocations } from './world/worldgen';
+
 const q = new URLSearchParams(location.search);
+const $ = (s: string) => document.querySelector(s) as HTMLElement;
+const idle = () => new Promise<void>((r) => setTimeout(r, 0));
+const stored = () => { try { return localStorage.getItem(SAVE_KEY); } catch { return null; } };
+
+const LEVELS = { low: { scale: 1, msaa: 0, grass: 0.45, detail: 0.35, shadows: true, reflections: false, far: 190, cell: 6 }, mid: { scale: 1.6, msaa: 2, grass: 0.75, detail: 0.7, shadows: true, reflections: true, far: 300, cell: 6 }, high: { scale: 2.25, msaa: 4, grass: 1, detail: 1, shadows: true, reflections: true, far: 420, cell: 6 } } as const;
+type Level = keyof typeof LEVELS;
+
+async function boot() {
+  const root = $('#ui'); const ui = new UI(); const t = document.createElement('div'); t.id = 'title'; t.className = 'load'; t.innerHTML = '<div class="st">Lighting the lamps</div><div class="pg"><i></i></div>'; root.append(t);
+  const step = async (label: string, f: number) => { $('#title .st').textContent = label; ($('#title .pg i') as HTMLElement).style.width = `${Math.round(f * 100)}%`; await idle(); };
+  await step('Lighting the lamps', 0.02); await loadLocations(); const world = await generateWorld((l, f) => step(l, 0.05 + f * 0.8));
+  await step('Weighing every stone', 0.9); const P = await Physics.create(), R = new Renderer($('#c') as HTMLCanvasElement), audio = new Audio(); const g = new Game(R, P, world, audio); g.ui = ui; ui.g = g;
+
+  // picture quality: start in the middle, then let the frame time decide
+  let level: Level = 'mid'; const apply = (l: Level) => { level = l; const want = LEVELS[l]; const again = R.q.scale !== want.scale || R.q.msaa !== want.msaa; Object.assign(R.q, want); if (again) R.resize(); }; const pick = () => { if (ui.set.q !== 'auto') apply(ui.set.q as Level); else apply(Math.min(innerWidth, innerHeight) > 700 && !matchMedia('(pointer:coarse)').matches ? 'high' : 'mid'); }; ui.onQuality = pick; pick(); if (q.has('q')) apply(q.get('q') as Level);
+  audio.setVolume(ui.set.vol, ui.set.mus);
+  const resize = () => { R.resize(); ui.resize(); }; addEventListener('resize', resize); ui.resize();
+  const input = new Input(g, ui, $('#c'));
+
+  // behind the title the camera drifts over the first town
+  await step('Waking the people', 0.96); const a = ATLAS_BY_ID.brackenford; g.begin(); g.paused = true; let playing = false, t0 = performance.now(), slow = 0, fine = 0;
+  const start = async (saved: string | null) => {
+    ui.fade(true); await new Promise((r) => setTimeout(r, 420)); t.className = 'load'; t.innerHTML = '<div class="st">Finding everyone a bed</div>'; await idle();
+    if (saved) { try { g.restore(JSON.parse(saved)); g.begin(); const d = JSON.parse(saved); if (d.realm && d.realm !== 'over' && CAVES.some((c) => c.id === d.realm)) await g.enter(d.realm); } catch (e) { console.warn('save unreadable', e); saved = null; } }
+    if (!saved) { g.soc.populate(); g.soc.strays(); g.begin(); }
+    t.remove(); playing = true; g.paused = false; ui.show(true); ui.fade(false); if (!saved) { ui.banner('Paprika', 'You wake on a riverbank. Someone has already named the town after you left it.'); g.hour = 7.4; }
+  };
+  const has = stored(); t.className = ''; t.innerHTML = `${has ? '<button class="btn" id="go">Continue</button>' : ''}<button class="btn" id="new">${has ? 'New life' : 'Begin'}</button><div class="cr">An open world that does not wait for you. Best with sound.</div>`;
+  const press = (id: string, f: () => void) => { const b = document.getElementById(id); if (b) b.onclick = () => { audio.unlock(); (document.querySelectorAll('#title .btn') as NodeListOf<HTMLButtonElement>).forEach((e) => (e.disabled = true)); f(); }; };
+  let sure = false; press('go', () => start(has)); const nb = document.getElementById('new')!; nb.onclick = () => { audio.unlock(); if (has && !sure) { sure = true; nb.textContent = 'Let the old life go?'; return; } (document.querySelectorAll('#title .btn') as NodeListOf<HTMLButtonElement>).forEach((e) => (e.disabled = true)); start(null); };
+
+  const frame = (now: number) => {
+    requestAnimationFrame(frame); const dt = Math.min(0.1, (now - t0) / 1000); t0 = now; if (dt <= 0) return;
+    if (!playing) { g.update(0); const s = now / 1000; g.cam.yaw = 0.5 + Math.sin(s * 0.03) * 0.5; g.cam.pitch = 0.5; g.cam.dist = 30; g.player.x = a.x - 6; g.player.z = a.z - 4; g.hour = 19.1; g.draw(dt); return; }
+    input.update(dt); g.update(dt); g.draw(dt); ui.frame(dt);
+    if (ui.set.q === 'auto' && !g.paused && document.visibilityState === 'visible') { if (dt > 0.036) slow += dt; else if (dt < 0.019) fine += dt; else { slow *= 0.98; fine *= 0.995; } if (slow > 4) { slow = fine = 0; if (level === 'high') apply('mid'); else if (level === 'mid') apply('low'); else if (R.q.scale > 0.75) { R.q.scale = 0.75; R.q.grass = 0.3; R.resize(); } } else if (fine > 45 && level === 'mid' && (devicePixelRatio > 1.6)) { fine = -1e9; } }
+  };
+  document.addEventListener('visibilitychange', () => { const h = document.visibilityState === 'hidden'; audio.suspend(h); if (h && playing) g.save(); });
+  Object.assign(window as any, { game: g, R, P, ui, audio, __start: start });
+  if (q.has('play')) { audio.unlock(); await start(null); } if (!q.has('manual')) requestAnimationFrame(frame); (window as any).__booted = true;
+}
+
 if (q.has('preview')) import('./preview').then((m) => m.preview(q));
+else boot().catch((e) => { console.error(e); const s = document.querySelector('#title .st'); if (s) s.textContent = `Something broke while loading: ${e?.message ?? e}`; });
