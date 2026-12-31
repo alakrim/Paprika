@@ -48,8 +48,21 @@ const SYL: Record<string, [string[], string[]]> = {
   ashen: [['Cin', 'Em', 'Ash', 'Sol', 'Ver', 'Pyr', 'Kael', 'Sere', 'Ign'], ['der', 'ra', 'ith', 'an', 'ius', 'ael', 'ora', 'eth']],
   fenling: [['Bib', 'Nix', 'Pog', 'Quil', 'Tik', 'Wub', 'Mip', 'Zil', 'Fliss', 'Dob'], ['ble', 'a', 'wick', 'it', 'ko', 'nit', 'lo', 'sy', 'er']],
 };
-const EPI = ['Ashhand', 'of the Ford', 'Saltborn', 'Nine-Fingers', 'the Quiet', 'Oakwright', 'Marsh', 'Copperlane', 'Thorn', 'the Younger', 'Vane', 'Harrow', 'Pell', 'Stonesong', 'Crane', 'Embery', 'Holloway', 'Rook', 'Tarn', 'Wick', 'Barrow', 'Sedge', 'Quill', 'Fallow'];
-export const makeName = (r: Rng, race: string) => { const [a, b] = SYL[race] ?? SYL.human; return `${r.pick(a)}${r.pick(b)} ${r.pick(EPI)}`; };
+/** family names, by people. Hand-written families in the towns share some of these on purpose. */
+export const HOUSES: Record<string, string[]> = {
+  human: ['Oakwright', 'Marsh', 'Copperlane', 'Thorne', 'Vane', 'Harrow', 'Pell', 'Crane', 'Embery', 'Holloway', 'Rook', 'Tarn', 'Wick', 'Barrow', 'Sedge', 'Quill', 'Fallow', 'Saltborn', 'Tallow', 'Reeve', 'Applebeck', 'Sallow', 'Crowther', 'Ashgrove', 'Kettleby', 'Umberly', 'Dray', 'Lantern', 'Millrace', 'Orchard', 'Penny', 'Stoat', 'Winterbourne', 'Hask', 'Bellamy', 'Cobb'],
+  durn: ['Stonesong', 'Coalbraid', 'Brasswhistle', 'Deepwell', 'Ironkettle', 'Twoloaves', 'Coalhand', 'Gravelmouth', 'Underhill', 'Slagfoot', 'Vhalgrim', 'Hollin', 'Lampblack', 'Granitejaw'],
+  sylfen: ['Thistlewake', 'Dewmantle', 'Hollowcup', 'Quietanvil', 'Farleaf', 'Slowwater', 'Vaunmere', 'Vell', 'Mothlight', 'Longafternoon', 'Birchwhisper'],
+  gorrak: ['Sunback', 'Threehorn', 'Ninefights', 'Longstride', 'Reddrum', 'Dustmother', 'Longload', 'Bonewhistle', 'Stormhide', 'Walkfar'],
+  ashen: ['Cinderhand', 'Emberlain', 'Greywake', 'Lastlight', 'Sootling', 'Calcine', 'Ash', 'Warmstone'],
+  fenling: ['Reedwhistle', 'Sallowmoss', 'Ninetoes', 'Mudlark', 'Puddlewick', 'Eelfriend', 'Croak', 'Damp', 'Lilypad', 'Stiltwalker'],
+};
+export const firstName = (r: Rng, race: string) => { const [a, b] = SYL[race] ?? SYL.human; return `${r.pick(a)}${r.pick(b)}`; };
+export const houseName = (r: Rng, race: string) => r.pick(HOUSES[race] ?? HOUSES.human);
+export const makeName = (r: Rng, race: string) => `${firstName(r, race)} ${houseName(r, race)}`;
+/** a world is a word or two; anything typed will do */
+const SEED_A = ['Amber', 'Bitter', 'Copper', 'Drowned', 'Early', 'Feral', 'Gentle', 'Hollow', 'Idle', 'Jealous', 'Kindled', 'Late', 'Molten', 'Nameless', 'Open', 'Patient', 'Quiet', 'Red', 'Salted', 'Tired', 'Unpaid', 'Velvet', 'Weeping', 'Yellow'], SEED_B = ['Anvil', 'Bell', 'Crow', 'Door', 'Ember', 'Feast', 'Goose', 'Harvest', 'Island', 'Jackdaw', 'King', 'Lantern', 'Mirror', 'Needle', 'Orchard', 'Promise', 'River', 'Spoon', 'Thistle', 'Umbrella', 'Violet', 'Widow', 'Winter'];
+export const seedName = () => `${SEED_A[Math.floor(Math.random() * SEED_A.length)]} ${SEED_B[Math.floor(Math.random() * SEED_B.length)]} ${Math.floor(Math.random() * 900 + 100)}`;
 export const TOWN_A = ['New ', 'Little ', 'High ', 'Far ', 'Last ', 'Good ', '']; export const TOWN_B = ['Haven', 'Harrow', 'Amber', 'Thistle', 'Copper', 'Lark', 'Ember', 'Willow', 'Stone', 'Fox', 'Barley', 'Raven']; export const TOWN_C = ['field', 'stead', 'reach', 'well', 'hollow', 'bridge', 'watch', 'garden', 'rest', 'croft'];
 
 // ------------------------------------------------------------------ creatures
@@ -59,6 +72,9 @@ export const SPECIES: Record<string, Species> = {
   wolf: sp({ body: 'wolf', name: 'Greyback', hp: 42, dmg: 9, speed: 7.4, xp: 14, skin: 0x6a6660, loot: [['hide', 0.7], ['meat', 0.8]] }),
   boar: sp({ body: 'boar', name: 'Thorn Boar', hp: 70, dmg: 13, speed: 6.2, xp: 16, skin: 0x5a4232, poise: 26, aggro: 8, loot: [['hide', 0.6], ['meat', 1]] }),
   deer: sp({ body: 'deer', name: 'Roe', hp: 28, dmg: 2, speed: 8.4, xp: 5, skin: 0x8a6440, flee: true, aggro: 16, height: 1.6, loot: [['meat', 1], ['hide', 0.8]] }),
+  horse: sp({ body: 'horse', name: 'Wild Horse', hp: 95, dmg: 11, speed: 10.6, xp: 6, skin: 0x6a4a32, flee: true, aggro: 20, height: 1.9, radius: 0.55, poise: 30, loot: [['meat', 1], ['hide', 1]] }),
+  elk: sp({ body: 'deer', name: 'Great Elk', hp: 120, dmg: 16, speed: 9.8, xp: 12, skin: 0x7a5a3c, flee: true, aggro: 17, height: 2.3, scale: 1.55, radius: 0.6, poise: 34, loot: [['meat', 1], ['hide', 1]] }),
+  direwolf: sp({ body: 'wolf', name: 'Dire Wolf', hp: 150, dmg: 19, speed: 8.6, xp: 42, skin: 0x4a4a52, scale: 1.62, height: 1.7, radius: 0.6, poise: 44, reach: 2.1, loot: [['hide', 1], ['meat', 1]] }),
   ox: sp({ body: 'ox', name: 'Hauler', hp: 160, dmg: 14, speed: 3.4, xp: 5, skin: 0x5a4636, aggro: 0, height: 1.7, radius: 0.8, loot: [['meat', 1], ['hide', 1]] }),
   rat: sp({ body: 'rat', name: 'Cellar Rat', hp: 16, dmg: 5, speed: 5.5, xp: 5, skin: 0x4a4440, scale: 0.95, height: 0.5, poise: 4, loot: [['meat', 0.2]] }),
   spider: sp({ body: 'spider', name: 'Weaver', hp: 48, dmg: 11, speed: 5.6, xp: 18, skin: 0x3a3238, poise: 14, loot: [['silk', 0.7], ['venom', 0.4]] }),

@@ -3,8 +3,8 @@ import type { Anim, Look, Posed, Ragdoll, WeaponKind } from '../render/bodies';
 import { FACTIONS, RACES, Species, SPECIES, Item, WEAPONS } from '../game/data';
 import type { Spot } from '../world/realm';
 
-export type TaskKind = 'idle' | 'sleep' | 'work' | 'eat' | 'market' | 'pray' | 'sit' | 'wander' | 'guard' | 'douse' | 'follow' | 'party' | 'flee' | 'talk' | 'captive' | 'build' | 'hold';
-export interface Task { kind: TaskKind; x: number; z: number; spot?: Spot; t: number; dur: number; stage: number; ax?: number; az?: number }
+export type TaskKind = 'idle' | 'sleep' | 'work' | 'eat' | 'market' | 'pray' | 'sit' | 'wander' | 'guard' | 'douse' | 'follow' | 'party' | 'flee' | 'talk' | 'captive' | 'build' | 'hold' | 'cheer' | 'grieve' | 'train' | 'perform' | 'errand' | 'play' | 'graze';
+export interface Task { kind: TaskKind; x: number; z: number; spot?: Spot; t: number; dur: number; stage: number; ax?: number; az?: number; who?: number; say?: string }
 export interface Mind {
   home: string; // settlement id
   bed: { x: number; z: number } | null;
@@ -16,7 +16,26 @@ export interface Mind {
   memory: { day: number; text: string }[];
   thrall: string | null; // owning faction, when enslaved
   title?: string; lines?: string[]; shop?: string; quest?: string; named?: boolean; stock?: Item[]; stockDay?: number; lineI: number; age: number;
+  // -- who they are to other people
+  born: number; house: string; parents: number[]; kids: number[]; spouse: number; bonds: Record<string, number>; due?: number; babe?: boolean;
+  // -- what they carry around inside; needs run 0 (starving for it) to 1
+  love: number; safe: number; worth: number; faith: number; joy: number; ill: number; fears: Fear[];
+  // -- what they are doing about it
+  plan: Plan | null; at: string | null; with: number; rested: number; seen: string[]; gear: number; has: Record<string, number>; debts: Record<string, number>; duel: number; sore: number; lastT: number; did: Record<string, number>;
+  // -- what the world makes of them, and what they make of you
+  fame: number; epithet?: string; feats: { day: number; text: string }[]; awe: number; dread: number; heard: number[]; relic?: number; steed?: Steed | null; greet?: number;
 }
+export type FearKind = 'dark' | 'road' | 'beasts' | 'chains' | 'fire' | 'dead' | 'alone' | 'hunger' | 'giant' | 'storm' | 'blood' | 'poverty' | 'you';
+export interface Fear { k: FearKind; v: number; why?: string }
+export type Verb = 'go' | 'home' | 'stay' | 'earn' | 'borrow' | 'steal' | 'buy' | 'sell' | 'ask' | 'meet' | 'gift' | 'bless' | 'propose' | 'wed' | 'train' | 'rally' | 'hire' | 'nerve' | 'fight' | 'slay' | 'ransom' | 'break' | 'pray' | 'mourn' | 'craft' | 'tend' | 'plot' | 'seize' | 'found' | 'settle' | 'pack' | 'file' | 'run' | 'thank' | 'repay' | 'perform' | 'tame' | 'beg' | 'join' | 'words';
+/** one thing to do: what, where, with whom, how much, how long it takes and how long it has taken */
+export interface Step { v: Verb; s: string; p?: string; w?: number; n?: number; g?: string; h: number; t: number }
+export type WantKind = 'court' | 'kin' | 'trade' | 'steed' | 'craft' | 'revenge' | 'rescue' | 'flee' | 'move' | 'pilgrim' | 'rule' | 'found' | 'glory' | 'wander' | 'tend' | 'outlaw' | 'freedom' | 'thank' | 'mourn' | 'quarrel' | 'repay' | 'home' | 'sing' | 'train' | 'follow';
+export interface Plan { k: WantKind; why: string; s: Step[]; i: number; day: number; bad: number; w?: number; p?: string; b?: number }
+/** a beast somebody sits on. While it is ridden it is part of its rider; on its own feet it is an Actor holding this. */
+export interface Steed { kind: string; name: string; skin: number; scale: number; hp: number; maxHp: number; speed: number; wind: number; maxWind: number; heart: number; trust: number; owner: number; rent?: { from: string; until: number; price: number } }
+/** the parts of a mind that somebody from an older save, or a person made in a hurry, would be missing */
+export const freshMind = () => ({ born: 0, house: '', parents: [] as number[], kids: [] as number[], spouse: 0, bonds: {} as Record<string, number>, love: 0.55, safe: 0.7, worth: 0.55, faith: 0.6, joy: 6, ill: 0, fears: [] as Fear[], plan: null as Plan | null, at: null as string | null, with: 0, rested: 0, seen: [] as string[], gear: 0, has: {} as Record<string, number>, debts: {} as Record<string, number>, duel: 0, sore: 0, lastT: 0, did: {} as Record<string, number>, fame: 0, feats: [] as { day: number; text: string }[], awe: 0, dread: 0, heard: [] as number[] });
 let NEXT = 1;
 export const setNextId = (n: number) => { NEXT = Math.max(NEXT, n); };
 
@@ -31,7 +50,7 @@ export class Actor implements Posed {
   target: Actor | null = null; cd = 0; hitDone = true; combo = 0; strafe = 1; provoked = new Set<number>(); alert = 0; lastHit: Actor | null = null;
   burn = 0; stun = 0; hush = 0; wet = 0; rally = 0; slow = 0; decoy = 0;
   mind: Mind | null = null; task: Task | null = null; think = 0; route: [number, number][] | null = null; ri = 0; stuck = 0; px = 0; pz = 0; pathCd = 0;
-  party: number = 0; companion = false; active = false; lair: string | null = null; boss: Spot | null = null; hx = 0; hz = 0; pushT = 0; bark = ''; barkT = 0; tool: WeaponKind | null = null; holdWeapon: WeaponKind = 'none'; weaponId = 'sword'; carry = false;
+  party: number = 0; companion = false; active = false; lair: string | null = null; boss: Spot | null = null; hx = 0; hz = 0; pushT = 0; bark = ''; barkT = 0; tool: WeaponKind | null = null; holdWeapon: WeaponKind = 'none'; weaponId = 'sword'; carry = false; mount: Steed | null = null; beast = 0; grown = 1;
   constructor(sp: Species) { this.sp = sp; this.seed = this.id * 1.37; }
   get person() { return this.mind !== null; }
   play(a: Anim, dur: number, swing = 0) { this.anim = a; this.at = 0; this.animDur = dur; this.swing = swing; }

@@ -1,0 +1,16 @@
+// Anything with a back. What it eats, what it costs, how long it will put up with you.
+import { Rng } from '../core/math';
+import type { Steed } from '../sim/actor';
+
+export interface SteedKind { label: string; hp: number; speed: number; wind: number; heart: number; price: number; rent: number; eats: string[]; wild: number; seat: number; names: string[]; skins: number[]; scale: number; body: string; line: string }
+/** wild: how hard it will try to remove you (0 to 1). seat: height of the saddle at scale 1 */
+export const STEEDS: Record<string, SteedKind> = {
+  horse: { label: 'horse', hp: 120, speed: 10.4, wind: 100, heart: 0.5, price: 90, rent: 9, eats: ['bread', 'herb'], wild: 0.34, seat: 1.32, scale: 1, body: 'horse', skins: [0x6a4a30, 0x3a2c24, 0x8a6a48, 0xa89c88, 0x2a2628, 0x7a3e26], names: ['Biscuit', 'Tuesday', 'Old Regret', 'Marrow', 'Pebble', 'Magistrate', 'Fig', 'Sorrel', 'Nobody', 'Plum', 'Lantern', 'Half-Past', 'Duchess', 'Clover', 'Turnip', 'Second Thought'], line: 'It has decided you are probably fine.' },
+  elk: { label: 'elk', hp: 135, speed: 9.8, wind: 130, heart: 0.55, price: 130, rent: 0, eats: ['herb', 'bread'], wild: 0.5, seat: 1.5, scale: 1.55, body: 'deer', skins: [0x7a5a3c, 0x5e4630], names: ['Hush', 'Bramble', 'Cathedral', 'Antler', 'Moss', 'Evening'], line: 'It lowers its head. You are allowed.' },
+  ox: { label: 'ox', hp: 230, speed: 6.4, wind: 160, heart: 0.8, price: 55, rent: 5, eats: ['bread', 'herb'], wild: 0.16, seat: 1.5, scale: 1, body: 'ox', skins: [0x5a4432, 0x8a7a64, 0x3a3230], names: ['Reason', 'Monday', 'Loaf', 'Gravel', 'Patience', 'The Mayor'], line: 'It did not notice you getting on.' },
+  boar: { label: 'boar', hp: 170, speed: 8.4, wind: 85, heart: 0.95, price: 110, rent: 0, eats: ['bread', 'herb', 'meat'], wild: 0.62, seat: 1.02, scale: 1.35, body: 'boar', skins: [0x4a3a30, 0x2e2622], names: ['Butcher’s Regret', 'Knuckle', 'Lard', 'Uncle', 'Consequence'], line: 'It is still angry, but no longer at you.' },
+  direwolf: { label: 'dire wolf', hp: 175, speed: 11.4, wind: 105, heart: 0.9, price: 260, rent: 0, eats: ['meat'], wild: 0.78, seat: 1.18, scale: 1.62, body: 'wolf', skins: [0x4a4a50, 0x6a655e, 0x2c2a2e], names: ['Winter', 'Ask First', 'Mercy', 'Hollow', 'Good Girl', 'Verdict'], line: 'It smells your hand for a long time, and leaves you the hand.' },
+  scorpion: { label: 'sandtail', hp: 210, speed: 8.8, wind: 180, heart: 1, price: 240, rent: 0, eats: ['meat'], wild: 0.72, seat: 1.05, scale: 1.7, body: 'scorpion', skins: [0x7a4a2a, 0x3a2a26], names: ['Embroidery', 'Eight', 'Darling', 'Sundial'], line: 'It has stopped trying to reach you with the other end.' },
+  drake: { label: 'drake', hp: 260, speed: 11, wind: 120, heart: 1, price: 600, rent: 0, eats: ['meat'], wild: 0.95, seat: 1.45, scale: 1.25, body: 'drake', skins: [0x8a3a22, 0x3a5a4a, 0x4a3a5a], names: ['Taxes', 'Kindling', 'Small Sun', 'Apology', 'Argument'], line: 'It breathes out. You still have eyebrows. This is friendship.' },
+};
+export function makeSteed(kind: string, owner: number, r: Rng, trust = 60): Steed { const k = STEEDS[kind] ?? STEEDS.horse; return { kind, name: r.pick(k.names), skin: r.pick(k.skins), scale: k.scale * r.range(0.95, 1.06), hp: k.hp, maxHp: k.hp, speed: k.speed * r.range(0.94, 1.08), wind: k.wind, maxWind: k.wind, heart: k.heart, trust, owner }; }
