@@ -1,6 +1,9 @@
 // The continent at a glance: where everything is, which biome, how it connects.
 // World is 2048 x 2048 m, origin at the centre. -z is north, +z is south, +x is east.
 
+import { SCHOOL_PLACES, SCHOOL_ROADS } from './atlas-schools';
+import { WILD_PLACES, WILD_ROADS } from './atlas-wilds';
+
 export type LocKind = 'city' | 'town' | 'ruin' | 'camp' | 'wild';
 export interface AtlasEntry {
   id: string; name: string; kind: LocKind;
@@ -49,6 +52,7 @@ export const ATLAS: AtlasEntry[] = [
   L('shattered-observatory', 'The Shattered Observatory', 'ruin', 930, -130, 42, 40),
   L('gull-light', 'Gull Light', 'ruin', 190, 890, 44, 5),
   L('witch-garden', "The Witch's Garden", 'wild', -900, 260, 34, 6, 0.85, { hidden: true }),
+  ...SCHOOL_PLACES, ...WILD_PLACES,
 ];
 export const ATLAS_BY_ID: Record<string, AtlasEntry> = Object.fromEntries(ATLAS.map((a) => [a.id, a]));
 
@@ -67,7 +71,8 @@ export const CAVES: { id: string; name: string; in: string }[] = [
 ];
 
 /** Roads, as pairs with optional waypoints. Trade, armies and refugees all travel these. */
-export const ROADS: { a: string; b: string; kind: 'cobble' | 'path'; w: number; via?: [number, number][] }[] = [
+export interface RoadDef { a: string; b: string; kind: 'cobble' | 'path'; w: number; via?: [number, number][] }
+export const ROADS: RoadDef[] = [
   { a: 'vael-auren', b: 'brackenford', kind: 'cobble', w: 5 },
   { a: 'brackenford', b: 'saltmere', kind: 'path', w: 4.5 },
   { a: 'vael-auren', b: 'tollens-rest', kind: 'cobble', w: 5 },
@@ -101,6 +106,7 @@ export const ROADS: { a: string; b: string; kind: 'cobble' | 'path'; w: number; 
   { a: 'crows-keep', b: 'brackenford', kind: 'path', w: 2.5 },
   { a: 'redgallow', b: 'shattered-observatory', kind: 'path', w: 2.5 },
   { a: 'winterwatch', b: 'cinderfast', kind: 'path', w: 3 },
+  ...SCHOOL_ROADS, ...WILD_ROADS,
 ];
 
 /** Rivers from source to sea; [x, z, width]. All rivers sit at sea level 0 in carved valleys. */

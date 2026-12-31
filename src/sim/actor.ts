@@ -2,6 +2,7 @@ import { clamp, hash2, Rng } from '../core/math';
 import type { Anim, Look, Posed, Ragdoll, WeaponKind } from '../render/bodies';
 import { FACTIONS, RACES, Species, SPECIES, Item, WEAPONS } from '../game/data';
 import type { Spot } from '../world/realm';
+import type { Psyche } from './psyche';
 
 export type TaskKind = 'idle' | 'sleep' | 'work' | 'eat' | 'market' | 'pray' | 'sit' | 'wander' | 'guard' | 'douse' | 'follow' | 'party' | 'flee' | 'talk' | 'captive' | 'build' | 'hold' | 'cheer' | 'grieve' | 'train' | 'perform' | 'errand' | 'play' | 'graze' | 'camp';
 export interface Task { kind: TaskKind; x: number; z: number; spot?: Spot; t: number; dur: number; stage: number; ax?: number; az?: number; who?: number; say?: string }
@@ -24,6 +25,8 @@ export interface Mind {
   plan: Plan | null; at: string | null; with: number; rested: number; seen: string[]; gear: number; has: Record<string, number>; debts: Record<string, number>; duel: number; sore: number; lastT: number; did: Record<string, number>;
   // -- what the world makes of them, and what they make of you
   fame: number; epithet?: string; feats: { day: number; text: string }[]; awe: number; dread: number; heard: number[]; relic?: number; steed?: Steed | null; greet?: number;
+  // -- the inside (see psyche.ts), and the techniques somebody taught them (see src/schools)
+  psy?: Psyche; arts?: string[];
 }
 export type FearKind = 'dark' | 'road' | 'beasts' | 'chains' | 'fire' | 'dead' | 'alone' | 'hunger' | 'giant' | 'storm' | 'blood' | 'poverty' | 'you';
 export interface Fear { k: FearKind; v: number; why?: string }

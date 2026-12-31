@@ -137,7 +137,7 @@ export const BRANCH: Record<Branch, { name: string; color: number; motto: string
   blade: { name: 'Blade', color: 0xd8d0c0, motto: 'The oldest argument.' }, ember: { name: 'Ember', color: 0xff6a2a, motto: 'What burns remembers.' }, stone: { name: 'Stone', color: 0xc0a070, motto: 'The ground has opinions.' },
   storm: { name: 'Storm', color: 0x7ab8ff, motto: 'Ask the sky nicely.' }, veil: { name: 'Veil', color: 0xb88af0, motto: 'Be elsewhere.' }, bond: { name: 'Bond', color: 0x8ad07a, motto: 'Nobody survives alone.' },
 };
-export interface Skill { id: string; branch: Branch; name: string; desc: string; tier: number; x: number; req: string[]; active?: boolean; cd?: number; cost?: number; glyph: string; max: number; fx?: Partial<Stats> }
+export interface Skill { id: string; branch: Branch; name: string; desc: string; tier: number; x: number; req: string[]; active?: boolean; cd?: number; cost?: number; glyph: string; max: number; fx?: Partial<Stats>; /** an art: the first rank cannot be bought, only taught. The name of whoever teaches it */ taught?: string }
 const S = (id: string, branch: Branch, tier: number, x: number, glyph: string, name: string, desc: string, req: string[] = [], o: Partial<Skill> = {}): Skill => ({ id, branch, tier, x, glyph, name, desc, req, max: o.active ? 3 : 3, ...o });
 export const SKILLS: Skill[] = [
   // blade
@@ -190,4 +190,7 @@ export const SKILLS: Skill[] = [
   S('call', 'bond', 4, 0, 'A', 'The Long Call', 'Something very old hears you, and comes walking.', ['blood'], { active: true, cd: 120, cost: 60 }),
 ];
 export const SKILL: Record<string, Skill> = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
+/** the arts, added by the schools: they are not on the wheel until somebody has taught you one */
+export const ARTS: Skill[] = [];
+export function addArts(l: Skill[]) { for (const s of l) if (!SKILL[s.id]) { SKILL[s.id] = s; ARTS.push(s); } }
 export const xpFor = (lv: number) => Math.round(60 * Math.pow(lv, 1.55));

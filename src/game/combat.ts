@@ -49,7 +49,7 @@ export class Combat {
     // slavers and their like prefer breathing merchandise
     if (b.mind && !b.companion && src && src.faction === 'chain' && !b.mind.thrall && src !== g.player) { b.hp = 1; b.downed = 14; b.play('down', 14); b.target = null; const pt = g.soc.parties.find((q) => q.id === src.party); if (pt) this.later(3, () => { if (b.alive && b.downed) { b.downed = 0; g.soc.capture(b, pt); } }); return; }
     if (b.companion && !(src?.boss)) { b.hp = 1; b.downed = 18; b.play('down', 18); b.target = null; if (src) src.target = null; g.news(`${shortName(b.name)} is down.`); return; }
-    b.alive = false; b.hp = 0; b.deadT = 0; b.kx = vx; b.kz = vz; b.vy = vy; b.target = null; g.audio.sfx(b.sp.poise > 80 ? 'fallbig' : 'die', b.x, b.z); if (src && src.target === b) src.target = null; const mine = src === g.player || !!src?.companion;
+    b.alive = false; b.hp = 0; b.deadT = 0; b.kx = vx; b.kz = vz; b.vy = vy; b.target = null; g.parts.each('death', (q) => q.death?.(b, src)); g.audio.sfx(b.sp.poise > 80 ? 'fallbig' : 'die', b.x, b.z); if (src && src.target === b) src.target = null; const mine = src === g.player || !!src?.companion;
     if (b.mount && !b.own) g.ride.riderless(b); if (b.own) { g.ride.lost(b.mount!, false); return; } if (b.mind) { if (mine) g.crime(b, true); g.favours.dead(b, 'blood', mine); g.dropRelic(b, mine); g.soc.gone(b, src ? src === g.player ? 'by your hand' : `killed by ${src.mind ? src.name : 'a ' + src.name.toLowerCase()}` : 'in the fire', src ?? undefined); }
     if (mine) { g.killed(b); } if (b.beast) g.beastDown(b, src, mine); else if (b.boss) g.bossDown(b, mine); g.dropLoot(b, mine);
     if (b.sp.body === 'titan') { g.titanDown(b); }
@@ -139,6 +139,7 @@ export class Combat {
       case 'mend': p.play('cast', 0.7); g.audio.sfx('heal'); g.fx.ring(p.x, p.y + 0.2, p.z, 0.5, 8, 0.8, 0x9af08a, 0.3); for (const b of g.active) if ((b === p || b.companion || (b.mind && !this.hostile(p, b))) && b.alive && hypot2(b.x - p.x, b.z - p.z) < 9) { if (b.downed && b.companion) { b.downed = 0; b.anim = 'idle'; } const mh = b === p ? h.s.hp : b.maxHp; g.heal(b, mh * (0.28 + rk * 0.1)); for (let i = 0; i < 9; i++) g.R.particles.spawn({ x: b.x + rnd(-0.6, 0.6), y: b.y + rnd(0, 1), z: b.z + rnd(-0.6, 0.6), vy: rnd(0.8, 2), life: rnd(0.6, 1.2), size: 0.2, color: 0x9af08a, glyph: 1, bright: 1.4 }); if (b.mind && !b.companion) b.mind.opinion = Math.min(100, b.mind.opinion + 8); } break;
       case 'rally': p.play('cheer', 0.8); g.audio.sfx('horn'); p.rally = 10 + rk * 3; g.fx.ring(p.x, p.y + 0.3, p.z, 0.5, 14, 0.9, 0xffd08a, 0.4); for (const b of g.active) if (b.companion || (b.mind && !this.hostile(p, b))) if (hypot2(b.x - p.x, b.z - p.z) < 18) { b.rally = 10 + rk * 4; b.say(['With you!', 'Now or never!', 'Again! Again!'][Math.floor(rnd(0, 3))], 2); if (b.mind) b.mind.brave = Math.min(1, b.mind.brave + 0.1); } break;
       case 'call': p.play('cheer', 1.2); g.audio.sfx('horn'); g.audio.sfx('omen'); g.callTitan(ax, az, 34 + rk * 10); break;
+      default: { let ours = false; g.parts.each('cast', (q) => { ours ||= !!q.cast?.(id, rk, tg); }); if (!ours) { h.mana += k.cost ?? 0; h.cds[id] = 0; return false; } }
     }
     return true;
   }
