@@ -102,7 +102,7 @@ export class Society {
   price(s: Settlement, g: Goods) { return PRICE[g] * clamp(40 / (s.store[g] + 8), 0.5, 2.2); }
   /** where the horses are, if there are any */
   stable(loc: string): Spot | null { const s = this.settlements.get(loc); if (!s) return null; return this.spots(loc, 'work').find((q) => q.data.job === 'herder') ?? (s.target >= 14 && s.def ? this.spots(loc, 'gate')[0] ?? this.spots(loc, 'market')[0] ?? null : null); }
-  die(a: Actor, how: string, killer?: Actor) { if (!a.alive || a === this.g.player) return; a.alive = false; this.g.remove(a); this.gone(a, how, killer); }
+  die(a: Actor, how: string, killer?: Actor) { if (!a.alive || a === this.g.player) return; a.alive = false; this.g.remove(a); this.gone(a, how, killer); this.g.parts?.each('death', (p) => p.death?.(a, killer ?? null)); }
   feud(a: string, b: string) { if (a === b) return false; const h = this.hist?.houses.find((q) => q.name === a); return !!h?.feuds.some((f) => f.with === b); }
   endFeud(a: string, b: string) { for (const h of this.hist?.houses ?? []) if (h.name === a || h.name === b) h.feuds = h.feuds.filter((f) => f.with !== a && f.with !== b); this.record('life', `The houses of ${a} and ${b} are speaking again. The first words were about the seating.`); }
   relic(id: number | undefined): Relic | undefined { return id ? this.hist?.relics.find((r) => r.id === id) : undefined; }
