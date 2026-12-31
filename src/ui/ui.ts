@@ -45,7 +45,7 @@ export class UI implements Hooks {
   refresh() { this.last = ''; if (this.open) this.sheet(this.open); }
   tip(id: string, text: string): void { if (this.banT > 0) { setTimeout(() => this.tip(id, text), 700); return; } const h = this.g.hero; if (h.seenTips.includes(id) || this.open || $('#tip')) return; h.seenTips.push(id); const e = el(`<button id="tip">${text}</button>`); const kill = () => e.remove(); e.onclick = kill; this.root.append(e); setTimeout(kill, 9000); }
   private pause(on: boolean) { this.g.paused = on; this.g.stick.x = this.g.stick.y = 0; }
-  close() { $('#lay').innerHTML = ''; this.open = ''; this.travel = false; this.pause(false); this.g.save(); }
+  close() { $('#lay').innerHTML = ''; this.open = ''; this.travel = false; this.pause(false); this.g.saveSoon(); }
 
   // ------------------------------------------------------------------ talk
   talk(a: Actor) {

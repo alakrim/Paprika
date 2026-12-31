@@ -41,7 +41,7 @@ export class Wants {
 
   // ------------------------------------------------------------------ who, and what for
   match(a: Actor): Actor | null {
-    const m = a.mind!; let best: Actor | null = null, bs = 4; for (const b of this.life.near(a)) { const q = b.mind!; if (b === a || q.thrall || q.spouse || q.age < 20 || this.life.family(a, b) || q.house === m.house || q.plan?.k === 'court') continue; const d = Math.abs(q.age - m.age); if (d > 16) continue; const v = this.life.bond(a, b.id) * 0.6 + this.life.like(a, b) * 34 - d * 1.6 - (b.race === a.race ? 0 : 16) - (q.named ? 24 : 0) + this.r.range(0, 26); if (v > bs) { bs = v; best = b; } } return best;
+    const m = a.mind!; let best: Actor | null = null, bs = 4; for (const b of this.life.near(a)) { const q = b.mind!; if (b === a || q.thrall || q.spouse || q.sore > this.life.now() || q.age < 20 || this.life.family(a, b) || q.house === m.house || q.plan?.k === 'court') continue; const d = Math.abs(q.age - m.age); if (d > 16) continue; const v = this.life.bond(a, b.id) * 0.6 + this.life.like(a, b) * 34 - d * 1.6 - (b.race === a.race ? 0 : 16) - (q.named ? 24 : 0) + this.r.range(0, 26); if (v > bs) { bs = v; best = b; } } return best;
   }
   make(k: WantKind, a: Actor, w?: number, at?: string): Plan | null {
     const m = a.mind!, L = this.life, soc = this.soc, r = this.r, here = L.here(a), home = soc.settlements.get(m.home), b = w ? (L.A(w) ?? null) : null;

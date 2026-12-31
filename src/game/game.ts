@@ -261,7 +261,10 @@ export class Game {
     return JSON.stringify({ v: 1, base: this.base, pid: p.id, at: Date.now(), day: this.day, hour: this.hour, weather: this.weather, hero, look: p.look, hp: p.hp, realm: this.realm.id, x: p.x, y: p.y, z: p.z, yaw: p.yaw, soc: this.soc.save(), parts: this.parts.save(), people: this.actors.filter((a) => a.mind && a !== p && a.alive && a.decoy <= 0 && !a.lair).map(pack), shelf: shelf.texts, ruin: this.ruin.serialise(), titan: this.titan ? { x: this.titan.x, z: this.titan.z, ri: this.titan.ri, hp: this.titan.hp } : null }); }
   /** the benchmark burns houses down in a world nobody lives in: nothing may be written while it runs */
   locked = false; /** how many parts and trees the world had before anybody touched it: a save from another edition of the map cannot say which wall was broken */ private base = '';
-  save(): boolean { if (this.locked || (this.paused && this.time < 1)) return false; try { localStorage.setItem(SAVE_KEY, this.snapshot()); return true; } catch { return false; } }
+  private savedAt = -1e9; private owed = 0;
+  /** closing a window should not cost a stutter every time: at most one save every twenty seconds, and never a forgotten one */
+  saveSoon() { const w = 20000 - (performance.now() - this.savedAt); if (w <= 0) this.save(); else if (!this.owed) this.owed = setTimeout(() => { this.owed = 0; this.save(); }, w) as unknown as number; }
+  save(): boolean { if (this.locked || (this.paused && this.time < 1)) return false; try { this.savedAt = performance.now(); localStorage.setItem(SAVE_KEY, this.snapshot()); return true; } catch { return false; } }
   /** call instead of soc.populate() */
   restore(d: any) {
     const h = this.hero; Object.assign(h, d.hero); h.calc(); this.day = d.day; this.hour = d.hour; this.hourSeen = Math.floor(d.hour); Object.assign(this.weather, d.weather); const base = this.over.parts.n; for (const [id, s] of Object.entries(d.ruin as Record<string, any>)) { if (id === 'over') { s.dead = d.base === this.base ? s.dead.filter((i: number) => i < base) : []; if (d.base !== this.base) s.trees = []; this.ruin.replay(this.over, s); } else this.ruin.states.set(id, s); }
