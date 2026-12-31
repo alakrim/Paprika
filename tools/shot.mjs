@@ -3,12 +3,13 @@
 // e.g. node tools/shot.mjs "preview=saltmere&dist=120&pitch=0.6&hour=18" shots/saltmere.png "preview=saltmere&dist=40&hour=22" shots/salt-night.png
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
+import { tmpdir } from 'node:os';
 let pw; try { pw = createRequire(import.meta.url)('playwright'); } catch { pw = createRequire('/opt/node22/lib/node_modules/')('playwright'); }
 const args = process.argv.slice(2), jobs = [];
 while (args.length) { const q = args.shift(), out = args.shift() ?? 'shots/shot.png'; let size = '900x700'; if (/^\d+x\d+(@[\d.]+)?$/.test(args[0] ?? '')) size = args.shift(); jobs.push({ q, out, size }); }
 const { createServer } = await import('vite');
-const srv = await createServer({ logLevel: 'error', server: { port: 5200 + Math.floor(Math.random() * 700), strictPort: false, hmr: false, watch: null, host: '127.0.0.1' }, cacheDir: 'node_modules/.vite' });
+const srv = await createServer({ logLevel: 'error', server: { port: 5200 + Math.floor(Math.random() * 700), strictPort: false, hmr: false, watch: null, host: '127.0.0.1', fs: { strict: false } }, cacheDir: join(tmpdir(), 'paprika-vite-' + process.cwd().replace(/\W/g, '_')) });
 await srv.listen(); const PORT = srv.config.server.port ?? srv.httpServer.address().port, port = srv.httpServer.address().port; void PORT;
 const b = await pw.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 await Promise.all(jobs.map(async ({ q, out, size }) => {

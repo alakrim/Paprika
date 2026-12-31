@@ -4,9 +4,11 @@
 import { createRequire } from 'node:module';
 import { createServer } from 'vite';
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const [query, script, out, size = '420x860@2'] = process.argv.slice(2); const [wh, dsf] = size.split('@'), [w, h] = wh.split('x').map(Number);
-const srv = await createServer({ logLevel: 'error', server: { port: 5200 + Math.floor(Math.random() * 700), hmr: false, watch: null, host: '127.0.0.1' }, cacheDir: 'node_modules/.vite' }); await srv.listen(); const port = srv.config.server.port;
+const srv = await createServer({ logLevel: 'error', server: { port: 5200 + Math.floor(Math.random() * 700), hmr: false, watch: null, host: '127.0.0.1', fs: { strict: false } }, cacheDir: join(tmpdir(), 'paprika-vite-' + process.cwd().replace(/\W/g, '_')) }); await srv.listen(); const port = srv.config.server.port;
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: Number(dsf ?? 1), hasTouch: true });
 const seen = new Map(); const log = (s) => { const n = (seen.get(s) ?? 0) + 1; seen.set(s, n); if (n < 3) console.log(s.slice(0, 700)); }; p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning' || m.type() === 'log') log(`[${m.type()}] ${m.text()}`); }); p.on('pageerror', (e) => log(`[pageerror] ${e.stack ?? e}`));
 try {
