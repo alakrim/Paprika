@@ -9,7 +9,7 @@ import type { Party, Settlement, Society } from './society';
 export type DeedKind = 'kill' | 'beat' | 'free' | 'beast' | 'boss' | 'titan' | 'kept' | 'gift' | 'wreck' | 'theft' | 'defend' | 'rider' | 'spared' | 'paid';
 export interface Deed { id: number; day: number; k: DeedKind; text: string; loc: string; who?: number; name?: string; fac?: string; known: string[]; seen: boolean; w: [number, number, number] }
 export interface Standing { love: number; awe: number; dread: number }
-const W: Record<DeedKind, [number, number, number]> = { kill: [-34, 5, 24], beat: [-11, 2, 6], free: [22, 9, 0], beast: [26, 38, 4], boss: [14, 36, 6], titan: [8, 62, 26], kept: [17, 5, 0], gift: [11, 0, 0], wreck: [-13, 4, 11], theft: [-17, 0, 3], defend: [20, 13, 0], rider: [2, 12, 3], spared: [9, 6, -4], paid: [8, 0, -8] };
+const W: Record<DeedKind, [number, number, number]> = { kill: [-34, 5, 24], beat: [-11, 2, 6], free: [22, 9, 0], beast: [26, 38, 4], boss: [14, 36, 6], titan: [8, 62, 26], kept: [17, 5, 0], gift: [11, 0, 0], wreck: [-13, 4, 11], theft: [-17, 0, 3], defend: [36, 24, 0], rider: [2, 12, 3], spared: [9, 6, -4], paid: [8, 0, -8] };
 const up = (s: string) => s[0].toUpperCase() + s.slice(1), pick = <T>(l: T[]) => l[Math.floor(Math.random() * l.length)];
 
 export class Repute {
@@ -31,7 +31,7 @@ export class Repute {
 
   // ------------------------------------------------------------------ hearing
   /** a settlement gets hold of the story */
-  learn(s: Settlement, d: Deed) { if (d.known.includes(s.id)) return; d.known.push(s.id); this.names.delete(s.id); for (const i of s.people) { const a = this.g.byId(i); if (a?.mind && !a.mind.babe && !a.party && a.mind.at === null && this.soc.rng.chance(0.55)) this.hear(a, d, 1); } }
+  learn(s: Settlement, d: Deed) { if (d.known.includes(s.id)) return; d.known.push(s.id); this.names.delete(s.id); for (const i of s.people) { const a = this.g.byId(i); if (a?.mind && !a.mind.babe && !a.party && a.mind.at === null && this.soc.rng.chance(d.loc === s.id ? 0.85 : 0.55)) this.hear(a, d, 1); } }
   hear(a: Actor, d: Deed, k: number) {
     const m = a.mind!; if (m.heard.includes(d.id) || m.babe) return; m.heard.push(d.id); if (m.heard.length > 40) m.heard.shift(); let [love, awe, dread] = d.w; const P = this.g.player.id, bad = love < 0, soc = this.soc, close = d.who !== undefined && (m.kin.includes(d.who) || m.spouse === d.who || m.kids.includes(d.who));
     if (d.who === a.id) { love *= bad ? 3 : 3.4; } else if (close) { love = bad ? (d.k === 'kill' ? -160 : -60) : 85; if (d.k === 'kill') { if (!m.foes.includes(P)) m.foes.push(P); if (m.brave > 0.35 || m.temper > 0.55) m.dream = 'revenge'; dread += 14; soc.remember(a, `You killed ${d.name}. I have not decided what to do with that yet.`); if (m.plan && m.plan.k !== 'revenge' && !a.party) m.plan = null; } else if (!bad) { soc.remember(a, `You did right by ${d.name}. That is my family.`); m.opinion = Math.max(m.opinion, 10); } }
