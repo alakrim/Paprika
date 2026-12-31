@@ -6,7 +6,7 @@ import type { Actor } from './actor';
 import { NOTIONS } from './craft';
 import { facet, talent } from './psyche';
 import type { Society } from './society';
-import { origin, quirks, secret } from './voice';
+import { newWorld, origin, quirks, secret } from './voice';
 import { YEAR } from './life';
 
 /** one person's share of it */
@@ -16,6 +16,7 @@ export function inherit(g: Game, soc: Society, a: Actor, r: Rng) {
   m.stress = Math.round(r.range(8, 34) + (m.thrall ? 26 : 0)); if (r.chance(0.12)) m.habit = r.weighted([['drink', 1.2 - facet(a, 'careful') * 0.6], ['pray', m.piety], ['work', facet(a, 'diligent')], ['walk', 1 - facet(a, 'social')], ['make', talent(a, 'hands')], ['hoard', m.greed], ['talk', facet(a, 'social')]] as const);
 }
 export function awaken(g: Game, soc: Society) {
+  newWorld();
   const r = soc.rng, L = soc.life, All = g.actors.filter((a) => a.mind && a !== g.player && soc.settlements.has(a.mind.home)); for (const a of All) if (a.mind!.job !== 'child') inherit(g, soc, a, r); else quirks(a); for (const a of All) if (a.mind!.job !== 'child') soc.power.weigh(a);
   for (const a of All) { const m = a.mind!; if (m.job === 'child') continue; const T = (m.ties ??= {}); for (const [i, v] of Object.entries(m.bonds)) { const b = g.byId(+i); if (!b?.mind || L.family(a, b) || m.spouse === b.id) continue; if (v > 40) T[i] ??= 'friend'; else if (v < -34) { T[i] ??= 'rival'; } } if (m.age < 28 && r.chance(0.4)) { const k = soc.craft.of(a), M = L.near(a).filter((b) => b.mind!.age > m.age + 10 && !b.mind!.thrall && soc.craft.get(b, k) > soc.craft.get(a, k) + 14); if (M.length) { const b = r.pick(M); T[b.id] = 'master'; (b.mind!.ties ??= {})[a.id] = 'pupil'; } } if (!Object.keys(T).length) delete m.ties; }
   // a married person looking out of the wrong window
