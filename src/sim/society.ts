@@ -139,7 +139,12 @@ export class Society {
   private might(l: Actor[]) { let s = 0; for (const a of l) s += Math.sqrt(a.hp * a.dmg) * (a.mind ? 0.7 + a.mind.brave * 0.5 : 1); return s; }
 
   /** ~1 Hz */
+  /** the day's upkeep, in small pieces, so that no single moment of the morning has to carry all of it */
+  private chores: (() => void)[] = []; private due = 0;
+  slices(f: (a: Actor, m: Mind) => void): (() => void)[] { const A = this.g.actors.slice(), out: (() => void)[] = []; for (let i = 0; i < A.length; i += 24) out.push(() => { for (let k = i; k < Math.min(A.length, i + 24); k++) { const a = A[k]; if (a.mind && a.alive && !a.mind.babe && a.mind.job !== 'child' && this.settlements.has(a.mind.home)) f(a, a.mind); } }); return out; }
+  private chore(dt: number) { if (!this.chores.length) return; this.due += dt * 12; while (this.due >= 1 && this.chores.length) { this.due--; this.chores.shift()!(); } if (!this.chores.length) this.due = 0; }
   tick(dt: number) {
+    this.chore(dt * this.g.timeScale);
     const g = this.g, px = g.player.x, pz = g.player.z, over = g.realm.id === 'over'; const h = dt * g.timeScale; // seconds of travel stretch with the clock
     this.life.tick((h / 40) * 1.15); const night = g.hour > 21 || g.hour < 5.2;
     for (const p of [...this.parties]) {
@@ -203,7 +208,7 @@ export class Society {
 
   // ------------------------------------------------------------------ hour by hour
   hour() {
-    const g = this.g, r = this.rng; this.life.hour(); if (this.dayLast !== g.day) { this.dayLast = g.day; this.repute.dawn(); this.talk.dawn(); this.craft.dawn(); this.power.dawn(); this.schemes.dawn(); g.parts?.each('day', (q) => q.day?.()); } this.repute.hunters(); g.parts?.each('hour', (q) => q.hour?.());
+    const g = this.g, r = this.rng; this.life.hour(); if (this.dayLast !== g.day) { this.dayLast = g.day; this.repute.dawn(); this.chores.push(...this.talk.dawn(), ...this.craft.dawn(), ...this.power.dawn(), ...this.schemes.dawn(), ...this.slices((a) => { if (a.id % 6 === g.day % 6) this.heart.reflect(a); })); g.parts?.each('day', (q) => q.day?.()); } this.repute.hunters(); g.parts?.each('hour', (q) => q.hour?.());
     for (const s of this.settlements.values()) {
       const P = s.people.map((i) => g.byId(i)).filter((a): a is Actor => !!a); if (!P.length) { if (!s.ruined) { s.ruined = true; this.record('life', `${s.name} stands empty.`, { loc: s.id, big: true }); } continue; } const hands = P.length / Math.max(6, s.target); for (const [k, v] of Object.entries(s.yields)) { const q = (k === 'fish' ? 'food' : k) as Goods; if (GOODS_LIST.includes(q)) s.store[q] = Math.min(900, s.store[q] + (v ?? 0) * hands * (q === 'food' ? P.length * 0.165 * [0.75, 1.05, 1.55, 0.32][this.life.season()] : q === 'gems' ? 0.08 : 0.7)); } if (s.store.ore > 6 && s.store.wood > 2) { s.store.ore -= 0.5; s.store.arms += 0.2; } s.store.food -= P.length * 0.11; s.gold += P.length * 0.35 * (s.prosperity / 50) - s.gold * 0.004; const fam = P.reduce((n, a) => n + a.mind!.joy, 0) / P.length, want = clamp(16 - fam * 0.55 + (s.store.food < 10 ? 26 : 0) + (s.slavery ? 14 : 0) + (s.def && s.faction !== s.def.faction ? 16 : 0) + (g.day - s.lastRaid < 4 ? 10 : 0), 0, 95); if (s.store.food > 0) s.store.food *= 0.997;
       if (s.store.food < P.length * 3 && s.gold > 60 && r.chance(0.6)) { const rich = [...this.settlements.values()].filter((o) => o !== s && o.store.food > 220 && !this.hostile(o.faction, s.faction)).sort((x, y) => y.store.food - x.store.food)[0]; if (rich) { const n = Math.min(50, s.gold); s.gold -= n; rich.gold += n; rich.store.food -= 45; s.store.food += 45; } }

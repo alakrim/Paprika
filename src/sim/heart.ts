@@ -83,7 +83,7 @@ export class Heart {
   // ------------------------------------------------------------------ the hour
   hour(a: Actor, m: Mind, h: number) {
     const r = this.r, L = m.emo; let push = 0, dark = 0; if (L?.length) { for (const f of L) { f.v *= Math.exp(-h / LAST[f.k](a)); push += PULL[f.k] * f.v; if (DARK.has(f.k)) dark += f.v; } if (L.some((f) => f.v < 0.06)) m.emo = L.filter((f) => f.v >= 0.06); } m.joy = clamp(m.joy + push * h * 0.36, -100, 100); if (m.job === 'child') return;
-    const calm = facet(a, 'calm'), want = clamp(dark * 46 + (1 - m.love) * 10 + (1 - m.safe) * 16 + (1 - m.worth) * 8 + (m.thrall ? 26 : 0) + (m.ill ? 10 : 0) + Math.max(0, -m.joy) * 0.34 - calm * 26 - (this.soc.talk.burden(a) ? -12 : 0), 0, 100), s = m.stress ?? 20; m.stress = Math.round((s + (want - s) * Math.min(1, h * (want > s ? 0.05 : 0.026))) * 10) / 10;
+    const calm = facet(a, 'calm'), want = clamp(dark * 62 + (1 - m.love) * 10 + (1 - m.safe) * 16 + (1 - m.worth) * 8 + (m.thrall ? 26 : 0) + (m.ill ? 10 : 0) + Math.max(0, -m.joy) * 0.34 - calm * 26 - (this.soc.talk.heavy.has(a.id) ? -14 : 0) + 4, 0, 100), s = m.stress ?? 20; m.stress = Math.round((s + (want - s) * Math.min(1, h * (want > s ? 0.05 : 0.026))) * 10) / 10;
     if (r.chance(h * (0.008 + facet(a, 'dreamy') * 0.016 + (m.joy < -30 ? 0.01 : 0)))) this.recall(a); if (m.stress > 62 && r.chance(h * (m.stress - 56) * 0.0016)) this.cope(a, m); if (m.stress > 91 && r.chance(h * 0.03)) this.snap(a, m);
   }
   /** the blanket, and the beam above it */
