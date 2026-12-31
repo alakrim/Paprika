@@ -1,6 +1,5 @@
 // Everything built, and everything with a body: boxes, roofs, columns, limbs. One table holds the parts, another the shapes.
 import * as THREE from 'three';
-import { MATS } from '../world/materials';
 import { F, Realm, SHAPE_ID, SHAPES } from '../world/realm';
 import { unitShapes } from './geometry';
 import { List, packN24, Table, View } from './pull';
@@ -80,4 +79,3 @@ export class DynBatch {
     L.flush(); if (!this.n) return; this.k = (this.k + 1) % 3; const t = this.ring[this.k]; t.touch(0, ((this.n - 1) / PER) | 0); t.flush(); this.tex.value = t.tex;
   }
 }
-void MATS;

@@ -16,21 +16,22 @@ export class DressPool {
   tab: Table; list = strokeList(2048); mirror = strokeList(1024); private free: [number, number][]; private f32 = new Float32Array(1); private u32 = new Uint32Array(this.f32.buffer); used = 0;
   constructor(gl: THREE.WebGLRenderer, private rows = 2048) { this.tab = new Table(gl, DW, rows, new Uint32Array(DW * rows * 4)); this.free = [[0, rows]]; }
   /** neighbours go into the same group; inside a group each block is an even thinning of the whole */
-  lay(d: Dress): Laid | null {
+  *laying(d: Dress): Generator<void, Laid | null> {
     const n = d.count, groups = Math.ceil(n / FULL), rows = Math.max(1, Math.ceil((groups * GROUP) / PER_ROW)), slot = this.free.findIndex((f) => f[1] >= rows); if (slot < 0) return null; const s = this.free[slot], row = s[0]; s[0] += rows; s[1] -= rows; if (!s[1]) this.free.splice(slot, 1); this.used += rows;
     // sort by place, keeping the shuffled order inside each cell
     const N = 32, key = new Uint16Array(n), cnt = new Uint32Array(N * N + 1), kp = 1 / 400; for (let i = 0; i < n; i++) { const x = clamp(Math.floor((d.a[i * 4] * kp) / LOOK) + N / 2, 0, N - 1), z = clamp(Math.floor((d.a[i * 4 + 2] * kp) / LOOK) + N / 2, 0, N - 1); let k = 0; for (let b = 0; b < 5; b++) k |= (((x >> b) & 1) << (b * 2)) | (((z >> b) & 1) << (b * 2 + 1)); key[i] = k; cnt[k + 1]++; } for (let k = 0; k < N * N; k++) cnt[k + 1] += cnt[k];
-    const at = new Int32Array(n), box = new Float32Array(groups * 6), sizes = new Uint16Array(groups); for (let g = 0; g < groups; g++) { box[g * 6] = box[g * 6 + 1] = box[g * 6 + 2] = 1e9; box[g * 6 + 3] = box[g * 6 + 4] = box[g * 6 + 5] = -1e9; }
+    let done = false; try { yield; const at = new Int32Array(n), box = new Float32Array(groups * 6), sizes = new Uint16Array(groups); for (let g = 0; g < groups; g++) { box[g * 6] = box[g * 6 + 1] = box[g * 6 + 2] = 1e9; box[g * 6 + 3] = box[g * 6 + 4] = box[g * 6 + 5] = -1e9; }
     const D = this.tab.data as Uint32Array, base = row * DW * 4, [ox, oy, oz] = d.org; D.fill(0, base, base + rows * DW * 4); this.f32[0] = oy; const oyb = this.u32[0], oxz = ((Math.round(ox) & 0xffff) | (Math.round(oz) << 16)) >>> 0;
     for (let i = 0; i < n; i++) {
-      const r = cnt[key[i]]++, g = (r / FULL) | 0, q = r % FULL, slotAt = g * FULL + (q % GROUP) * BLOCK + ((q / GROUP) | 0), a = i * 4, o = base + slotAt * 8; at[i] = slotAt; sizes[g]++;
+      if (i % 1500 === 1499) yield; const r = cnt[key[i]]++, g = (r / FULL) | 0, q = r % FULL, slotAt = g * FULL + (q % GROUP) * BLOCK + ((q / GROUP) | 0), a = i * 4, o = base + slotAt * 8; at[i] = slotAt; sizes[g]++;
       D[o] = ((d.a[a] & 0xffff) | (d.a[a + 1] << 16)) >>> 0; D[o + 1] = ((d.a[a + 2] & 0xffff) | (d.a[a + 3] << 16)) >>> 0; D[o + 2] = ((d.b[a] & 0xffff) | (d.b[a + 1] << 16)) >>> 0; D[o + 3] = ((d.b[a + 2] & 0xffff) | (d.b[a + 3] << 16)) >>> 0;
       D[o + 4] = (d.c[a] | (d.c[a + 1] << 8) | (d.c[a + 2] << 16) | (d.c[a + 3] << 24)) >>> 0; D[o + 5] = ((d.n[a] & 255) | ((d.n[a + 1] & 255) << 8) | ((d.n[a + 2] & 255) << 16) | (d.n[a + 3] << 24)) >>> 0; D[o + 6] = oyb; D[o + 7] = oxz;
       const x = ox + d.a[a] / 400, y = oy + d.a[a + 1] / 200, z = oz + d.a[a + 2] / 400, l = Math.max(Math.abs(d.b[a]), Math.abs(d.b[a + 1]), Math.abs(d.b[a + 2])) / 4000 + 0.35, b = g * 6; if (x - l < box[b]) box[b] = x - l; if (y - l < box[b + 1]) box[b + 1] = y - l; if (z - l < box[b + 2]) box[b + 2] = z - l; if (x + l > box[b + 3]) box[b + 3] = x + l; if (y + l > box[b + 4]) box[b + 4] = y + l; if (z + l > box[b + 5]) box[b + 5] = z + l;
     }
-    this.tab.touch(row, row + rows - 1); return { d, row, rows, at, box, groups, sizes };
+    this.tab.touch(row, row + rows - 1); done = true; return { d, row, rows, at, box, groups, sizes }; } finally { if (!done) this.give(row, rows); }
   }
-  drop(l: Laid) { this.used -= l.rows; this.free.push([l.row, l.rows]); this.free.sort((a, b) => a[0] - b[0]); for (let i = this.free.length - 1; i > 0; i--) if (this.free[i - 1][0] + this.free[i - 1][1] === this.free[i][0]) { this.free[i - 1][1] += this.free[i][1]; this.free.splice(i, 1); } }
+  drop(l: Laid) { this.give(l.row, l.rows); }
+  private give(row: number, rows: number) { this.used -= rows; this.free.push([row, rows]); this.free.sort((a, b) => a[0] - b[0]); for (let i = this.free.length - 1; i > 0; i--) if (this.free[i - 1][0] + this.free[i - 1][1] === this.free[i][0]) { this.free[i - 1][1] += this.free[i][1]; this.free.splice(i, 1); } }
   /** a stroke lost its width (its part is gone) or changed colour */
   redo(l: Laid, i: number) { const D = this.tab.data as Uint32Array, o = (l.row * DW + l.at[i] * 2) * 4, a = i * 4; D[o + 1] = ((l.d.a[a + 2] & 0xffff) | (l.d.a[a + 3] << 16)) >>> 0; D[o + 4] = (l.d.c[a] | (l.d.c[a + 1] << 8) | (l.d.c[a + 2] << 16) | (l.d.c[a + 3] << 24)) >>> 0; this.tab.touch(l.row + ((l.at[i] / (DW / 2)) | 0)); }
   /** far: how thinly, by distance from the eye */

@@ -12,8 +12,9 @@ vec4 masonry(vec2 u,vec2 sz,float jit,float rad){
  float j0=cx+h21(vec2(cx,row))*.55*jit,j1=cx+1.+h21(vec2(cx+1.,row))*.55*jit; if(rx<j0){ j1=j0; cx-=1.; j0=cx+h21(vec2(cx,row))*.55*jit; }
  vec2 S=vec2((j1-j0)*wx,sz.y),p=vec2((rx-j0)*wx,(ry-row)*sz.y)-S*.5,q=abs(p)-S*.5+rad; float d=length(max(q,0.))+min(max(q.x,q.y),0.)-rad;
  vec2 g=normalize(sign(p)*max(q+.02,vec2(0.))+1e-4)*smoothstep(-.075,-.005,d); return vec4(g,smoothstep(-.012,-.04,d),h21(vec2(cx,row)+17.)); }
-// rounded cobbles: xy bump, z face, w id
-vec4 cobbles(vec2 u){ vec2 i=floor(u),f=fract(u); float a=9.,b=9.; vec2 ap=vec2(0.),id=vec2(0.); for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 o=vec2(x,y),r=o+.18+.64*h22(i+o)-f; float d=dot(r,r); if(d<a){ b=a; a=d; ap=r; id=i+o; } else if(d<b) b=d; } a=sqrt(a); b=sqrt(b); float e=b-a; return vec4(-ap*smoothstep(.34,.05,e)*1.5,smoothstep(.05,.17,e),h21(id)); }
+// rounded cobbles, read from a stored picture of 32 by 32 stones: xy bump, z face, w id
+uniform sampler2D tCob;
+vec4 cobbles(vec2 u){ vec4 t=textureLod(tCob,u*.03125,max(0.,log2(uPx.x/gl_FragCoord.w*84.))); return vec4(t.xy*3.-1.5,t.zw); }
 float crack(vec2 u,float w){ float a=abs(vn(u+vn(u*2.3)*1.2)-.5); return smoothstep(w,w*.3,a); }
 vec3 desat(vec3 c,float k){ float l=dot(c,vec3(.35,.5,.15)); return mix(c,vec3(l),k); }
 vec3 mossC(vec2 p){ return mix(vec3(.17,.20,.10),vec3(.32,.33,.17),vn(p*5.)); }
@@ -43,3 +44,8 @@ Sf surface(int M,vec3 col,vec2 u,vec2 S,float d,float up,vec3 w,float sd){
  else { o.c=col*(.82+.22*n1+.12*n3); o.g=.5; }
  return o; }
 `;
+
+/** paints that stored picture, once, at the start */
+export const COBBLES = `
+vec4 cob(vec2 u){ vec2 i=floor(u),f=fract(u); float a=9.,b=9.; vec2 ap=vec2(0.),id=vec2(0.); for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 o=vec2(x,y),r=o+.18+.64*h22(mod(i+o,32.))-f; float d=dot(r,r); if(d<a){ b=a; a=d; ap=r; id=i+o; } else if(d<b) b=d; } a=sqrt(a); b=sqrt(b); float e=b-a; return vec4(-ap*smoothstep(.34,.05,e)*1.5,smoothstep(.05,.17,e),h21(mod(id,32.))); }
+out vec4 o; void main(){ vec4 c=cob(gl_FragCoord.xy*.03125); o=vec4((c.xy+1.5)/3.,c.zw); }`;

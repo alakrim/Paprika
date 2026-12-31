@@ -23,11 +23,12 @@ class Sink {
   }
 }
 
-export function dressChunk(r: Realm, ids: number[], cx: number, cz: number, size: number, moss: number, snow: number): Dress {
+/** Works in small steps, so that a whole street can be dressed over several frames without one of them being late. */
+export function* dressSteps(r: Realm, ids: number[], cx: number, cz: number, size: number, moss: number, snow: number): Generator<void, Dress> {
   const S = new Sink(30000, cx, r.h(cx, cz), cz), p = r.parts, R = new Rng(Math.round(cx * 7.3 + cz * 131)); const out: V3 = [0, 0, 0];
   const big = ids.map((i) => { const a = i * 3; return p.scl[a] * p.scl[a + 1] + p.scl[a + 1] * p.scl[a + 2] + p.scl[a] * p.scl[a + 2]; });
   let straw = 0; ids.forEach((i, k) => { if (p.col[i * 4 + 3] === M('thatch')) straw += big[k]; }); const sk = Math.min(1, 14000 / (straw * 24 + 1));
-  ids.forEach((i, k) => {
+  const one = (i: number, k: number) => {
     const fl = p.flags[i]; if (fl & (F.DEAD | F.GLOW | F.NIGHT | F.SPIN) || big[k] < 0.08) return; const mat = p.col[i * 4 + 3], sh = p.shape[i]; if (SHAPES[sh] === 'cloth') return; const F_ = FACES[sh]; if (!F_.length) return;
     const a = i * 3, sx = p.scl[a], sy = p.scl[a + 1], sz = p.scl[a + 2], px = p.pos[a], py = p.pos[a + 1], pz = p.pos[a + 2], qx = p.quat[i * 4], qy = p.quat[i * 4 + 1], qz = p.quat[i * 4 + 2], qw = p.quat[i * 4 + 3]; const col = (p.col[i * 4] << 16) | (p.col[i * 4 + 1] << 8) | p.col[i * 4 + 2]; S.id = i; S.bld = p.bld[i] ? (p.bld[i] % 251) + 1 : 0;
     const at = (f: Face, u: number, v: number, o: V3): V3 => { const q = f.P(u, v), x = q[0] * sx, y = q[1] * sy, z = q[2] * sz; const tx = 2 * (qy * z - qz * y), ty = 2 * (qz * x - qx * z), tz = 2 * (qx * y - qy * x); o[0] = px + x + qw * tx + qy * tz - qz * ty; o[1] = py + y + qw * ty + qz * tx - qx * tz; o[2] = pz + z + qw * tz + qx * ty - qy * tx; return o; };
@@ -64,19 +65,20 @@ export function dressChunk(r: Realm, ids: number[], cx: number, cz: number, size
         const f = GROUND_BY_ID[r.kind[r.kidx(px, pz)]]; const per = 2 * (sx + sz), n = Math.min(130, Math.round(per * (f.blades > 0.3 ? 5.5 : 2.4) * (snow > 0.5 ? 0.4 : 1))); const c = Math.cos(p.yaw[i]), s = Math.sin(p.yaw[i]), round = [3, 4, 5, 6, 8, 14].includes(sh); let clump = 0;
         for (let j = 0; j < n; j++) { if (j % 5 === 0) clump = R.next(); const e = clump * per + R.range(-0.25, 0.25), o = R.range(0.02, 0.22); let lx: number, lz: number; if (round) { const q = (e / per) * TAU; lx = Math.sin(q) * (sx / 2 * 0.9 + o); lz = Math.cos(q) * (sz / 2 * 0.9 + o); } else { const e2 = ((e % per) + per) % per; if (e2 < sx) { lx = e2 - sx / 2; lz = sz / 2 + o; } else if (e2 < sx + sz) { lx = sx / 2 + o; lz = e2 - sx - sz / 2; } else if (e2 < 2 * sx + sz) { lx = e2 - sx - sz - sx / 2; lz = -sz / 2 - o; } else { lx = -sx / 2 - o; lz = e2 - 2 * sx - sz - sz / 2; } } const x = px + lx * c + lz * s, z = pz - lx * s + lz * c, h = r.h(x, z); if (h < r.waterAt(x, z) || Math.abs(h - py) > 1.2) continue; const L = R.range(0.16, 0.5) * (f.blades > 0.3 ? 1.2 : 0.8); S.s(x, h - 0.02, z, R.range(-0.3, 0.3) * L, L, R.range(-0.3, 0.3) * L, 0.028, mul(mixC(f.blade || 0x5a6a3c, 0x8a8a4a, R.next() * 0.7), R.range(0.75, 1.2)), 0, 1, 0, 0, 0.6, R.next()); } }
     }
-  });
-  S.id = -1; S.bld = 0; if (!r.interior || true) flora(r, S, R, cx, cz, size, moss, snow, out);
+  };
+  for (let k = 0; k < ids.length; k++) { one(ids[k], k); yield; }
+  S.id = -1; S.bld = 0; yield* flora(r, S, R, cx, cz, size, moss, snow, out);
   // shuffle so that any prefix is an even thinning
   const n = S.k, sw = (arr: Int16Array | Uint8Array | Int8Array, i: number, j: number) => { for (let k = 0; k < 4; k++) { const t = arr[i * 4 + k]; arr[i * 4 + k] = arr[j * 4 + k]; arr[j * 4 + k] = t; } };
-  for (let i = n - 1; i > 0; i--) { const j = Math.floor(R.next() * (i + 1)); sw(S.a, i, j); sw(S.b, i, j); sw(S.c, i, j); sw(S.n, i, j); const t = S.part[i]; S.part[i] = S.part[j]; S.part[j] = t; }
+  for (let i = n - 1; i > 0; i--) { if (i % 1500 === 0) yield; const j = Math.floor(R.next() * (i + 1)); sw(S.a, i, j); sw(S.b, i, j); sw(S.c, i, j); sw(S.n, i, j); const t = S.part[i]; S.part[i] = S.part[j]; S.part[j] = t; }
   return { a: S.a.slice(0, n * 4), b: S.b.slice(0, n * 4), c: S.c.slice(0, n * 4), n: S.n.slice(0, n * 4), part: S.part.slice(0, n), count: n, org: [S.ox, S.oy, S.oz] };
 }
 
 /** wildflowers, ferns, reeds, twigs and fallen leaves */
-function flora(r: Realm, S: Sink, R: Rng, cx: number, cz: number, size: number, moss: number, snow: number, _o: V3) {
+function* flora(r: Realm, S: Sink, R: Rng, cx: number, cz: number, size: number, moss: number, snow: number, _o: V3): Generator<void, void> {
   const st = r.interior ? 1.6 : 1.05, n = Math.floor(size / st);
   const blade = (x: number, y: number, z: number, a: number, len: number, out: number, w: number, c: number, prof = 0, flex = 0.7) => S.s(x, y, z, Math.cos(a) * out * len, len * Math.sqrt(Math.max(0.05, 1 - out * out)), Math.sin(a) * out * len, w, c, Math.cos(a) * 0.4, 1, Math.sin(a) * 0.4, prof, flex, R.next());
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+  for (let j = 0; j < n; j++) { yield; for (let i = 0; i < n; i++) {
     const x = cx - size / 2 + (i + R.next()) * st, z = cz - size / 2 + (j + R.next()) * st; if (!r.inside(x, z, 3)) continue; const k = r.ground(x, z), kn = k.mat, h = r.h(x, z), wl = r.waterAt(x, z), dw = h - wl, id = k.id; const nm = NAMES[id]; if (nm === 'void' || nm === 'lava') continue; const q = R.next(), cl = vnoise(x * 0.16, z * 0.16, 41), nv = r.nav[r.kidx(x, z)];
     if (dw < 0) { if (dw > -0.75 && cl > 0.42 && !r.interior && snow < 0.5) for (let b = 0; b < 5; b++) { const px = x + R.range(-0.4, 0.4), pz = z + R.range(-0.4, 0.4), L = R.range(0.9, 1.9), c = mul(R.pick([0x5f6e42, 0x7d7c48, 0x8f8650]), R.range(0.8, 1.15)), a = R.range(0, TAU); blade(px, h, pz, a, L - dw, R.range(0.03, 0.2), 0.035, c, 0, 0.8); if (b === 0 && R.chance(0.5)) S.s(px, h + L - dw - 0.3, pz, 0.02, 0.26, 0, 0.07, 0x5a3d28, 0, 1, 0, 1, 0.7, 0.5); } else if (dw > -2.4 && cl > 0.66 && R.chance(0.4) && !r.interior && snow < 0.4) { const c = R.pick([0x3f5a38, 0x55703f]); for (let b = 0; b < 7; b++) { const a = (b / 7) * TAU; S.s(x, wl + 0.02, z, Math.cos(a) * 0.2, 0, Math.sin(a) * 0.2, 0.16, c, 0, 1, 0, 2, 0, 0.5); } if (R.chance(0.3)) for (let b = 0; b < 6; b++) { const a = (b / 6) * TAU; S.s(x, wl + 0.05, z, Math.cos(a) * 0.1, 0.12, Math.sin(a) * 0.1, 0.06, 0xd8c0c4, 0, 1, 0, 2, 0, 0.5); } } continue; }
     if (nv === 1 || (dw >= 0 && r.floor(x, z, h + 1.6, 0) > h + 0.04)) continue;
@@ -96,7 +98,7 @@ function flora(r: Realm, S: Sink, R: Rng, cx: number, cz: number, size: number, 
     else if (nm === 'marsh') { if (q < 0.4) for (let b = 0; b < 5; b++) blade(x + R.range(-0.3, 0.3), h, z + R.range(-0.3, 0.3), R.range(0, TAU), R.range(0.6, 1.5), R.range(0.05, 0.3), 0.032, mul(R.pick([0x5c6a44, 0x7b7a4c, 0x4c5c40]), R.range(0.8, 1.15))); }
     else if (nm === 'snow') { if (q < 0.04) for (let b = 0; b < 6; b++) blade(x, h, z, R.range(0, TAU), R.range(0.2, 0.5), R.range(0.1, 0.5), 0.022, 0x8a8264); }
     else if (nm === 'ash') { if (q < 0.05) pebbles(r, S, R, x, z, 3, 0x4a4442); else if (q < 0.08) S.s(x, h, z, R.range(-0.2, 0.2), R.range(0.3, 0.9), R.range(-0.2, 0.2), 0.03, 0x2c2624, 0, 1, 0, 0, 0.1, R.next()); }
-  }
+  } }
 }
 function pebbles(r: Realm, S: Sink, R: Rng, x: number, z: number, n: number, c: number) { for (let b = 0; b < n; b++) { const px = x + R.range(-0.4, 0.4), pz = z + R.range(-0.4, 0.4), s = R.range(0.05, 0.16), a = R.range(0, TAU); S.s(px, r.h(px, pz) + s * 0.25, pz, Math.cos(a) * s, 0, Math.sin(a) * s, s * 0.8, mul(c, R.range(0.6, 1.2)), Math.cos(a) * 0.3, 1, 0, 2, 0, 0.5); } }
 const NAMES = GROUND_NAMES as readonly string[];

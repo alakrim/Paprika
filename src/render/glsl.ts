@@ -1,6 +1,6 @@
 import { GROUND_NAMES, MAT_BY_ID, MATS, RAMP } from '../world/materials';
 import { EXTRA_ROWS, ROWS } from './glyphs';
-import { SURFACE } from './surface';
+import { COBBLES, SURFACE } from './surface';
 
 export const MAXL = 10;
 const m = (n: keyof typeof MATS) => MATS[n].id;
@@ -56,6 +56,8 @@ uniform vec4 uPlayer; // xyz, cutaway radius
 uniform float uInside; uniform float uCutY;
 float cutK(vec3 w){ if(uPass!=0||uPlayer.w<=0.||w.y<uPlayer.y+.35) return 0.; vec3 d=uPlayer.xyz+vec3(0.,1.,0.)-uCam; float L=length(d); d/=L; float t=dot(w-uCam,d); if(t>L-1.1) return 0.; float r=length(w-uCam-d*t),R=uPlayer.w*(.35+.65*t/L); return 1.-smoothstep(R*.72,R,r); }
 `;
+/** paints the stored cobbles */
+export const COB_FS = `${HEAD}${COBBLES}`;
 export const LIGHT_FN = `
 uniform vec4 uLP[MAXL]; uniform vec4 uLC[MAXL]; uniform int uLN; uniform int uLD; // all lights, and how many of them (first in line) light things by themselves
 uniform vec3 uSunDir; uniform vec3 uSunCol; uniform vec3 uAmbSky; uniform vec3 uAmbGround; uniform vec4 uFog; uniform vec3 uFogSun;
@@ -174,8 +176,8 @@ void main(){
  } }
  if(stat&&(fl&12)==0&&!cloth){ // age: worn arrises, damp and dirt at the foot, moss and snow on what faces the sky
    if((sh==0||sh==13)&&min(S.x,S.y)>.28){ float e=min(S.x*.5-abs(u.x),min(abs(u.y),abs(S.y-u.y))); if(up>.8) e=min(S.x*.5-abs(u.x),S.y*.5-abs(u.y)); c*=1.+.30*smoothstep(.06,.0,e-.03*vn(u*5.))*det*(1.-smoothstep(.4,.9,uPx.x/gl_FragCoord.w*20.)); }
-   float gh=vW.y-hw(vW.xz).x,lo=smoothstep(1.1,0.,gh+vn(vec2(vW.x+vW.z,1.)*1.7)*.7-.2); if(uInterior<.5){ c=mix(c,c*vec3(.50,.46,.38),lo*.75*(1.-up)); float mg=smoothstep(.56,.82,vn(vW.xz*.8+vW.y*.6+vS.w*3.)+.30*up+.20*lo-.06); if(M!=${m('thatch')}&&M!=${m('tile')}&&M!=${m('slate')}&&M!=${m('glass')}&&M!=${m('gold')}) c=mix(c,mossC(vW.xz+vW.y)*(.7+.5*vn(u*9.)),mg*.62*uBiome.x*smoothstep(.08,.35,min(S.x,S.y)));
-   c=mix(c,vec3(.52,.40,.26)*(.8+.3*vn(u*7.)),uBiome.z*(.35*lo+.22*up*vn(vW.xz*.7))); float sn=uBiome.y*smoothstep(.42,.62,up+.28*(vn(vW.xz*1.1+vW.y)-.5)); if(sn>.0){ c=mix(c,vec3(.70,.77,.86)*(.88+.14*vn(u*11.)),sn); gs=mix(gs,.28,sn); bp*=1.-sn; } }
+   float gh=vW.y-hw(vW.xz).x,lo=smoothstep(1.1,0.,gh+vn(vec2(vW.x+vW.z,1.)*1.7)*.7-.2); if(uInterior<.5){ c=mix(c,c*vec3(.50,.46,.38),lo*.75*(1.-up)); float mg=uBiome.x>.0?smoothstep(.56,.82,vn(vW.xz*.8+vW.y*.6+vS.w*3.)+.30*up+.20*lo-.06):0.; if(mg>0.&&M!=${m('thatch')}&&M!=${m('tile')}&&M!=${m('slate')}&&M!=${m('glass')}&&M!=${m('gold')}) c=mix(c,mossC(vW.xz+vW.y)*(.7+.5*vn(u*9.)),mg*.62*uBiome.x*smoothstep(.08,.35,min(S.x,S.y)));
+   if(uBiome.z>0.) c=mix(c,vec3(.52,.40,.26)*(.8+.3*vn(u*7.)),uBiome.z*(.35*lo+.22*up*vn(vW.xz*.7))); float sn=uBiome.y<=0.?0.:uBiome.y*smoothstep(.42,.62,up+.28*(vn(vW.xz*1.1+vW.y)-.5)); if(sn>.0){ c=mix(c,vec3(.70,.77,.86)*(.88+.14*vn(u*11.)),sn); gs=mix(gs,.28,sn); bp*=1.-sn; } }
    c*=.90+.2*vn(vW.xz*.31+vW.y*.4+4.); }
  if((fl&8)!=0) em=1.; else if((fl&4)!=0){ float on=step(h11(vM.x*7.3+floor(vS.w*9.)),uNight*1.25); em=uNight*on; c=mix(vec3(.10,.115,.13)+.10*crack(u*2.,.05),vC.rgb,em); if(S.x>.3){ vec2 q=abs(fract(u/vec2(.24,.30)+vec2(.5,0.))-.5); float br=smoothstep(.40,.45,max(q.x,q.y)); c*=1.-.75*br; em*=1.-.8*br; em*=.7+.5*vn(u*3.+vS.w*40.); } }
  n=normalize(n-rot(vQ,T)*bp.x-rot(vQ,B)*bp.y); if(dot(n,V)<-.25) n=normalize(n+V*.5);
@@ -220,7 +222,7 @@ const AT = `const vec2 AT=vec2(${f(RAMP)},${f(ROWS)}); uniform sampler2D tAtlas;
 export const LIGHT_FS = `${HEAD}${LIGHT_FN}${AT}
 in vec2 vUv; out vec4 o; uniform sampler2D g0; uniform sampler2D g1; uniform sampler2D g2; uniform sampler2D gD; uniform sampler2D tRefl; uniform vec4 uReflY; // level, on, wet rain
 uniform vec3 uRay0; uniform vec3 uRayX; uniform vec3 uRayY; uniform vec4 uNF; // near, far, line width px, glyph lod
-uniform float uStars; uniform float uWetness; uniform vec3 uMoonDir; uniform float uAscii; uniform float uMist;
+uniform float uStars; uniform float uWetness; uniform vec3 uMoonDir; uniform float uAscii; uniform float uMist; uniform int uTaps;
 vec3 dec(vec2 e){e=e*2.-1.;vec3 n=vec3(e,1.-abs(e.x)-abs(e.y));if(n.z<0.)n.xy=(1.-abs(n.yx))*vec2(n.x>=0.?1.:-1.,n.y>=0.?1.:-1.);return normalize(n);}
 float zl(float d){ return uNF.x*uNF.y/(uNF.y-d*(uNF.y-uNF.x)); }
 vec3 at(vec2 uv,float z){ return uCam+(uRay0+uRayX*uv.x+uRayY*uv.y)*z; }
@@ -232,7 +234,7 @@ void main(){ ivec2 S=textureSize(g0,0); vec2 sz=vec2(S); ivec2 i=ivec2(gl_FragCo
    c=mix(c,(uAmbSky*.5+uFogSun*.55),smoothstep(.5,.8,cl)*up*.55); vec2 gc=gl_FragCoord.xy*uPx.x/uPx.y/vec2(.6,1.); float g=glyph(floor(clamp(dot(c,vec3(.8))*9.,0.,11.)),${f(ROWS - EXTRA_ROWS.length + 1)},fract(gc),uNF.w); o=vec4(tone(c*.8)*(.78+.5*g),st+disc*uStars*.35); return; }
  vec4 a=texelFetch(g0,i,0),b=texelFetch(g1,i,0),e=texelFetch(g2,i,0); int M=int(a.a*255.+.5); vec3 n=dec(b.xy); float em=b.z; vec3 al=lin(a.rgb); float rn=h21(gl_FragCoord.xy);
  float D=length(w-uCam);
- float ao=1.; if(uPass==0){ float occ=0.,rad=clamp(1.0/(uPx.x*z),3.,sz.y*.06); float an=rn*6.283; for(int k=0;k<8;k++){ float t=(float(k)+.35+rn*.6)/8.; float g=an+float(k)*2.4; vec2 q=uv+vec2(cos(g),sin(g))*rad*t/sz; if(q.x<0.||q.y<0.||q.x>1.||q.y>1.) continue; vec3 v=at(q,zl(textureLod(gD,q,0.).r))-w; float l=length(v); occ+=max(0.,dot(n,v/(l+.001))-.10)*smoothstep(2.2,.15,l); } ao=clamp(1.-occ*.36,.16,1.); }
+ float ao=1.; if(uPass==0){ float occ=0.,rad=clamp(1.0/(uPx.x*z),3.,sz.y*.06); float an=rn*6.283; for(int k=0;k<8;k++){ if(k>=uTaps) break; float t=(float(k)+.35+rn*.6)/float(uTaps); float g=an+float(k)*2.4; vec2 q=uv+vec2(cos(g),sin(g))*rad*t/sz; if(q.x<0.||q.y<0.||q.x>1.||q.y>1.) continue; vec3 v=at(q,zl(textureLod(gD,q,0.).r))-w; float l=length(v); occ+=max(0.,dot(n,v/(l+.001))-.10)*smoothstep(2.2,.15,l); } ao=clamp(1.-occ*2.88/float(uTaps),.16,1.); }
  vec3 c; float nl=dot(n,uSunDir); float sh=dot(uSunCol,vec3(1.))>.01&&nl>-.2?shadowSoft(w+n*(.05+.0016*D),.0009,rn):0.; nl=max(nl,0.); float blo=em;
  if(M==${m('water')}&&uPass==0&&n.y>.9){
    vec2 p=w.xz; float t=uTime,rr=uReflY.z; vec2 rp=vec2(vn(p*1.3+vec2(t*.5,t*.3))-.5,vn(p*1.3+vec2(-t*.4,t*.45)+9.)-.5)*.55+vec2(vn(p*4.+t)-.5,vn(p*4.-t)-.5)*(.2+rr*1.1);

@@ -10,7 +10,7 @@ import { clamp, hypot2, smooth } from '../core/math';
 import { GROUND_BY_ID, MATS } from '../world/materials';
 import { biomeWeights } from '../world/overworld';
 import { F, LightDef, NOWATER, Realm, SHAPE_ID, TREE_DIM, TREE_KINDS } from '../world/realm';
-import { dressChunk } from './dress';
+import { dressSteps } from './dress';
 import { clipmap } from './geometry';
 import { makeGlyphAtlas, TILE_H } from './glyphs';
 import * as S from './glsl';
@@ -30,16 +30,17 @@ export interface CamState { x: number; y: number; z: number; yaw: number; pitch:
 /** fixed: a lamp of the realm. Its light is already in the lamp map; here it only glints and glows. */
 export interface PLight { x: number; y: number; z: number; r: number; g: number; b: number; power: number; radius: number; fixed?: boolean; night?: boolean }
 /** scale: device pixel cap, cell: glyph height in css pixels, detail: 0..1 stroke density */
-export interface Quality { scale: number; cell: number; grass: number; detail: number; shadows: boolean; reflections: boolean; far: number; msaa: number }
+export interface Quality { scale: number; cell: number; grass: number; detail: number; shadows: boolean; reflections: boolean; far: number; msaa: number; taps: number }
 
 const CH = 48; // chunk size in metres
-interface Patch { cx: number; cz: number; laid: Laid | null }
+/** stale: what lies there is out of date, and stays until the new dressing is ready */
+interface Patch { cx: number; cz: number; laid: Laid | null; stale: boolean }
 /** How long the graphics chip spends on each step, where the browser allows asking */
 export interface Prof { ext: any; q: WebGLQuery | null; name: string; pend: [string, WebGLQuery][]; ms: Record<string, number[]> }
 
 export class Renderer {
   gl: THREE.WebGLRenderer;
-  q: Quality = { scale: 2.25, cell: 6, grass: 1, detail: 1, shadows: true, reflections: true, far: 420, msaa: 4 };
+  q: Quality = { scale: 2.25, cell: 6, grass: 1, detail: 1, shadows: true, reflections: true, far: 420, msaa: 4, taps: 6 };
   // shared uniforms: every material references these same objects
   u: Record<string, THREE.IUniform> = {};
   private scene = new THREE.Scene(); private paint = new THREE.Scene(); private fs = new THREE.Scene();
@@ -77,8 +78,8 @@ export class Renderer {
     U('uVP', m4()); U('uCam', v3()); U('uTime', 0); U('uFocus', v3()); U('uPass', 0); U('uClip', v4()); U('uWorld', v4()); U('uWind', new THREE.Vector3(0.7, 0.7, 0.3)); U('uNight', 0); U('uExp', 1.4); U('uBiome', v4()); U('uPx', v4());
     U('tHeight', null); U('tKind', null); U('tFire', null); U('tShade', null); U('tLamp', null); U('uLampK', 0); U('tPal', this.palette());
     U('uPlayer', v4()); U('uInside', 0); U('uCutY', 1e9); U('uGrid', v2()); U('uInterior', 0);
-    U('uLP', Array.from({ length: S.MAXL }, v4)); U('uLC', Array.from({ length: S.MAXL }, v4)); U('uLN', 0); U('uLD', 0);
-    U('uSunDir', v3()); U('uSunCol', v3()); U('uAmbSky', v3()); U('uAmbGround', v3()); U('uFog', v4()); U('uFogSun', v3()); U('tShadow', null); U('tShadowD', null); U('uDyn', new THREE.Vector4(2, 2, -2, -2)); U('uShadowVP', m4()); U('tNoise', this.noise()); U('tSlope', null); U('uShadowOn', 0);
+    U('uLP', Array.from({ length: S.MAXL }, v4)); U('uLC', Array.from({ length: S.MAXL }, v4)); U('uLN', 0); U('uLD', 0); U('uTaps', 6);
+    U('uSunDir', v3()); U('uSunCol', v3()); U('uAmbSky', v3()); U('uAmbGround', v3()); U('uFog', v4()); U('uFogSun', v3()); U('tShadow', null); U('tShadowD', null); U('uDyn', new THREE.Vector4(2, 2, -2, -2)); U('uShadowVP', m4()); U('tCob', null); U('tNoise', this.noise()); U('tSlope', null); U('uShadowOn', 0);
     U('g0', null); U('g1', null); U('g2', null); U('gD', null); U('tRefl', null); U('uReflY', v4()); U('uStars', 0); U('uWetness', 0); U('uMoonDir', v3()); U('uRay0', v3()); U('uRayX', v3()); U('uRayY', v3()); U('uNF', new THREE.Vector4(0.5, 1200, 1, 1)); U('uAscii', 1); U('uMist', 0);
     U('tAtlas', makeGlyphAtlas()); U('uPush', Array.from({ length: 8 }, v4)); U('uGCenter', v2()); U('uRain', v4());
 
@@ -92,6 +93,9 @@ export class Renderer {
     this.mFinal = mat(S.FS_VS, S.FINAL_FS, { tMain: { value: null }, tB1: { value: null }, tB2: { value: null }, uFx: { value: v4() }, uFlashCol: { value: v3() } }, pass);
     const tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
     this.fsMesh = this.add(this.fs, new THREE.Mesh(tri, this.mBloom)); this.paint.matrixAutoUpdate = false;
+    // the cobble pattern is painted once and read ever after
+    const cob = this.cob = new THREE.WebGLRenderTarget(1024, 1024, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping }); this.u.tCob.value = cob.texture;
+    const mCob = mat(S.FS_VS, S.COB_FS, {}, pass), paint = () => { this.u.tCob.value = null; this.quad(mCob, cob); this.u.tCob.value = cob.texture; this.gl.setRenderTarget(null); }; paint(); this.canvas.addEventListener('webglcontextrestored', paint);
     this.litMesh = this.add(this.paint, new THREE.Mesh(tri, mat(S.FS_VS, S.LIGHT_FS, {}, { depthTest: true, depthWrite: true, depthFunc: THREE.AlwaysDepth }))); this.paint.add(this.mainStrokes, this.mirrorStrokes, this.airStrokes);
 
 
@@ -213,37 +217,44 @@ export class Renderer {
       if (what.height) { this.sub(this.tHeight, ax, az, bx - ax + 1, bz - az + 1, n, gl.RG, gl.FLOAT, this.hwData, 2); const a = Math.max(0, ax - 1), b = Math.max(0, az - 1), c = Math.min(n - 1, bx + 1), d = Math.min(n - 1, bz + 1); this.bakeSlope(a, b, c, d); this.sub(this.tSlope, a, b, c - a + 1, d - b + 1, n, gl.RG, gl.HALF_FLOAT, this.slope, 2); this.shadow.dirty = true; }
       if (what.fire) this.sub(this.tFire, ax, az, bx - ax + 1, bz - az + 1, n, gl.RG, gl.UNSIGNED_BYTE, this.fireData, 2);
     }
-    if (what.height) for (const c of this.patches.values()) if (c.laid && c.cx + CH / 2 > x0 && c.cx - CH / 2 < x1 && c.cz + CH / 2 > z0 && c.cz - CH / 2 < z1) this.dropDress(c);
+    if (what.height) for (const c of this.patches.values()) if (c.cx + CH / 2 > x0 && c.cx - CH / 2 < x1 && c.cz + CH / 2 > z0 && c.cz - CH / 2 < z1) c.stale = true;
     if (what.kind) { const m = r.kn, ax = clamp(Math.floor(x0 + r.half), 0, m - 1), az = clamp(Math.floor(z0 + r.half), 0, m - 1), bx = clamp(Math.ceil(x1 + r.half), 0, m - 1), bz = clamp(Math.ceil(z1 + r.half), 0, m - 1); this.sub(this.tKind, ax, az, bx - ax + 1, bz - az + 1, m, gl.RED, gl.UNSIGNED_BYTE, r.kind, 1); this.lawn.redo(x0, z0, x1, z1); }
   }
 
   // ------------------------------------------------------------------ parts, and what grows on them
-  private dropDress(c: Patch) { if (c.laid) { this.pool.drop(c.laid); c.laid = null; this.full = false; } }
-  private buildDress(c: Patch) {
+  private job: { c: Patch; it: Generator<void, Laid | null> } | null = null;
+  private halt() { this.job?.it.return(null); this.job = null; }
+  private dropDress(c: Patch) { if (this.job?.c === c) this.halt(); if (c.laid) { this.pool.drop(c.laid); c.laid = null; this.full = false; } }
+  private *dressing(c: Patch): Generator<void, Laid | null> {
     const p = this.realm.parts, ids = (this.chunkParts.get(this.key(c.cx, c.cz)) ?? []).filter((i) => !(p.flags[i] & F.DEAD)), b = this.realm.interior ? null : biomeWeights(c.cx, c.cz), snow = b ? b.mountain * smooth(38, 54, this.realm.h(c.cx, c.cz)) : 0;
-    c.laid = this.pool.lay(dressChunk(this.realm, ids, c.cx, c.cz, CH, b ? (1 - b.desert) * (1 - b.ash) * (1 - snow * 0.6) : 0.4, snow)); if (!c.laid) this.full = true;
+    return yield* this.pool.laying(yield* dressSteps(this.realm, ids, c.cx, c.cz, CH, b ? (1 - b.desert) * (1 - b.ash) * (1 - snow * 0.6) : 0.4, snow));
   }
+  /** dress a patch for so many milliseconds. What broke off in the meantime stays off */
+  private work(ms: number) {
+    const j = this.job; if (!j) return; const end = performance.now() + ms; for (;;) { const s = j.it.next(); if (s.done) { this.job = null; const l = s.value, fl = this.realm.parts.flags; if (!l) this.full = true; else { if (j.c.laid) this.pool.drop(j.c.laid); j.c.laid = l; for (let k = 0; k < l.d.count; k++) if (l.d.part[k] >= 0 && fl[l.d.part[k]] & F.DEAD) { l.d.a[k * 4 + 3] = 0; this.pool.redo(l, k); } } return; } if (performance.now() > end) return; }
+  }
+  private buildDress(c: Patch) { this.halt(); c.stale = false; this.job = { c, it: this.dressing(c) }; this.work(Infinity); }
   /** A part died: hide it and everything that grew on it. */
   hidePart(i: number) {
     const p = this.realm.parts, x = p.pos[i * 3], z = p.pos[i * 3 + 2]; this.touch(x, z, Math.hypot(p.scl[i * 3], p.scl[i * 3 + 2]) / 2 + 1); this.parts.hide(i); this.shadow.dirty = true;
     const l = this.patches.get(this.key(x, z))?.laid; if (l) for (let k = 0; k < l.d.count; k++) if (l.d.part[k] === i) { l.d.a[k * 4 + 3] = 0; this.pool.redo(l, k); }
   }
   /** A part was rebuilt. */
-  showPart(i: number) { const p = this.realm.parts, x = p.pos[i * 3], z = p.pos[i * 3 + 2], c = this.patches.get(this.key(x, z)); this.touch(x, z, Math.hypot(p.scl[i * 3], p.scl[i * 3 + 2]) / 2 + 1); this.parts.show(i); this.parts.recolor(i); this.shadow.dirty = true; if (c) this.dropDress(c); }
+  showPart(i: number) { const p = this.realm.parts, x = p.pos[i * 3], z = p.pos[i * 3 + 2], c = this.patches.get(this.key(x, z)); this.touch(x, z, Math.hypot(p.scl[i * 3], p.scl[i * 3 + 2]) / 2 + 1); this.parts.show(i); this.parts.recolor(i); this.shadow.dirty = true; if (c) c.stale = true; }
   /** Blacken a part (burning building). */
   charPart(i: number) {
     const p = this.realm.parts; for (let c = 0; c < 3; c++) p.col[i * 4 + c] *= 0.35; this.parts.recolor(i);
     const l = this.patches.get(this.key(p.pos[i * 3], p.pos[i * 3 + 2]))?.laid; if (l) for (let k = 0; k < l.d.count; k++) if (l.d.part[k] === i) { if (k % 3) l.d.a[k * 4 + 3] = 0; else for (let c = 0; c < 3; c++) l.d.c[k * 4 + c] *= 0.3; this.pool.redo(l, k); }
   }
   /** New parts were appended to the realm at runtime (construction). */
-  addedParts(from: number) { const p = this.realm.parts, seen = new Set<number>(); for (let i = from; i < p.n; i++) { const x = p.pos[i * 3], z = p.pos[i * 3 + 2], k = this.key(x, z); const l = this.chunkParts.get(k); if (l) l.push(i); else this.chunkParts.set(k, [i]); seen.add(k); this.touch(x, z, Math.hypot(p.scl[i * 3], p.scl[i * 3 + 2]) / 2 + 1); } this.parts.added(from); this.uPart.value = this.parts.tab.tex; this.shadow.dirty = true; for (const k of seen) { const c = this.patches.get(k); if (c) this.dropDress(c); } }
+  addedParts(from: number) { const p = this.realm.parts, seen = new Set<number>(); for (let i = from; i < p.n; i++) { const x = p.pos[i * 3], z = p.pos[i * 3 + 2], k = this.key(x, z); const l = this.chunkParts.get(k); if (l) l.push(i); else this.chunkParts.set(k, [i]); seen.add(k); this.touch(x, z, Math.hypot(p.scl[i * 3], p.scl[i * 3 + 2]) / 2 + 1); } this.parts.added(from); this.uPart.value = this.parts.tab.tex; this.shadow.dirty = true; for (const k of seen) { const c = this.patches.get(k); if (c) c.stale = true; } }
   treesChanged() { this.treeDirty = true; this.shadow.dirty = true; this.grove.sync(); }
 
   private stream(cx: number, cz: number) {
     const reach = clamp(this.cam.dist * 2.1, 56, this.eager ? 190 : 100), bx = Math.floor(cx / CH), bz = Math.floor(cz / CH), R = Math.ceil(reach / CH) + 1; let best: Patch | null = null, bd = reach;
     for (const [k, c] of this.patches) { const d = Math.max(0, hypot2(c.cx - cx, c.cz - cz) - CH * 0.55); if (d > reach + 40) { this.dropDress(c); this.patches.delete(k); } }
-    const todo: [number, Patch][] = []; for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const k = (bz + j + 200) * 1000 + bx + i + 200; let c = this.patches.get(k); const x = (bx + i + 0.5) * CH, z = (bz + j + 0.5) * CH, d = Math.max(0, hypot2(x - cx, z - cz) - CH * 0.55); if (d >= reach) continue; if (!c) this.patches.set(k, (c = { cx: x, cz: z, laid: null })); if (!c.laid && !this.full) { if (this.eager) todo.push([d, c]); else if (d < bd) { bd = d; best = c; } } }
-    for (const [, c] of todo.sort((a, b) => a[0] - b[0])) if (!this.full) this.buildDress(c); if (best && (bd < 20 || this.tick % 3 === 0)) this.buildDress(best);
+    const todo: [number, Patch][] = []; for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const k = (bz + j + 200) * 1000 + bx + i + 200; let c = this.patches.get(k); const x = (bx + i + 0.5) * CH, z = (bz + j + 0.5) * CH, d = Math.max(0, hypot2(x - cx, z - cz) - CH * 0.55); if (d >= reach) continue; if (!c) this.patches.set(k, (c = { cx: x, cz: z, laid: null, stale: false })); if ((!c.laid || c.stale) && !this.full) { if (this.eager) todo.push([d, c]); else if (d < bd) { bd = d; best = c; } } }
+    for (const [, c] of todo.sort((a, b) => a[0] - b[0])) if (!this.full) this.buildDress(c); if (best && !this.job) { best.stale = false; this.job = { c: best, it: this.dressing(best) }; } if (this.job) this.work(!this.job.c.laid && hypot2(this.job.c.cx - cx, this.job.c.cz - cz) < CH * 0.75 ? 10 : 1.2);
     if (this.treeDirty || hypot2(cx - this.lastTree.x, cz - this.lastTree.z) > 10) {
       this.treeDirty = false; this.lastTree = { x: cx, z: cz }; const T = this.realm.trees, TR = Math.min(this.realm.interior ? 90 : this.q.far, 280), r2 = Math.ceil(600 / CH), l: [number, number][] = [];
       for (let j = -r2; j <= r2; j++) for (let i = -r2; i <= r2; i++) { const q = this.treeChunks.get((bz + j + 200) * 1000 + bx + i + 200); if (q) for (const t of q) if (T.state[t] !== 2) { const d = hypot2(T.x[t] - cx, T.z[t] - cz); if (d < (T.kind[t] === 7 ? 600 : TR)) l.push([d, t]); } }
@@ -276,6 +287,7 @@ export class Renderer {
   private draw(scene: THREE.Scene, rt: THREE.WebGLRenderTarget | null) { this.gl.setRenderTarget(rt); this.gl.setClearColor(0x000000, 0); this.gl.clear(true, true, false); this.gl.render(scene, this.dummy); }
   /** the colours of a shadow map are never read: tell the chip not to keep them */
   private forget() { const gl = this.gl.getContext() as WebGL2RenderingContext; gl.invalidateFramebuffer(gl.FRAMEBUFFER, [gl.COLOR_ATTACHMENT0]); }
+  private cob!: THREE.WebGLRenderTarget;
   private quad(m: THREE.RawShaderMaterial, rt: THREE.WebGLRenderTarget | null) { this.fsMesh.material = m; this.gl.setRenderTarget(rt); this.gl.render(this.fs, this.dummy); }
   private blur(src: THREE.WebGLRenderTarget, dst: THREE.WebGLRenderTarget, x: number, y: number, th = 0) { const u = this.mBloom.uniforms; u.t.value = src.texture; u.uDir.value.set(x, y); u.uThresh.value = th; this.quad(this.mBloom, dst); }
 
@@ -292,7 +304,7 @@ export class Renderer {
     if (this.tick % 20 === 1) this.refresh();
 
     const near = c.dist > 40 ? 1.5 : 0.5, farP = 1500, asp = this.W / this.H, th = Math.tan(c.fov / 2); u.uNF.value.set(near, farP, Math.max(1, Math.round(this.dpr * 0.55)), Math.max(0, Math.log2(TILE_H / (this.q.cell * this.dpr)) - 0.35));
-    this.proj.makePerspective(-near * th * asp, near * th * asp, near * th, -near * th, near, farP); this.lookMatrix(this.view, this.camPos); this.vp.multiplyMatrices(this.proj, this.view); this.view_.from(this.vp); this.pickLights(lights, r.interior || env.night > 0.35, o.reflectY);
+    this.proj.makePerspective(-near * th * asp, near * th * asp, near * th, -near * th, near, farP); this.lookMatrix(this.view, this.camPos); this.vp.multiplyMatrices(this.proj, this.view); this.view_.from(this.vp); this.u.uTaps.value = this.q.taps; this.pickLights(lights, r.interior || env.night > 0.35, o.reflectY);
     const px = (2 * th) / this.H; const setPx = (k: number) => u.uPx.value.set(px * k, px * this.q.cell * this.dpr, this.W / k, this.H / k); setPx(1);
     const rays = (m: number) => { const f = this.fwd, ri = this.right, up = this.up, a = th * asp; u.uRay0.value.set(f.x - ri.x * a - up.x * th, m * (f.y - ri.y * a - up.y * th), f.z - ri.z * a - up.z * th); u.uRayX.value.set(ri.x * 2 * a, m * ri.y * 2 * a, ri.z * 2 * a); u.uRayY.value.set(up.x * 2 * th, m * up.y * 2 * th, up.z * 2 * th); };
 

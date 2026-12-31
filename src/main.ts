@@ -16,7 +16,7 @@ const $ = (s: string) => document.querySelector(s) as HTMLElement;
 const idle = () => new Promise<void>((r) => setTimeout(r, 0));
 const stored = () => { try { return localStorage.getItem(SAVE_KEY); } catch { return null; } };
 
-const LEVELS = { low: { scale: 1, msaa: 0, grass: 0.45, detail: 0.35, shadows: true, reflections: false, far: 190, cell: 6 }, mid: { scale: 1.6, msaa: 2, grass: 0.75, detail: 0.7, shadows: true, reflections: true, far: 300, cell: 6 }, high: { scale: 2.25, msaa: 4, grass: 1, detail: 1, shadows: true, reflections: true, far: 420, cell: 6 }, ultra: { scale: 3, msaa: 4, grass: 1.3, detail: 1, shadows: true, reflections: true, far: 420, cell: 6 } } as const;
+const LEVELS = { low: { scale: 1, taps: 3, msaa: 0, grass: 0.45, detail: 0.35, shadows: true, reflections: false, far: 190, cell: 6 }, mid: { scale: 1.6, taps: 4, msaa: 2, grass: 0.75, detail: 0.7, shadows: true, reflections: true, far: 300, cell: 6 }, high: { scale: 2.25, taps: 5, msaa: 4, grass: 1, detail: 1, shadows: true, reflections: true, far: 420, cell: 6 }, ultra: { scale: 3, taps: 8, msaa: 4, grass: 1.3, detail: 1, shadows: true, reflections: true, far: 420, cell: 6 } } as const;
 type Level = keyof typeof LEVELS;
 
 async function boot() {

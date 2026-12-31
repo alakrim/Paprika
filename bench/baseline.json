@@ -1,86 +1,86 @@
 {
- "v": 1,
- "level": "mid",
+ "v": 2,
+ "level": "high",
  "rows": [
   {
    "id": "river",
-   "calls": 183,
-   "tris": 1301122,
-   "strokes": 85641,
+   "calls": 26,
+   "tris": 239566,
+   "strokes": 33878,
    "people": 19,
-   "sim": 0.8
+   "sim": 0.5
   },
   {
    "id": "road",
-   "calls": 139,
-   "tris": 1020634,
-   "strokes": 33159,
+   "calls": 20,
+   "tris": 176012,
+   "strokes": 30850,
    "people": 19,
-   "sim": 0.4
+   "sim": 1.1
   },
   {
    "id": "city",
-   "calls": 258,
-   "tris": 1596782,
-   "strokes": 78364,
-   "people": 43,
-   "sim": 0.4
+   "calls": 23,
+   "tris": 317750,
+   "strokes": 42452,
+   "people": 44,
+   "sim": 0.5
   },
   {
    "id": "harbour",
-   "calls": 263,
-   "tris": 1369543,
-   "strokes": 41516,
-   "people": 21,
+   "calls": 35,
+   "tris": 251345,
+   "strokes": 30458,
+   "people": 18,
    "sim": 0.4
   },
   {
    "id": "night",
-   "calls": 349,
-   "tris": 1792740,
-   "strokes": 109505,
-   "people": 48,
+   "calls": 26,
+   "tris": 273212,
+   "strokes": 47629,
+   "people": 47,
    "sim": 0.5
   },
   {
    "id": "woods",
-   "calls": 154,
-   "tris": 2050056,
-   "strokes": 154832,
+   "calls": 19,
+   "tris": 592880,
+   "strokes": 107760,
    "people": 4,
    "sim": 0.3
   },
   {
    "id": "cave",
-   "calls": 55,
-   "tris": 525452,
-   "strokes": 353,
+   "calls": 18,
+   "tris": 71548,
+   "strokes": 388,
    "people": 2,
-   "sim": 1.1
+   "sim": 0.2
   },
   {
    "id": "battle",
-   "calls": 262,
-   "tris": 1969063,
-   "strokes": 79214,
+   "calls": 45,
+   "tris": 381373,
+   "strokes": 24704,
    "people": 31,
-   "sim": 2.4
+   "sim": 1.6
   },
   {
    "id": "giant",
-   "calls": 118,
-   "tris": 1045288,
-   "strokes": 39055,
+   "calls": 25,
+   "tris": 388904,
+   "strokes": 61061,
    "people": 6,
    "sim": 0.4
   },
   {
    "id": "fire",
-   "calls": 284,
-   "tris": 1876487,
-   "strokes": 79212,
+   "calls": 36,
+   "tris": 423385,
+   "strokes": 45312,
    "people": 19,
-   "sim": 8
+   "sim": 9.7
   }
  ]
 }
