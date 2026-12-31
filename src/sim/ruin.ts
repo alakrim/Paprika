@@ -18,7 +18,7 @@ export class Ruin {
   private wet = 0;
   private acc = 0;
   private fallQ: { i: number; t: number }[] = [];
-  private navRect: [number, number, number, number] | null = null; private navT = 0;
+  private navQ: [number, number, number, number][] = []; private navT = 0;
   private fireRect: [number, number, number, number] | null = null;
   states = new Map<string, RuinState>();
   st!: RuinState;
@@ -29,7 +29,8 @@ export class Ruin {
   constructor(private R: Renderer, private P: Physics) {}
 
   setRealm(r: Realm) {
-    this.r = r; this.active.clear(); this.parts.clear(); this.trees.clear(); this.fuel.clear(); this.fallQ.length = this.waveQ.length = 0; this.navRect = this.fireRect = null;
+    if (this.r) while (this.navQ.length) this.walkOver(this.r);
+    this.r = r; this.active.clear(); this.parts.clear(); this.trees.clear(); this.fuel.clear(); this.fallQ.length = this.waveQ.length = 0; this.fireRect = null;
     if (!this.states.has(r.id)) this.states.set(r.id, { dead: [], craters: [], burnt: [], trees: [] });
     this.st = this.states.get(r.id)!;
   }
@@ -80,7 +81,12 @@ export class Ruin {
     }
     const m = width + 4; this.R.updateGround(Math.min(ax, bx) - m, Math.min(az, bz) - m, Math.max(ax, bx) + m, Math.max(az, bz) + m, { height: true }); this.P.groundChanged(); this.navDirty(Math.min(ax, bx) - m, Math.min(az, bz) - m, Math.max(ax, bx) + m, Math.max(az, bz) + m);
   }
-  navDirty(x0: number, z0: number, x1: number, z1: number) { const n = this.navRect; this.navRect = n ? [Math.min(n[0], x0), Math.min(n[1], z0), Math.max(n[2], x1), Math.max(n[3], z1)] : [x0, z0, x1, z1]; }
+  /** somewhere the ground has to be walked over again. Small squares, one at a time: two houses going up at opposite ends of the world are two squares, not the world */
+  navDirty(x0: number, z0: number, x1: number, z1: number) {
+    const S = 56, Q = this.navQ; if (x1 - x0 > S || z1 - z0 > S) { const nx = Math.ceil((x1 - x0) / S), nz = Math.ceil((z1 - z0) / S), w = (x1 - x0) / nx, d = (z1 - z0) / nz; for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) this.navDirty(x0 + i * w, z0 + j * d, x0 + (i + 1) * w, z0 + (j + 1) * d); return; }
+    for (const q of Q) { const a = Math.min(q[0], x0), b = Math.min(q[1], z0), c = Math.max(q[2], x1), e = Math.max(q[3], z1); if (c - a <= S && e - b <= S) { q[0] = a; q[1] = b; q[2] = c; q[3] = e; return; } } if (!Q.length) this.navT = 0; Q.push([x0, z0, x1, z1]);
+  }
+  private walkOver(r: Realm) { const n = this.navQ.shift(); if (n) r.bakeNav(n[0] - 1, n[1] - 1, n[2] + 1, n[3] + 1); }
 
   // ------------------------------------------------------------------ structures
   private ex: [number, number, number] = [0, 0, 0]; private ct: [number, number, number] = [0, 0, 0];
@@ -183,7 +189,7 @@ export class Ruin {
     // the rest of a blast, then falling pieces
     if (this.waveQ.length) { const q = this.waveQ; this.waveQ = []; for (const h of q) if ((h.t -= dt) > 0) this.waveQ.push(h); else this.strike(h); }
     if (this.fallQ.length) { const q = this.fallQ; this.fallQ = []; const done = new Set<number>(); for (const f of q) { f.t -= dt; if (f.t > 0) { this.fallQ.push(f); continue; } if (done.has(f.i) || p.flags[f.i] & (F.DEAD | F.FIXED)) continue; done.add(f.i); if (!this.supported(f.i)) this.kill(f.i, 0, 0, 0.5, this.parts.has(f.i) ? 1 : 0, true); } }
-    if (this.navRect && (this.navT += dt) > 0.6) { this.navT = 0; const n = this.navRect; this.navRect = null; r.bakeNav(n[0] - 1, n[1] - 1, n[2] + 1, n[3] + 1); }
+    if (this.navQ.length && (this.navT += dt) > 0.5) { this.navT = this.navQ.length > 1 ? 0.4 : 0; this.walkOver(r); }
     const c: [number, number, number] = [0, 0, 0], e: [number, number, number] = [0, 0, 0];
     this.acc += dt;
     if (this.acc > 0.22) {
@@ -235,7 +241,10 @@ export class Ruin {
     for (const i of c) { p.flags[i] &= ~F.DEAD; const v = Math.max(0.2, Math.cbrt(p.scl[i * 3] * p.scl[i * 3 + 1] * p.scl[i * 3 + 2])); p.hp[i] = MAT_BY_ID[p.col[i * 4 + 3]].hp * v; if (here) this.R.showPart(i); if (here) this.navDirty(p.pos[i * 3] - 4, p.pos[i * 3 + 2] - 4, p.pos[i * 3] + 4, p.pos[i * 3 + 2] + 4); } return c.length;
   }
   /** Slow regrowth, called once per game hour. */
-  regrow() { const b = this.r.burnt; for (let i = 0; i < b.length; i++) if (b[i] > 0 && !this.r.flame[i]) b[i] = Math.max(0, b[i] - 5); const H = this.r.half; this.R.updateGround(-H, -H, H, H, { fire: true }); }
+  regrow() {
+    const r = this.r, b = r.burnt, n = r.hn; let x0 = n, z0 = n, x1 = -1, z1 = -1; for (let i = 0; i < b.length; i++) if (b[i] > 0 && !r.flame[i]) { b[i] = Math.max(0, b[i] - 5); const x = i % n, z = (i - x) / n; if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; z1 = z; }
+    if (x1 >= 0) this.R.updateGround(x0 * r.hs - r.half, z0 * r.hs - r.half, x1 * r.hs - r.half, z1 * r.hs - r.half, { fire: true });
+  }
   /** Up to n light sources that summarise nearby fires. */
   lights(x: number, z: number, n: number, t: number): { x: number; y: number; z: number; r: number; g: number; b: number; power: number; radius: number }[] {
     const g = new Map<number, [number, number, number, number]>(), c: [number, number, number] = [0, 0, 0]; const add = (X: number, Y: number, Z: number, w: number) => { if (Math.abs(X - x) > 60 || Math.abs(Z - z) > 60) return; const k = Math.floor(X / 9) * 1000 + Math.floor(Z / 9), e = g.get(k); if (e) { e[0] += X * w; e[1] += Y * w; e[2] += Z * w; e[3] += w; } else g.set(k, [X * w, Y * w, Z * w, w]); };
