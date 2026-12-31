@@ -77,7 +77,7 @@ export class Renderer {
     U('uVP', m4()); U('uCam', v3()); U('uTime', 0); U('uFocus', v3()); U('uPass', 0); U('uClip', v4()); U('uWorld', v4()); U('uWind', new THREE.Vector3(0.7, 0.7, 0.3)); U('uNight', 0); U('uExp', 1.4); U('uBiome', v4()); U('uPx', v4());
     U('tHeight', null); U('tKind', null); U('tFire', null); U('tShade', null); U('tLamp', null); U('uLampK', 0); U('tPal', this.palette());
     U('uPlayer', v4()); U('uInside', 0); U('uCutY', 1e9); U('uGrid', v2()); U('uInterior', 0);
-    U('uLP', Array.from({ length: S.MAXL }, v4)); U('uLC', Array.from({ length: S.MAXL }, v4)); U('uLN', 0);
+    U('uLP', Array.from({ length: S.MAXL }, v4)); U('uLC', Array.from({ length: S.MAXL }, v4)); U('uLN', 0); U('uLD', 0);
     U('uSunDir', v3()); U('uSunCol', v3()); U('uAmbSky', v3()); U('uAmbGround', v3()); U('uFog', v4()); U('uFogSun', v3()); U('tShadow', null); U('tShadowD', null); U('uDyn', new THREE.Vector4(2, 2, -2, -2)); U('uShadowVP', m4()); U('tNoise', this.noise()); U('tSlope', null); U('uShadowOn', 0);
     U('g0', null); U('g1', null); U('g2', null); U('gD', null); U('tRefl', null); U('uReflY', v4()); U('uStars', 0); U('uWetness', 0); U('uMoonDir', v3()); U('uRay0', v3()); U('uRayX', v3()); U('uRayY', v3()); U('uNF', new THREE.Vector4(0.5, 1200, 1, 1)); U('uAscii', 1); U('uMist', 0);
     U('tAtlas', makeGlyphAtlas()); U('uPush', Array.from({ length: 8 }, v4)); U('uGCenter', v2()); U('uRain', v4());
@@ -102,7 +102,7 @@ export class Renderer {
     const first = { ...depth, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 };
     put(this.scene, this.solid, part(still, { ...first, ...F_ })); put(this.scene, this.dyn.list, part(moves, first));
     const wood = { tTree: (this.uTree = { value: null as THREE.Texture | null }), tWood: { value: this.grove.mesh.tex } }, mWood = mat(S.TREE_VS, S.TREE_FS, wood); put(this.scene, this.grove.wood, mWood);
-    const fullStill = part(still, def('FULL')); put(this.scene, this.cut, fullStill); put(this.scene, this.cloth, fullStill); put(this.scene, this.solid, part(still, F_)); put(this.scene, this.dyn.list, part(moves, {}));
+    const fullStill = part(still, def('FULL')); put(this.scene, this.cut, mat(S.PART_VS, S.HOLE_FS, { tPart: still, tMesh }, { colorWrite: false })); put(this.scene, this.cut, part(still, { ...def('FULL'), depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })); put(this.scene, this.cloth, fullStill); put(this.scene, this.solid, part(still, F_)); put(this.scene, this.dyn.list, part(moves, {}));
     put(this.mirror, this.solidM, part(still, { ...def('FULL'), ...B_ })); put(this.mirror, this.clothM, fullStill); put(this.mirror, this.dyn.list, part(moves, def('FULL'))); put(this.mirror, this.grove.woodM, mWood);
     put(this.shade, this.solidS, part(still, depth)); put(this.shade, this.grove.woodS, mat(S.TREE_VS, S.TREE_SHADE_FS, wood, depth)); put(this.shadeD, this.dyn.list, part(moves, depth));
     this.mShade = mat(S.TERRAIN_VS, S.DEPTH_FS, {}, { colorWrite: false });
@@ -289,16 +289,16 @@ export class Renderer {
     u.uRain.value.set(env.rain, env.precip, 0, 0); for (let i = 0; i < 8; i++) { const p = o.pushers[i]; if (p) u.uPush.value[i].set(p.x, p.z, p.y, p.r); else u.uPush.value[i].w = 0; }
     if (r.interior) u.uBiome.value.set(0.45, 0, 0, 0); else { const b = biomeWeights(c.x, c.z), sn = b.mountain * smooth(38, 54, c.y); u.uBiome.value.set((1 - b.desert) * (1 - b.ash) * (1 - sn * 0.6), sn, b.desert, b.swamp); }
     const day = 1 - env.night; u.uExp.value = r.interior ? 1.45 : 1.45 + 0.12 * day; u.uMist.value = r.interior ? 0.25 : clamp(0.15 + env.night * 0.35 + u.uBiome.value.w * 0.9 + env.wet * 0.4 + (day > 0 && day < 1 ? 0.35 : 0), 0, 1) * (1 - u.uBiome.value.z); u.uLampK.value = r.interior ? 1 : smooth(0.12, 0.8, env.night);
-    this.pickLights(lights, r.interior || env.night > 0.35); if (this.tick % 20 === 1) this.refresh();
+    if (this.tick % 20 === 1) this.refresh();
 
     const near = c.dist > 40 ? 1.5 : 0.5, farP = 1500, asp = this.W / this.H, th = Math.tan(c.fov / 2); u.uNF.value.set(near, farP, Math.max(1, Math.round(this.dpr * 0.55)), Math.max(0, Math.log2(TILE_H / (this.q.cell * this.dpr)) - 0.35));
-    this.proj.makePerspective(-near * th * asp, near * th * asp, near * th, -near * th, near, farP); this.lookMatrix(this.view, this.camPos); this.vp.multiplyMatrices(this.proj, this.view);
+    this.proj.makePerspective(-near * th * asp, near * th * asp, near * th, -near * th, near, farP); this.lookMatrix(this.view, this.camPos); this.vp.multiplyMatrices(this.proj, this.view); this.view_.from(this.vp); this.pickLights(lights, r.interior || env.night > 0.35, o.reflectY);
     const px = (2 * th) / this.H; const setPx = (k: number) => u.uPx.value.set(px * k, px * this.q.cell * this.dpr, this.W / k, this.H / k); setPx(1);
     const rays = (m: number) => { const f = this.fwd, ri = this.right, up = this.up, a = th * asp; u.uRay0.value.set(f.x - ri.x * a - up.x * th, m * (f.y - ri.y * a - up.y * th), f.z - ri.z * a - up.z * th); u.uRayX.value.set(ri.x * 2 * a, m * ri.y * 2 * a, ri.z * 2 * a); u.uRayY.value.set(up.x * 2 * th, m * up.y * 2 * th, up.z * 2 * th); };
 
     this.stream(c.x, c.z); const step = r.interior ? 2 : 32; u.uGrid.value.set(Math.round(c.x / step) * step, Math.round(c.z / step) * step);
     this.hair.flush(); this.ribbons.flush(); this.particles.flush(); this.parts.tab.flush(); this.grove.trees.flush(); this.pool.tab.flush(); const E = this.camPos, sOn = env.shadow && this.q.shadows, D = this.q.detail, hw = this.halos.mesh; hw.visible = true;
-    this.dyn.flush(E.x, E.y, E.z, px); this.ghosts.flush(E.x, E.y, E.z, px); this.view_.from(this.vp);
+    this.dyn.flush(E.x, E.y, E.z, px); this.ghosts.flush(E.x, E.y, E.z, px);
 
     // 1. shadows. What stands still is drawn a few times a second, what moves every frame, both from the same place
     u.uShadowOn.value = sOn ? 1 : 0;
@@ -348,9 +348,10 @@ export class Renderer {
     const bad = gl.getParameter(p.ext.GPU_DISJOINT_EXT); while (p.pend.length && gl.getQueryParameter(p.pend[0][1], gl.QUERY_RESULT_AVAILABLE)) { const [n, q] = p.pend.shift()!, v = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; gl.deleteQuery(q); if (!bad && v < 1000) (p.ms[n] ??= []).push(v); }
   }
   private setG(rt: THREE.WebGLRenderTarget | null) { this.u.g0.value = rt?.textures[0] ?? null; this.u.g1.value = rt?.textures[1] ?? null; this.u.g2.value = rt?.textures[2] ?? null; this.u.gD.value = rt?.depthTexture ?? null; }
-  private pickLights(ls: PLight[], dark: boolean) {
-    const c = this.cam; const s = ls.map((l) => { const d = Math.hypot(l.x - c.x, l.z - c.z), free = !l.fixed && !('part' in l); return { l, d, free, k: ((l.power * l.radius) / (6 + d * d * 0.05)) * (free ? 4 : 1) }; }).filter((e) => e.d < e.l.radius + 60 + c.dist).sort((a, b) => b.k - a.k); const n = Math.min(S.MAXL, s.length);
-    for (let i = 0; i < n; i++) { const { l, free } = s[i]; this.u.uLP.value[i].set(l.x, l.y, l.z, l.radius); this.u.uLC.value[i].set(l.r * l.power, l.g * l.power, l.b * l.power, free || !dark ? 1 : 0); }
+  private pickLights(ls: PLight[], dark: boolean, water: number | null) {
+    const c = this.cam; const s = ls.map((l) => { const d = Math.hypot(l.x - c.x, l.z - c.z), free = !l.fixed && !('part' in l); return { l, d, free, k: ((l.power * l.radius) / (6 + d * d * 0.05)) * (free ? 4 : 1) }; }).filter((e) => e.d < e.l.radius + 60 + c.dist).sort((a, b) => b.k - a.k); const V = this.view_, near = s.filter(({ l }) => V.ball(l.x, l.y, l.z, l.radius) || (water !== null && V.ball(l.x, 2 * water - l.y, l.z, l.radius * 1.5))); // only lights that reach the picture
+    const n = Math.min(S.MAXL, near.length), top = near.slice(0, n).sort((a, b) => Number(b.free || !dark) - Number(a.free || !dark)); this.u.uLD.value = top.filter((e) => e.free || !dark).length;
+    for (let i = 0; i < n; i++) { const { l, free } = top[i]; this.u.uLP.value[i].set(l.x, l.y, l.z, l.radius); this.u.uLC.value[i].set(l.r * l.power, l.g * l.power, l.b * l.power, free || !dark ? 1 : 0); }
     this.u.uLN.value = n; this.litCount = n; this.halos.begin(); for (const e of s) this.halos.push(e.l.x, e.l.y, e.l.z, 0.9 + e.l.radius * 0.16, e.l.r, e.l.g, e.l.b, Math.min(1.6, e.l.power) * (dark ? 0.8 : 0.35)); this.halos.flush();
   }
   get lightCount() { return this.litCount; }

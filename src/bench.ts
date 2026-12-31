@@ -11,12 +11,15 @@ import type { Actor } from './sim/actor';
 import type { UI } from './ui/ui';
 import { ATLAS_BY_ID } from './world/atlas';
 
-export const BENCH_V = 1;
+export const BENCH_V = 2;
+/** what we want of a good phone at High: a hundred pictures a second */
+const GOAL = 10;
 declare const __BUILT__: string;
 
-export type Level = 'low' | 'mid' | 'high';
+export type Level = 'low' | 'mid' | 'high' | 'ultra';
+const NAMES: Record<Level, string> = { low: 'Low', mid: 'Mid', high: 'High', ultra: 'Ultra' };
 export interface Kit { g: Game; R: Renderer; P: Physics; ui: UI; level: Level; loadMs: number; make: (kind: string, level: number) => Actor; apply: (l: Level) => void; choose: (l: Level) => void }
-export interface Row { id: string; name: string; fps: number; low: number; worst: number; hitches: number; cost: number; sim: number; submit: number; calls: number; tris: number; strokes: number; people: number; parts: number }
+export interface Row { id: string; name: string; fps: number; low: number; worst: number; hitches: number; cost: number; sim: number; submit: number; calls: number; tris: number; strokes: number; people: number; parts: number; gpu: Record<string, number> | null }
 export interface Result { v: number; built: string; at: string; level: Level; device: Record<string, string | number>; rows: Row[]; heavy: string; levels: { level: Level; cost: number }[]; saves: { what: string; ms: number }[]; noise: number; heat: { scene: string; before: number; after: number } | null; stopped: boolean; notes: string[] }
 interface Scene { id: string; name: string; x: number; z: number; yaw: number; pitch: number; dist: number; hour: number; rain?: number; fog?: number; cave?: string; dirty?: boolean; before?: () => void; setup?: () => void; tick?: (t: number, dt: number) => void }
 
@@ -72,6 +75,11 @@ export class Bench {
     const run = (n: number) => { this.sync(); const a = performance.now(); for (let i = 0; i < n; i++) this.frame(s, (t += 1 / 60), 1 / 60); this.sync(); return (performance.now() - a) / n; };
     await raf(); const first = run(2); if (first > this.burst) return median([first, run(1), run(1)]); const n = clamp(Math.round(this.burst / 3 / first), 2, 40), out: number[] = []; for (let i = 0; i < 3; i++) { await raf(); out.push(run(n)); } return median(out);
   }
+  /** ask the graphics chip how long each step of the picture takes it. Nothing where the browser will not say */
+  private async steps(s: Scene, t: number): Promise<Record<string, number> | null> {
+    const { R } = this.k; if (!R.timing(true)) return null; const ms = R.prof!.ms; for (let i = 0; i < 40; i++) { await raf(); this.frame(s, (t += 1 / 60), 1 / 60); } for (let i = 0; i < 8 && R.prof!.pend.length; i++) { await raf(); this.frame(s, t, 1 / 60); } R.timing(false);
+    const out: Record<string, number> = {}; for (const [k, a] of Object.entries(ms)) if (a.length > 1) out[k] = Math.round((k === 'shadow still' ? mean(a) / 16 : median(a)) * 100) / 100; return Object.keys(out).length ? out : null;
+  }
   private async settle(s: Scene, secs: number) { let last = await raf(), n = 0; const end = last + secs * 1000; for (;;) { const now = await raf(), dt = clamp((now - last) / 1000, 0.001, 0.1); last = now; this.frame({ ...s, tick: undefined }, 0, dt); if (++n >= 4 && now >= end) return; } }
 
   private async measure(s: Scene): Promise<Row> {
@@ -79,8 +87,8 @@ export class Bench {
       while (document.visibilityState === 'hidden') await new Promise((r) => setTimeout(r, 200)); this.hidden = false; await this.stage(s); await this.settle(s, this.warm); this.k.R.eager = false;
       const gaps: number[] = [], sim: number[] = [], sub: number[] = []; let last = await raf(), t = 0; const end = last + this.live * 1000; for (;;) { const [a, b] = this.frame(s, t, clamp(t ? gaps[gaps.length - 1] / 1000 : 1 / 60, 0.001, 0.1)); sim.push(a); sub.push(b); const now = await raf(); gaps.push(now - last); t += (now - last) / 1000; last = now; if ((now >= end && gaps.length > 1) || this.halt()) break; }
       if (this.hidden && go < 2 && !this.halt()) { this.note('The screen went away during a scene, so that scene was started again.'); continue; }
-      const { g, R } = this.k, st = { ...R.stats }, people = g.active.length, parts = g.realm.parts.n, slow = [...gaps].sort((a, b) => b - a), tail = slow.slice(0, Math.max(1, Math.round(slow.length * 0.05))), mid = median(gaps);
-      return { id: s.id, name: s.name, fps: r1(1000 / mean(gaps)), low: r1(1000 / mean(tail)), worst: r1(slow[0]), hitches: gaps.filter((v) => v > Math.max(50, mid * 2.5)).length, cost: this.halt() ? 0 : r1(await this.cost(s, t)), sim: r1(mean(sim)), submit: r1(mean(sub)), calls: st.calls, tris: st.tris, strokes: st.dress, people, parts };
+      const gpu = this.halt() ? null : await this.steps(s, t); const { g, R } = this.k, st = { ...R.stats }, people = g.active.length, parts = g.realm.parts.n, slow = [...gaps].sort((a, b) => b - a), tail = slow.slice(0, Math.max(1, Math.round(slow.length * 0.05))), mid = median(gaps);
+      return { id: s.id, name: s.name, fps: r1(1000 / mean(gaps)), low: r1(1000 / mean(tail)), worst: r1(slow[0]), hitches: gaps.filter((v) => v > Math.max(50, mid * 2.5)).length, cost: this.halt() ? 0 : r1(await this.cost(s, t)), sim: r1(mean(sim)), submit: r1(mean(sub)), calls: st.calls, tris: st.tris, strokes: st.dress + st.leaves, people, parts, gpu };
     }
   }
   private halt() { return this.stop || this.lost; }
@@ -88,7 +96,7 @@ export class Bench {
 
   // ------------------------------------------------------------------ the run
   async run(): Promise<Result> {
-    const { g, R, ui } = this.k; g.locked = true; g.audio.setVolume(0, 0); document.querySelector('#ui')!.append(this.el);
+    const { g, R, ui } = this.k; this.k.apply('high'); this.k.level = 'high'; g.locked = true; g.audio.setVolume(0, 0); document.querySelector('#ui')!.append(this.el);
     this.el.innerHTML = '<div class="now"><div class="row"><b></b><button id="bstop" class="lk">Stop</button></div><div class="pg"><i></i></div><p></p></div>'; this.el.querySelector<HTMLElement>('#bstop')!.onclick = () => { this.stop = true; }; const say = (t: string, f: number) => { this.now = t; this.el.querySelector('b')!.textContent = t; this.el.querySelector<HTMLElement>('.pg i')!.style.width = `${f * 100}%`; }; const hint = this.el.querySelector('p')!;
     let awake: any = null; try { awake = await (navigator as any).wakeLock?.request('screen'); } catch { /* not allowed here */ } hint.textContent = awake ? 'Leave it running and keep this page in front.' : 'Keep this page in front, and touch the screen now and then so it does not go to sleep.';
     say('Timing the screen', 0.01); const ticks: number[] = []; for (let i = 0; i < 45; i++) ticks.push(await raf()); const gap = median(ticks.slice(6).map((v, i) => v - ticks[i + 5])); this.hz = [30, 60, 90, 120, 144].find((h) => Math.abs(1000 / gap / h - 1) < 0.12) ?? Math.round(1000 / gap); if (this.hz < 50) this.note(`The browser only offers ${this.hz} frames a second here. On a phone that is usually Low Power Mode.`);
@@ -100,10 +108,11 @@ export class Bench {
     if (clean && !this.halt()) {
       heavy = list.find((s) => s.id === clean.id)!; const start = this.k.level, S = heavy, at = async () => { await this.settle(S, this.warm * 0.5); return this.cost(S, 0); };
       say('Is it slowing down as it warms?', (n - 3) / n); const city = list.find((s) => s.id === 'city')!, was = rows.find((r) => r.id === 'city'); if (was) { await this.stage(city); await this.settle(city, this.warm); heat = { scene: city.name, before: was.cost, after: r1(await this.cost(city, this.live)) }; }
-      say(`Low, mid and high: ${S.name}`, (n - 2) / n); await this.stage(S); await this.settle(S, this.warm); for (const l of ['low', 'mid', 'high'] as Level[]) { if (this.halt()) break; this.k.apply(l); levels.push({ level: l, cost: r1(await at()) }); }
-      say('What costs the most?', (n - 1) / n); this.k.apply(start); const q = { ...R.q }, base = await at(); const tests: [string, Partial<typeof R.q>][] = [['A third fewer pixels', { scale: q.scale * 0.816 }], ['Shadows off', { shadows: false }], ['Water reflections off', { reflections: false }], ['Grass off', { grass: 0 }], ['Fewer leaf and roof strokes', { detail: 0 }], ['Edge smoothing off', { msaa: 0 }]];
-      for (const [what, o] of tests) { if (this.halt()) break; if (Object.entries(o).every(([k, v]) => (q as any)[k] === v)) continue; Object.assign(R.q, q, o); if (o.scale || o.msaa !== undefined) R.resize(); saves.push({ what, ms: await at() }); Object.assign(R.q, q); if (o.scale || o.msaa !== undefined) R.resize(); }
-      const again = this.halt() ? base : await at(), fair = (base + again) / 2; noise = r1(Math.max(0.3, Math.abs(base - again))); saves = saves.map((s) => ({ what: s.what, ms: r1(fair - s.ms) })).sort((a, b) => b.ms - a.ms);
+      say(`The four detail levels: ${S.name}`, (n - 2) / n); await this.stage(S); await this.settle(S, this.warm); const lv: Record<Level, number[]> = { low: [], mid: [], high: [], ultra: [] }; for (const l of ['high', 'ultra', 'mid', 'low', 'high'] as Level[]) { if (this.halt()) break; this.k.apply(l); lv[l].push(await at()); } levels = (['low', 'mid', 'high', 'ultra'] as Level[]).filter((l) => lv[l].length).map((l) => ({ level: l, cost: r1(mean(lv[l])) }));
+      // each effect is switched off and on again, and compared only with its neighbours in time
+      say('What costs the most?', (n - 1) / n); this.k.apply(start); const q = { ...R.q }, tests: [string, Partial<typeof R.q>][] = [['A third fewer pixels', { scale: q.scale * 0.816 }], ['Shadows off', { shadows: false }], ['Water reflections off', { reflections: false }], ['Grass off', { grass: 0 }], ['Fewer leaf and roof strokes', { detail: 0 }], ['Edge smoothing off', { msaa: 0 }]], base: number[] = []; if (!this.halt()) base.push(await at());
+      for (const [what, o] of tests) { if (this.halt()) break; if (Object.entries(o).every(([k, v]) => (q as any)[k] === v)) continue; Object.assign(R.q, q, o); if (o.scale || o.msaa !== undefined) R.resize(); const off = await at(); Object.assign(R.q, q); if (o.scale || o.msaa !== undefined) R.resize(); if (this.halt()) break; base.push(await at()); saves.push({ what, ms: r1((base[base.length - 1] + base[base.length - 2]) / 2 - off) }); }
+      noise = r1(Math.max(0.2, median(base.slice(1).map((v, i) => Math.abs(v - base[i]))))); saves.sort((a, b) => b.ms - a.ms);
     }
     if (this.lost) this.note('The graphics chip gave up during the run (WebGL context lost). That usually means it ran out of memory.'); try { await awake?.release(); } catch { /* gone already */ }
     const res: Result = { v: BENCH_V, built: __BUILT__, at: new Date().toISOString().slice(0, 16), level: this.k.level, device: this.device(), rows, heavy: heavy?.name ?? '', levels, saves, noise, heat, stopped: this.stop, notes: this.notes }; g.paused = true; this.report(res); return res;
@@ -114,21 +123,22 @@ export class Bench {
 
   // ------------------------------------------------------------------ the report
   private report(r: Result) {
-    const top = [...r.rows].sort((a, b) => b.cost - a.cost)[0], cap: Record<Level, string> = { low: 'Low', mid: 'Mid', high: 'High' }; let old: Result | null = null; try { old = JSON.parse(localStorage.getItem(LAST) ?? 'null'); if (old && (old.v !== r.v || old.level !== r.level)) old = null; if (!r.stopped && r.rows.length) localStorage.setItem(LAST, JSON.stringify(r)); } catch { /* no storage here */ }
-    const pick = advise(r), avg = mean(r.rows.map((q) => q.cost)), was = old ? mean(old.rows.map((q) => q.cost)) : 0, max = Math.max(40, ...r.rows.map((q) => q.cost)) * 1.02, w = (v: number) => `${(clamp(v / max, 0, 1) * 100).toFixed(1)}%`;
-    const head = !top ? 'Stopped before the first scene ended' : top.cost <= 16.7 ? `Smooth at ${cap[r.level]}` : avg <= 16.7 ? `Mostly smooth at ${cap[r.level]}` : top.cost <= 33.4 ? `Playable at ${cap[r.level]}, not yet smooth` : avg <= 33.4 ? `Playable at ${cap[r.level]}, with heavy moments` : `Too heavy at ${cap[r.level]}`;
+    const top = [...r.rows].sort((a, b) => b.cost - a.cost)[0], cap = NAMES; let old: Result | null = null; try { old = JSON.parse(localStorage.getItem(LAST) ?? 'null'); if (old && (old.v !== r.v || old.level !== r.level)) old = null; if (!r.stopped && r.rows.length) localStorage.setItem(LAST, JSON.stringify(r)); } catch { /* no storage here */ }
+    const pick = advise(r), avg = mean(r.rows.map((q) => q.cost)), was = old ? mean(old.rows.map((q) => q.cost)) : 0, max = Math.max(20, ...r.rows.map((q) => q.cost)) * 1.02, w = (v: number) => `${(clamp(v / max, 0, 1) * 100).toFixed(1)}%`;
+    const head = !top ? 'Stopped before the first scene ended' : top.cost <= GOAL ? `100 pictures a second at ${cap[r.level]}` : top.cost <= 16.7 ? `Smooth at ${cap[r.level]}` : avg <= 16.7 ? `Mostly smooth at ${cap[r.level]}` : top.cost <= 33.4 ? `Playable at ${cap[r.level]}, not yet smooth` : avg <= 33.4 ? `Playable at ${cap[r.level]}, with heavy moments` : `Too heavy at ${cap[r.level]}`;
     const lead = !top ? '' : `A frame takes ${r1(avg)} ms on average. The hardest scene, ${esc(top.name)}, takes ${top.cost} ms, held back by the ${bound(top)}.${was ? ` Last time the average was ${r1(was)} ms.` : ''}`;
     const row = (q: Row) => `<li><div class="row"><span>${esc(q.name)}</span><b>${q.cost} ms</b></div><div class="tr"><i style="width:${w(q.cost)}"></i></div><small>${q.fps} fps seen, ${q.low} in the slowest moments${q.hitches ? `, ${q.hitches} stutter${q.hitches > 1 ? 's' : ''}` : ''}</small></li>`;
-    const marks = `<div class="mk" aria-hidden="true">${max < 105 ? `<span style="left:${w(16.7)}">60 fps</span>` : ''}<span style="left:max(24px,${w(33.3)})">30 fps</span></div>`;
-    this.el.className = 'rep'; this.el.style.setProperty('--a', w(16.7)); this.el.style.setProperty('--b', w(33.3));
+    const marks = `<div class="mk" aria-hidden="true">${max < 60 ? `<span style="left:${w(GOAL)}">100 fps</span>` : ''}<span style="left:max(24px,${w(max < 60 ? 16.7 : 33.3)})">${max < 60 ? 60 : 30} fps</span></div>`;
+    this.el.className = 'rep'; this.el.style.setProperty('--a', w(max < 60 ? GOAL : 16.7)); this.el.style.setProperty('--b', w(max < 60 ? 16.7 : 33.3)); const chip = r.rows.find((q) => q.gpu && q.name === r.heavy)?.gpu ?? r.rows.find((q) => q.gpu)?.gpu;
     this.el.innerHTML = `<div class="in"><h2>${head}</h2><p>${lead}</p>${r.notes.map((t) => `<p class="nt">${esc(t)}</p>`).join('')}
 ${r.rows.length ? `<h3>Cost of one frame, shorter is better</h3>${marks}<ul>${r.rows.map(row).join('')}</ul>` : ''}
 ${r.levels.length ? `<h3>Detail levels in ${esc(r.heavy)}</h3><dl>${r.levels.map((l) => `<div><dt>${cap[l.level]}${l.level === pick ? ' <em>suggested</em>' : ''}</dt><dd>${l.cost} ms, about ${Math.round(1000 / l.cost)} fps</dd></div>`).join('')}</dl>` : ''}
 ${r.saves.length ? `<h3>What each change would save there</h3><dl>${r.saves.map((s) => `<div><dt>${s.what}</dt><dd>${s.ms > r.noise ? `${s.ms} ms` : 'too small to tell'}</dd></div>`).join('')}</dl>` : ''}
+${chip ? `<h3>The graphics chip, step by step</h3><dl>${Object.entries(chip).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div><dt>${esc(k[0].toUpperCase() + k.slice(1))}</dt><dd>${v} ms</dd></div>`).join('')}</dl>` : ''}
 ${r.heat ? `<h3>Heat</h3><p>${esc(r.heat.scene)} took ${r.heat.before} ms early on and ${r.heat.after} ms at the end${r.heat.after > r.heat.before * 1.12 ? '. The device is slowing itself down as it warms.' : ', so it holds its speed.'}</p>` : ''}
 <h3>This device</h3><p>${esc(String(r.device.gpu))}<br>${r.device.drawn} drawn on a ${r.device.hz} Hz screen, loaded in ${r.device.load}</p>
 <p class="nt">Your saved life was not touched. The result stays on this device unless you copy it.</p><textarea readonly class="hide" aria-label="Benchmark result"></textarea></div>
-<div class="btns"><button class="btn" id="bcp">Copy result</button>${r.levels.length === 3 && pick !== r.level ? `<button class="btn" id="bset">Play on ${cap[pick]}</button>` : ''}<button class="btn" id="bbk">Title screen</button></div>`;
+<div class="btns"><button class="btn" id="bcp">Copy result</button>${r.levels.length === 4 && pick !== r.level ? `<button class="btn" id="bset">Play on ${cap[pick]}</button>` : ''}<button class="btn" id="bbk">Title screen</button></div>`;
     const on = (id: string, f: () => void) => { const b = this.el.querySelector<HTMLElement>(id); if (b) b.onclick = f; }, area = this.el.querySelector('textarea')!; area.value = asText(r);
     on('#bcp', async () => { const b = this.el.querySelector('#bcp')!; try { await navigator.clipboard.writeText(area.value); b.textContent = 'Copied'; } catch { area.classList.remove('hide'); area.focus(); area.select(); b.textContent = 'Select and copy it above'; } });
     on('#bset', () => { this.k.choose(pick); location.reload(); }); on('#bbk', () => location.reload());
@@ -137,11 +147,11 @@ ${r.heat ? `<h3>Heat</h3><p>${esc(r.heat.scene)} took ${r.heat.before} ms early 
 
 /** graphics if the chip needs clearly longer than the processor to get through a frame */
 const bound = (q: Row) => (q.cost > (q.sim + q.submit) * 1.3 ? 'graphics chip' : 'processor');
-/** the prettiest level that holds 60 in the hardest scene, else the prettiest that holds 30, else low */
-export function advise(r: Result): Level { const ok = (ms: number) => [...r.levels].reverse().find((l) => l.cost <= ms)?.level; return ok(15.5) ?? ok(30) ?? (r.levels.length ? 'low' : r.level); }
+/** the prettiest level that keeps up with a fast screen in the hardest scene, else one that holds 60, else 30, else low */
+export function advise(r: Result): Level { const ok = (ms: number) => [...r.levels].reverse().find((l) => l.cost <= ms)?.level; return (Number(r.device.hz) > 90 ? ok(GOAL) : undefined) ?? ok(15.5) ?? ok(30) ?? (r.levels.length ? 'low' : r.level); }
 export function asText(r: Result): string {
   const pad = (s: string | number, n: number) => String(s).padStart(n), d = r.device;
   return [`Paprika benchmark v${r.v}, built ${r.built}, run ${r.at}, detail ${r.level}${r.stopped ? ', stopped early' : ''}`, `gpu ${d.gpu} | screen ${d.screen}, drawn ${d.drawn}, ${d.hz} Hz | cores ${d.cores} | memory ${d.memory} | load ${d.load}`, String(d.browser), `${'scene'.padEnd(9)}${pad('fps', 6)}${pad('low', 6)}${pad('worst', 7)}${pad('hitch', 6)}${pad('cost', 7)}${pad('sim', 6)}${pad('submit', 7)}${pad('calls', 6)}${pad('ktris', 6)}${pad('kstrk', 6)}${pad('people', 7)}`,
     ...r.rows.map((q) => `${q.id.padEnd(9)}${pad(q.fps, 6)}${pad(q.low, 6)}${pad(q.worst, 7)}${pad(q.hitches, 6)}${pad(q.cost, 7)}${pad(q.sim, 6)}${pad(q.submit, 7)}${pad(q.calls, 6)}${pad(Math.round(q.tris / 1000), 6)}${pad(Math.round(q.strokes / 1000), 6)}${pad(q.people, 7)}`),
-    r.levels.length ? `levels in ${r.heavy}: ${r.levels.map((l) => `${l.level} ${l.cost}`).join(', ')}` : '', r.saves.length ? `saves: ${r.saves.map((s) => `${s.what} ${s.ms}`).join(', ')} (noise ${r.noise})` : '', r.heat ? `heat: ${r.heat.before} then ${r.heat.after}` : '', ...r.notes].filter(Boolean).join('\n');
+    ...r.rows.filter((q) => q.gpu).map((q) => `chip ${q.id}: ${r1(Object.values(q.gpu!).reduce((a, b) => a + b, 0))} = ${Object.entries(q.gpu!).map(([k, v]) => `${k} ${v}`).join(', ')}`), r.levels.length ? `levels in ${r.heavy}: ${r.levels.map((l) => `${l.level} ${l.cost}`).join(', ')}` : '', r.saves.length ? `saves: ${r.saves.map((s) => `${s.what} ${s.ms}`).join(', ')} (noise ${r.noise})` : '', r.heat ? `heat: ${r.heat.before} then ${r.heat.after}` : '', ...r.notes].filter(Boolean).join('\n');
 }

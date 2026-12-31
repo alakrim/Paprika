@@ -75,7 +75,7 @@ const WT = 48, WV = WT * 3; // triangles in a piece of timber
 export const woodList = () => new List(WV, null, 512);
 interface Kind { rad: number; top: number; leaf: { from: number; to: number }[]; wood: { all: [number, number]; heart: [number, number]; hull: [number, number] }[] }
 export class Grove {
-  strokes: Table; mesh: Table; trees!: Table; wood = woodList(); woodS = woodList(); woodM = woodList(); leaves = strokeList(2048); leavesM = strokeList(512); private kinds: Kind[][]; private balls: Float32Array; private r!: Realm; private state = new Uint8Array(0); leafN = 0;
+  strokes: Table; mesh: Table; trees!: Table; wood = woodList(); woodS = woodList(); woodM = woodList(); leaves = strokeList(2048); leavesM = strokeList(512); private kinds: Kind[][]; private balls: Float32Array; private r!: Realm; private state = new Uint8Array(0); private seen: [number, number][] = []; private which: Kind[] = []; leafN = 0;
   constructor(gl: THREE.WebGLRenderer) {
     const tt = treeTemplates(), st: number[][] = [], balls: number[] = [], vm: number[] = []; let pieces = 0;
     const wood = (g: THREE.BufferGeometry, aux: number): [number, number] => { const P = g.attributes.position, N = g.attributes.normal, C = g.attributes.color, X = g.attributes.aux, from = pieces; let n = 0; const put = (i: number) => { const c = (q: number) => Math.round(clamp(q, 0, 1) * 255); vm.push(P.getX(i), P.getY(i), P.getZ(i), packN24(N.getX(i), N.getY(i), N.getZ(i)), (c(C.getX(i)) << 16) | (c(C.getY(i)) << 8) | c(C.getZ(i)), Math.round(C.getW(i) * 255), X.getX(i), 0); n++; }; let last = 0; for (let i = 0; i < P.count; i++) if (Math.round(X.getX(i)) === aux) put((last = i)); while (n % WV) put(last); pieces += n / WV; return [from, pieces]; };
@@ -90,15 +90,19 @@ export class Grove {
     }));
     const rows = Math.ceil((st.length * 3) / 1023), d = new Float32Array(1023 * rows * 4); st.forEach((s, i) => d.set(s, i * 12)); this.strokes = new Table(gl, 1023, rows, d); this.balls = new Float32Array(balls); const vr = Math.ceil(vm.length / 4 / 1024), vd = new Float32Array(1024 * vr * 4); vd.set(vm); this.mesh = new Table(gl, 1024, vr, vd);
   }
-  set(gl: THREE.WebGLRenderer, r: Realm) { this.r = r; this.trees?.dispose(); const T = r.trees, rows = Math.max(1, Math.ceil(T.n / 256)), d = new Float32Array(512 * rows * 4); for (let i = 0; i < T.n; i++) d.set([T.x[i], T.y[i], T.z[i], T.s[i], T.yaw[i], T.state[i], (i * 0.618034) % 1, 0], i * 8); this.trees = new Table(gl, 512, rows, d); this.state = Uint8Array.from(T.state.slice(0, T.n) as ArrayLike<number>); }
+  set(gl: THREE.WebGLRenderer, r: Realm) { this.r = r; this.trees?.dispose(); const T = r.trees, rows = Math.max(1, Math.ceil(T.n / 256)), d = new Float32Array(512 * rows * 4); for (let i = 0; i < T.n; i++) d.set([T.x[i], T.y[i], T.z[i], T.s[i], T.yaw[i], T.state[i], (i * 0.618034) % 1, 0], i * 8); this.trees = new Table(gl, 512, rows, d); this.state = Uint8Array.from(T.state.slice(0, T.n) as ArrayLike<number>); this.which = Array.from({ length: T.n }, (_v, i) => this.pick(i)); }
   /** burnt and fallen trees */
   sync() { const T = this.r.trees; for (let i = 0; i < T.n; i++) if (T.state[i] !== this.state[i]) { this.state[i] = T.state[i]; (this.trees.data as Float32Array)[i * 8 + 5] = T.state[i]; this.trees.touch(i >> 8); } }
-  private kind(t: number) { const v = this.kinds[this.r.trees.kind[t]]; return v[Math.floor(((Math.sin(t * 12.9898) * 43758.5453) % 1 + 1) % 1 * v.length) % v.length]; }
+  private pick(t: number) { const v = this.kinds[this.r.trees.kind[t]]; return v[Math.floor(((Math.sin(t * 12.9898) * 43758.5453) % 1 + 1) % 1 * v.length) % v.length]; }
+  private kind(t: number) { return this.which[t]; }
   /** what one view sees of these trees */
   see(v: View, near: number[], ex: number, ey: number, ez: number, q: number, px: number, far: number, small: boolean) {
     const T = this.r.trees, n0 = 40 * (0.6 + 0.4 * q), n1 = 105 * (0.5 + 0.5 * q), W = small ? this.woodM : this.wood, L = small ? this.leavesM : this.leaves, B = this.balls; W.n = L.n = 0;
-    for (const t of near) {
-      const k = this.kind(t), s = T.s[t], x = T.x[t], y = T.y[t], z = T.z[t], R = Math.hypot(k.rad, k.top * 0.5) * s, cy = y + k.top * s * 0.5; if (!v.ball(x, cy, z, R)) continue; const e = Math.hypot(x - ex, y + 3 - ey, z - ez); if (e > far && T.kind[t] !== 7) continue;
+    // nearest first, so that what stands behind is refused early
+    const seen = this.seen; seen.length = 0; for (const t of near) { const k = this.kind(t), s = T.s[t], cy = T.y[t] + k.top * s * 0.5; if (!v.ball(T.x[t], cy, T.z[t], Math.hypot(k.rad, k.top * 0.5) * s)) continue; const e = Math.hypot(T.x[t] - ex, T.y[t] + 3 - ey, T.z[t] - ez); if (e <= far || T.kind[t] === 7) seen.push([e, t]); }
+    seen.sort((a, b) => a[0] - b[0]);
+    for (const [e, t] of seen) {
+      const k = this.kind(t), s = T.s[t], x = T.x[t], y = T.y[t], z = T.z[t], R = Math.hypot(k.rad, k.top * 0.5) * s, cy = y + k.top * s * 0.5;
       const d = e / Math.max(0.7, Math.sqrt(s)) / (T.kind[t] === 7 ? 2.2 : 1), w = k.wood[(small ? d * 2.5 : d) < n0 * 1.2 ? 0 : 1], bare = T.state[t] > 0; W.run(t, w.all[0], w.all[1], 65536); if (bare) continue; W.run(t, w.heart[0], w.heart[1], 65536);
       const lod = small ? (d < n0 * 0.5 ? 2 : 3) : d < n0 ? (q > 0.85 ? 0 : q > 0.5 ? 1 : 2) : d < n1 ? 2 : 3, b = k.leaf[lod]; if ((R * 2) / (e * px) < 3) continue;
       // a tree that is only partly in view is cut block by block

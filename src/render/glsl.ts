@@ -57,14 +57,14 @@ uniform float uInside; uniform float uCutY;
 float cutK(vec3 w){ if(uPass!=0||uPlayer.w<=0.||w.y<uPlayer.y+.35) return 0.; vec3 d=uPlayer.xyz+vec3(0.,1.,0.)-uCam; float L=length(d); d/=L; float t=dot(w-uCam,d); if(t>L-1.1) return 0.; float r=length(w-uCam-d*t),R=uPlayer.w*(.35+.65*t/L); return 1.-smoothstep(R*.72,R,r); }
 `;
 export const LIGHT_FN = `
-uniform vec4 uLP[MAXL]; uniform vec4 uLC[MAXL]; uniform int uLN;
+uniform vec4 uLP[MAXL]; uniform vec4 uLC[MAXL]; uniform int uLN; uniform int uLD; // all lights, and how many of them (first in line) light things by themselves
 uniform vec3 uSunDir; uniform vec3 uSunCol; uniform vec3 uAmbSky; uniform vec3 uAmbGround; uniform vec4 uFog; uniform vec3 uFogSun;
 uniform sampler2DShadow tShadow; uniform sampler2DShadow tShadowD; uniform vec4 uDyn; uniform mat4 uShadowVP; uniform float uShadowOn; uniform sampler2D tLamp; uniform float uLampK;
 float shadowAt(vec3 w,float bias){ if(uShadowOn<.5) return 1.; vec3 q=(uShadowVP*vec4(w,1.)).xyz*.5+.5; if(q.x<0.||q.y<0.||q.x>1.||q.y>1.||q.z>1.) return 1.; float s=textureLod(tShadow,vec3(q.xy,q.z-bias),0.); if(q.x>uDyn.x&&q.y>uDyn.y&&q.x<uDyn.z&&q.y<uDyn.w) s=min(s,textureLod(tShadowD,vec3(q.xy,q.z-bias),0.)); return s; }
 float shadowSoft(vec3 w,float bias,float rn){ if(uShadowOn<.5) return 1.; vec3 q=(uShadowVP*vec4(w,1.)).xyz*.5+.5; if(q.x<0.||q.y<0.||q.x>1.||q.y>1.||q.z>1.) return 1.; float e=1./float(textureSize(tShadow,0).x),a=rn*6.283,s=0.; vec2 r=vec2(cos(a),sin(a))*e; q.z-=bias; s+=textureLod(tShadow,vec3(q.xy+r*.7,q.z),0.); s+=textureLod(tShadow,vec3(q.xy-r*1.3,q.z),0.); s+=textureLod(tShadow,vec3(q.xy+vec2(-r.y,r.x)*1.9,q.z),0.); s+=textureLod(tShadow,vec3(q.xy+vec2(r.y,-r.x)*2.5,q.z),0.); s*=.25; if(s>0.&&q.x>uDyn.x&&q.y>uDyn.y&&q.x<uDyn.z&&q.y<uDyn.w) s=min(s,.5*(textureLod(tShadowD,vec3(q.xy+r*1.1,q.z),0.)+textureLod(tShadowD,vec3(q.xy-r*1.1,q.z),0.))); return s; }
 // all lamps of the realm live in one map: colour and height. Its slope tells where the light comes from.
 vec3 lampLight(vec3 w,vec3 n,float wrap){ vec2 uv=(w.xz+uWorld.x)/(2.*uWorld.x); if(uLampK<.01) return vec3(0.); vec4 a=textureLod(tLamp,uv,0.); float s=a.r+a.g+a.b; if(s<.004) return vec3(0.); float e=1./float(textureSize(tLamp,0).x); vec2 g=vec2(dot(textureLod(tLamp,uv+vec2(e,0.),0.).rgb-textureLod(tLamp,uv-vec2(e,0.),0.).rgb,vec3(1.)),dot(textureLod(tLamp,uv+vec2(0.,e),0.).rgb-textureLod(tLamp,uv-vec2(0.,e),0.).rgb,vec3(1.)))/s; float l=length(g),k=clamp(l*1.3,0.,1.),h=a.a-w.y; vec3 D=normalize(vec3(g/(l+1e-4)*k,.12+(1.-k*.65)*clamp(h*.4,-.6,1.))); float up=max(0.,-h-.6)/2.6; return a.rgb*uLampK*max(0.,(dot(n,D)+wrap)/(1.+wrap))/(1.+up*up); }
-vec3 pointLights(vec3 w,vec3 n,float wrap){ vec3 s=lampLight(w,n,wrap); for(int i=0;i<MAXL;i++){ if(i>=uLN) break; if(uLC[i].a<.5) continue; vec3 d=uLP[i].xyz-w; float r=uLP[i].w,q=dot(d,d); if(q>r*r) continue; float l=sqrt(q)+1e-4; float a=1.-l/r; a*=a; float nl=max(0.,(dot(n,d/l)+wrap)/(1.+wrap)); s+=uLC[i].rgb*(a*nl*(3.6/(1.+q*.045))); } return s;}
+vec3 pointLights(vec3 w,vec3 n,float wrap){ vec3 s=lampLight(w,n,wrap); for(int i=0;i<MAXL;i++){ if(i>=uLD) break; vec3 d=uLP[i].xyz-w; float r=uLP[i].w,q=dot(d,d); if(q>r*r) continue; float l=sqrt(q)+1e-4; float a=1.-l/r; a*=a; float nl=max(0.,(dot(n,d/l)+wrap)/(1.+wrap)); s+=uLC[i].rgb*(a*nl*(3.6/(1.+q*.045))); } return s;}
 vec3 skyCol(vec3 d){ float y=max(d.y,0.); vec3 c=mix(uFog.rgb*1.5+uFogSun*.25,uAmbSky*.75,smoothstep(0.,.55,y)); float s=max(dot(d,uSunDir),0.); c+=uSunCol*(pow(s,350.)*3.+pow(s,8.)*.14); return c;}
 float fogAmt(vec3 w){ float d=length(w-uCam); float hd=max(0.,d-length(uFocus-uCam)*1.15); float f=1.-exp(-hd*uFog.w); return clamp(f,0.,1.);}
 vec3 lin(vec3 a){ return a*a*1.12+a*.10; }
@@ -143,6 +143,9 @@ void main(){ int pi=int(iL&262143u),vi=int(iL>>18)*36+int(aV+.5); ivec2 pc=ivec2
 #endif
  }`;
 export const DEPTH_FS = `precision mediump float; void main(){}`;
+/** the depth of a wall or roof that opens around the hero: only the hole is worked out */
+export const HOLE_FS = `${HEAD}${CUT}
+in vec3 vW; flat in vec2 vM; void main(){ if(uInside>.5&&abs(vM.x-uInside)<.5&&vW.y>uCutY+.25*vn(vW.xz*2.)) discard; if(cutK(vW)>h21(floor(gl_FragCoord.xy*.5))*.9+.05) discard; }`;
 export const PART_FS = `${HEAD}${TERRAIN_FN}${GOUT}${CUT}${SURFACE}
 in vec3 vW; in vec3 vN; in vec3 vL; in vec3 vNl; flat in vec4 vC; flat in vec2 vM; flat in vec4 vS; flat in vec4 vQ; uniform float uInterior;
 vec3 rot(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
