@@ -408,14 +408,16 @@ export class Realm {
         this.nav[iz * n + ix] = this.waterAt(x, z) - h > 0.9 || dx * dx + dz * dz > 1.7 || k === lava || k === voidId ? 1 : 0;
       }
     const p = this.parts;
-    const rad = Math.hypot(x1 - x0, z1 - z0) / 2 + 16, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
-    const whole = x0 <= -H && x1 >= H;
+    // a small patch asks the index who lives there; only the whole map walks past every wall in the world
+    const small = (x1 - x0) * (z1 - z0) < 40000, near = new Set<number>(), nearT = new Set<number>();
+    if (small) for (let cx = Math.floor(x0 / CELL) - 2; cx <= Math.floor(x1 / CELL) + 2; cx++) for (let cz = Math.floor(z0 / CELL) - 2; cz <= Math.floor(z1 / CELL) + 2; cz++) { const k = this.ck(cx, cz); for (const i of this.cells.get(k) ?? []) near.add(i); for (const i of this.treeCells.get(k) ?? []) nearT.add(i); }
+    const each = small ? [...near] : null, parts = each ? each.length : p.n;
     for (let pass = 0; pass < 2; pass++)
-      for (let i = 0; i < p.n; i++) {
+      for (let j = 0; j < parts; j++) {
+        const i = each ? each[j] : j;
         const f = p.flags[i];
         if (f & F.DEAD || !(f & (F.SOLID | F.WALK))) continue;
         const px = p.pos[i * 3], pz = p.pos[i * 3 + 2];
-        if (!whole && Math.hypot(px - mx, pz - mz) > rad + Math.max(p.scl[i * 3], p.scl[i * 3 + 2])) continue;
         const R = Math.hypot(p.scl[i * 3], p.scl[i * 3 + 2]) / 2 + 0.5;
         for (let iz = Math.max(az, Math.floor(pz - R + H)); iz <= Math.min(bz, Math.ceil(pz + R + H)); iz++)
           for (let ix = Math.max(ax, Math.floor(px - R + H)); ix <= Math.min(bx, Math.ceil(px + R + H)); ix++) {
@@ -434,11 +436,12 @@ export class Realm {
             }
           }
       }
-    const T = this.trees;
-    for (let i = 0; i < T.n; i++) {
+    const T = this.trees, eachT = small ? [...nearT] : null, trees = eachT ? eachT.length : T.n;
+    for (let j = 0; j < trees; j++) {
+      const i = eachT ? eachT[j] : j;
       if (T.state[i] === 2 || TREE_DIM[TREE_KINDS[T.kind[i]]][0] <= 0) continue;
       const ix = Math.floor(T.x[i] + H), iz = Math.floor(T.z[i] + H);
-      if (ix < ax || iz < az || ix > bx || iz > bz) continue;
+      const reach = T.kind[i] === TREE_ID.giant ? Math.ceil(2.4 * T.s[i]) : 0; if (ix < ax - reach || iz < az - reach || ix > bx + reach || iz > bz + reach) continue;
       if (T.kind[i] === TREE_ID.giant) {
         const r = Math.ceil(2.4 * T.s[i]);
         for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) if (a * a + b * b <= r * r && ix + b >= 0 && ix + b < n && iz + a >= 0 && iz + a < n) this.nav[(iz + a) * n + ix + b] = 1;
