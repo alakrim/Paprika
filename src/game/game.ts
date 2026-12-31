@@ -20,6 +20,7 @@ import { FACTIONS, good, Item, rollItem, SPECIES, shortName } from './data';
 import { Fx } from './fx';
 import { Favours, LIVE } from './favours';
 import { Parts } from './parts';
+import { makeMinds } from '../minds';
 import { makeSchools } from '../schools';
 import { makeWilds } from '../wilds';
 import { makeWorks } from '../works';
@@ -48,7 +49,7 @@ export class Game {
   constructor(public R: Renderer, public P: Physics, world: World, public audio: Audio) {
     this.over = this.realm = world.over; this.base = `${world.over.parts.n}.${world.over.trees.n}`; this.ruin = new Ruin(R, P); this.fx = new Fx(R); this.combat = new Combat(this); this.brain = new Brain(this); this.body = new BodyDrawer(R.dyn); this.shadow = new BodyDrawer({ push() {} } as any);
     const p = (this.player = makePerson(new Rng(7), 'human', 'player', 'warrior')); p.name = 'You'; p.look = HERO_LOOK(); p.maxHp = p.hp = this.hero.s.hp; p.moveSpeed = 5; p.radius = 0.36; p.height = 1.8; p.weaponId = 'sword'; this.add(p);
-    for (const make of [makeSchools, makeWilds, makeWorks]) this.parts.add(make(this)); this.soc = new Society(this, world.over, world.roads); const at = world.over.spots.find((s) => s.loc === 'brackenford' && s.kind === 'arrive' && s.data.from === 'start') ?? world.over.spots.find((s) => s.loc === 'brackenford' && s.kind === 'shrine') ?? { x: 190, z: 330, yaw: 0 }; p.x = at.x; p.z = at.z; p.yaw = at.yaw; p.y = this.over.floor(p.x, p.z, this.over.h(p.x, p.z) + 2, 2);
+    for (const make of [makeMinds, makeSchools, makeWilds, makeWorks]) this.parts.add(make(this)); this.soc = new Society(this, world.over, world.roads); const at = world.over.spots.find((s) => s.loc === 'brackenford' && s.kind === 'arrive' && s.data.from === 'start') ?? world.over.spots.find((s) => s.loc === 'brackenford' && s.kind === 'shrine') ?? { x: 190, z: 330, yaw: 0 }; p.x = at.x; p.z = at.z; p.yaw = at.yaw; p.y = this.over.floor(p.x, p.z, this.over.h(p.x, p.z) + 2, 2);
     for (let k = 0; k < 2; k++) this.scarf.push(Array.from({ length: 13 }, (_, i) => [p.x, p.y + 1.4, p.z - i * 0.17, p.x, p.y + 1.4, p.z - i * 0.17]));
     this.ruin.onCollapse = (x, y, z, size, mat) => { const s = mat === MATS.wood.id || mat === MATS.plank.id || mat === MATS.darkwood.id; this.fx.dust(x, y - size * 0.3, z, 3 + size * 3, 0.35 + size * 0.08, 1.6 + size, s ? 0x8a6a48 : 0x8a8478); this.audio.sfx(size > 1.6 ? 'crash' : s ? 'wood' : 'stone', x, z); if (size > 2) this.fx.quake(0.12 * size, x, z); if (size > 1.4 && this.time - this.blame < 3.5 && this.realm === this.over) this.soc.repute.wrecked(x, z); };
     this.ruin.onPartDead = (i) => { const q = this.over.parts; if (this.realm !== this.over) return; const x = q.pos[i * 3], z = q.pos[i * 3 + 2]; if (hypot2(x - p.x, z - p.z) < 3.4 && q.scl[i * 3] * q.scl[i * 3 + 1] * q.scl[i * 3 + 2] < 1.4 && Math.random() < 0.16) this.spill(x, q.pos[i * 3 + 1] + 0.5, z, { gold: Math.ceil(rnd(1, 6)) }); };

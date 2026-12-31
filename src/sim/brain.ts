@@ -1,5 +1,6 @@
 // How everybody decides what to do next. Near the player people think several times a second;
 // far away the Society layer moves them in broad strokes, and place() works out where they would be.
+import type { Minds } from '../minds';
 import { angDiff, clamp, damp, dampAngle, hypot2, sat, TAU } from '../core/math';
 import type { Game } from '../game/game';
 import { WEAPONS } from '../game/data';
@@ -119,7 +120,7 @@ export class Brain {
       case 'train': if (a.anim === 'idle' && Math.random() < dt * 1.1) { a.play('attack', 0.7, Math.floor(rnd(0, 3))); a.hitDone = true; } break;
       case 'perform': a.anim = 'cheer'; if ((a.barkT ?? 0) <= 0 && Math.random() < dt * 0.4) a.say(soc.life.verse(a), 5); break;
       case 'play': t.stage = 0; t.x += rnd(-7, 7); t.z += rnd(-7, 7); if (g.realm.navAt(t.x, t.z) === 1) { t.x = a.x; t.z = a.z; } if (Math.random() < 0.09) a.say(['You’re it!', 'I’m the titan. You’re the town.', 'No tag-backs!', 'I’m the one with the scarf!', 'That doesn’t count, I was dead.'][Math.floor(rnd(0, 5))], 2.4); if ((t.ax = (t.ax ?? 0) + 1) > 9) t.t = t.dur + 1; break;
-      case 'errand': this.face(a, t.x, t.z, dt); if (t.say === 'thank') { a.say(soc.life.thanked(a), 7); a.play('cheer', 1); a.task = null; return; } break;
+      case 'errand': this.face(a, t.x, t.z, dt); if (t.say === 'come') { const l = (g.parts.get('minds') as Minds | undefined)?.came(a); if (l) a.say(l, 9); if (t.t > 24) { a.task = null; } return; } if (t.say === 'thank') { a.say(soc.life.thanked(a), 7); a.play('cheer', 1); a.task = null; return; } break;
       case 'talk': { const w = t.who ? g.byId(t.who) : null; a.setIdle(); if (w) { this.face(a, w.x, w.z, dt); if (w.mind && !w.target && w.task?.stage === 1 && w.speed < 0.3 && w.anim === 'idle') this.face(w, a.x, a.z, dt, 5); if (a.barkT <= 0 && w.barkT <= 0 && Math.random() < dt * 0.3 && g.near(a, 18)) { a.say(soc.life.line(a, w), 5); if (w !== g.player && w.mind) g.combat.later(4.6, () => { if (w.alive && !w.target && !a.target) w.say(soc.life.reply(w, a), 4.2); }); } } break; }
       case 'work': a.anim = 'work'; if (g.near(a, 22) && Math.random() < dt * 0.9 && (m.job === 'smith' || m.job === 'miner')) { g.fx.sparks(a.x + Math.sin(a.yaw) * 0.8, a.y + 0.9, a.z + Math.cos(a.yaw) * 0.8, 5, 0xffb050, 3.5); g.audio.sfx('anvil', a.x, a.z); } break; case 'pray': a.anim = 'cast'; a.at = 0.5; break; default: a.setIdle(); a.fidget(dt); if (t.say === 'trial') { if (t.ax !== undefined && hypot2(t.ax - a.x, t.az! - a.z) > 1.2) this.face(a, t.ax, t.az!, dt); if (a.barkT <= 0 && Math.random() < dt * 0.16 && g.near(a, 22) && !g.active.some((b) => b !== a && b.barkT > 1.5 && b.task?.say === 'trial')) a.say(soc.life.court(a), 5.5); }
     }
