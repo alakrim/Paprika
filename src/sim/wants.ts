@@ -1,6 +1,7 @@
 // From a feeling to a list of things to do. Every want knows how to turn itself into steps, and every step that
 // needs something first (coin, a blade, company, courage) asks how this particular person would get it:
 // the greedy steal, the loved borrow, the rest go to work.
+import { shortName } from '../game/data';
 import { clamp, hypot2 } from '../core/math';
 import type { Game } from '../game/game';
 import { ATLAS, ATLAS_BY_ID } from '../world/atlas';
@@ -17,7 +18,7 @@ const FAR = ['vael-auren', 'saltmere', 'korrhold', 'ysmere', 'gullhook', 'hollow
 export class Wants {
   constructor(private g: Game, private soc: Society, private life: Life) {}
   private get r() { return this.soc.rng; }
-  private nm(a: Actor) { return a.name.split(' ')[0]; }
+  private nm(a: Actor) { return shortName(a.name); }
   private mk(k: WantKind, why: string, bits: Bit[], o: Partial<Plan> = {}): Plan | null { if (bits.some((b) => b === null)) return null; const s = (bits as Step[][]).flat(); return s.length ? { k, why, s, i: 0, day: this.g.day, bad: 0, ...o } : null; }
 
   // ------------------------------------------------------------------ how do I get...
@@ -79,7 +80,7 @@ export class Wants {
     const m = a.mind!, L = this.life, soc = this.soc, r = this.r, s = soc.settlements.get(m.home), here = L.here(a); if (m.job === 'child') return null; if (m.thrall) return m.brave > 0.32 && r.chance(0.1) ? this.make('freedom', a) : null; if (m.at !== null) return this.make('home', a);
     const W: [WantKind, number][] = [], now = L.now(), dream = (d: string, v: number) => (m.dream === d ? v : 0), tied = L.tied(a), out = !tied && L.roomToLeave(m.home), duty = m.job === 'guard' ? 0.35 : 1, near = L.near(a);
     if (Object.keys(m.debts).length) W.push(['repay', m.kind + 0.2]); if (near.some((q) => q.mind!.ill > 0 && m.kin.includes(q.id))) W.push(['tend', 3.2]);
-    if (m.joy < -45) W.push(['mourn', 1.6]); if (!m.spouse && m.age >= 20 && m.age < 62 && now > m.sore) W.push(['court', ((1 - m.love) * 1.25 + dream('family', 1) + (L.fear(a, 'alone') ? 0.5 : 0)) * (m.named ? 0.1 : 1) * (m.age > 48 ? 0.4 : 1) * 0.5]);
+    if (m.joy < -45) W.push(['mourn', 1.6]); if (!m.spouse && m.age >= 20 && m.age < 62 && now > m.sore) W.push(['court', ((1 - m.love) * 1.25 + dream('family', 1) + (L.fear(a, 'alone') ? 0.5 : 0)) * (m.named ? 0.1 : 1) * (m.age > 48 ? 0.4 : 1) * 0.36]);
     if (near.some((q) => L.bond(a, q.id) < -45)) W.push(['quarrel', m.temper * 0.9]); if (m.opinion > 62 && !m.has.thanked) W.push(['thank', 0.9]); if (['smith', 'artisan', 'alchemist', 'scribe', 'miner', 'merchant'].includes(m.job)) W.push(['craft', (m.ambition * 0.5 + (1 - m.worth) * 0.5 + dream('glory', 0.4)) * 0.6]); if (m.safe < 0.6 && m.brave > 0.35) W.push(['train', 0.5]); if (!m.steed && m.gold > 15 && near.filter((q) => q.mind!.steed).length < near.length * 0.17) W.push(['steed', (m.wander * 0.4 + (m.job === 'hunter' ? 0.4 : 0)) * 0.22]);
     if (dream('rule', 1) || m.ambition > 0.8) W.push(['rule', (dream('rule', 1.1) + m.ambition * 0.4) * clamp((s?.unrest ?? 0) / 40, 0.03, 1.6) * (m.named ? 0 : 1)]);
     if (out) {

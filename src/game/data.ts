@@ -57,6 +57,9 @@ export const HOUSES: Record<string, string[]> = {
   ashen: ['Cinderhand', 'Emberlain', 'Greywake', 'Lastlight', 'Sootling', 'Calcine', 'Ash', 'Warmstone'],
   fenling: ['Reedwhistle', 'Sallowmoss', 'Ninetoes', 'Mudlark', 'Puddlewick', 'Eelfriend', 'Croak', 'Damp', 'Lilypad', 'Stiltwalker'],
 };
+const RANKS = new Set('Regent Syndic Thane Sar Queen-of-Leaves Foreman Captain Reeve Keeper Archivist Gardener Hierarch Assessor Acolyte Lady Lector Loremaster Magister Overseer Pilgrim Sergeant Sexton Factor Gilder Gleaner Crier Diver Doctor Dice Chisel Warden Wheelwarden Wheel-walker Wager-man Gate-Captain Peg-Harbour Harbourmaster Two-Lamps Tide-Mother Scar-backed Doubting Silk Caged Gate Beggar Merchant Crow King'.split(' ')), KEPT = new Set('Old Dry Little Brother Sister Mother Father Widow Auntie Grandmother The'.split(' '));
+/** what you would shout across a square: no rank, but nobody drops the Mother from Mother Hulda */
+export const shortName = (n: string) => { const w = n.replace(/,.*/, '').split(' '); while (w.length > 1 && RANKS.has(w[0])) w.shift(); return KEPT.has(w[0]) && w[1] ? `${w[0]} ${w[1]}` : w[0]; };
 export const firstName = (r: Rng, race: string) => { const [a, b] = SYL[race] ?? SYL.human; return `${r.pick(a)}${r.pick(b)}`; };
 export const houseName = (r: Rng, race: string) => r.pick(HOUSES[race] ?? HOUSES.human);
 export const makeName = (r: Rng, race: string) => `${firstName(r, race)} ${houseName(r, race)}`;

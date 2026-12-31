@@ -4,7 +4,7 @@ import type { Rec } from '../render/bodies';
 import { MATS } from '../world/materials';
 import { SHAPE_ID, TREE_DIM, TREE_KINDS } from '../world/realm';
 import type { Actor } from '../sim/actor';
-import { SKILL, WEAPONS } from './data';
+import { SKILL, WEAPONS, shortName } from './data';
 import type { Game } from './game';
 import type { Debris } from '../physics/physics';
 
@@ -20,18 +20,18 @@ export class Combat {
   clear() { this.shots.length = 0; this.queue.length = 0; this.thrown.length = 0; }
 
   hostile(a: Actor, b: Actor): boolean {
-    if (a === b || !b.alive || b.downed || !a.alive) return false; if (a.provoked.has(b.id) || b.provoked.has(a.id)) return true; if (a.mind?.thrall || b.mind?.thrall) return false; if (this.friends(a, b)) return false; if (a.party && a.party === b.party) return false;
+    if (a === b || !b.alive || b.downed || !a.alive) return false; if (a.mind?.job === 'child' || b.mind?.job === 'child' || a.stall || b.stall) return false; if (a.provoked.has(b.id) || b.provoked.has(a.id)) return true; if (a.mind?.thrall || b.mind?.thrall) return false; if (this.friends(a, b)) return false; if (a.party && a.party === b.party) return false;
     if (a.faction === 'titan' || b.faction === 'titan') return false; if (a.faction === b.faction) return false; if (a.sp.aggro === 0 && a.faction === 'beast' || b.sp.aggro === 0 && b.faction === 'beast') return false; if (a.faction === 'beast' && b.faction === 'undead' || a.faction === 'undead' && b.faction === 'beast') return false; return this.g.soc.hostile(a.faction, b.faction);
   }
-  friends(a: Actor, b: Actor) { const p = this.g.player; const al = (q: Actor) => q === p || q.companion || q.decoy > 0; return al(a) && al(b); }
+  friends(a: Actor, b: Actor) { const p = this.g.player; const al = (q: Actor) => q === p || q.companion || q.own || q.decoy > 0; return al(a) && al(b); }
   /** what the player's blade is allowed to touch */
-  fair(b: Actor) { const p = this.g.player; return b !== p && b.alive && !b.downed && !this.friends(p, b) && (this.hostile(p, b) || b.faction === 'beast' || b.faction === 'undead' || (b.faction === 'titan')); }
+  fair(b: Actor) { const p = this.g.player; return b !== p && b.alive && !b.downed && !b.stall && b.calm <= 0 && b.trust < 60 && !this.friends(p, b) && (this.hostile(p, b) || b.faction === 'beast' || b.faction === 'undead' || (b.faction === 'titan')); }
 
   hurt(b: Actor, dmg: number, src: Actor | null, h: Hit = {}): number {
     const g = this.g, p = g.player; if (!b.alive || b.downed || (b === p && (g.iframes > 0 || g.dead > 0))) { if (b === p && g.iframes > 0 && src) g.perfect(src); return 0; }
-    if (src && this.friends(src, b)) return 0; const type = h.type ?? 'phys'; if (b.wet > 0 && type === 'storm') dmg *= 1.5; if (b.wet > 0 && type === 'fire') dmg *= 0.6; if (b.stun > 0) dmg *= 1.3; if (src?.rally) dmg *= 1.35;
+    if (src && this.friends(src, b)) return 0; if (b.stall) return 0; if (b.mind?.job === 'child') { b.target = src ?? b.target; return 0; } if (b === p && p.mount && h.type !== 'fall') dmg = g.ride.struck(dmg); const type = h.type ?? 'phys'; if (b.wet > 0 && type === 'storm') dmg *= 1.5; if (b.wet > 0 && type === 'fire') dmg *= 0.6; if (b.stun > 0) dmg *= 1.3; if (src?.rally) dmg *= 1.35;
     const arm = b === p ? g.hero.s.armor : b.armor; if (type !== 'fire' || b !== p) dmg *= 60 / (60 + arm * (type === 'phys' ? 1 : 0.5)); if (b === p) { if (g.hero.rank('root') && g.moveMag < 0.1) dmg *= 1 - 0.08 * g.hero.rank('root'); if (type === 'fire') dmg *= 1 - 0.12 * g.hero.rank('heat'); }
-    if (src === p && b.faction === 'chain') dmg *= 1 + 0.12 * g.hero.rank('breaker'); dmg = Math.max(1, dmg); b.hp -= dmg; b.flash = 1; b.alert = 6; b.lastHit = src; if (src && src !== b) { this.provoke(b, src); }
+    if (src === p && b.faction === 'chain') dmg *= 1 + 0.12 * g.hero.rank('breaker'); dmg = Math.max(1, dmg); if (src?.mind && src.mind.duel === b.id && b.hp - dmg < b.maxHp * 0.3) { b.flash = 1; g.soc.life.settled(src, b); return dmg; } b.hp -= dmg; if (b.trust) b.trust = Math.max(0, b.trust - 14); b.flash = 1; b.alert = 6; b.lastHit = src; if (src && src !== b) { this.provoke(b, src); }
     if (h.burn) b.burn = Math.max(b.burn, h.burn); const dx = h.dx ?? 0, dz = h.dz ?? 0; const mass = clamp(b.sp.poise / 24, 0.6, 30); if (h.push) { b.kx += (dx * h.push) / mass; b.kz += (dz * h.push) / mass; if (h.lift && mass < 5) { b.vy = Math.max(b.vy, h.lift / Math.sqrt(mass)); b.air = Math.max(b.air, 0.06); } }
     b.poise -= h.poise ?? dmg * 0.6; if (b.poise <= 0) { b.poise = b.sp.poise * (b === p ? 2.4 : 1); if (b !== p || dmg > g.hero.s.hp * 0.16) { b.stun = b.sp.poise > 80 ? 1.5 : 0.62; b.play('stagger', b.stun); b.hitDone = true; } }
     const y = b.y + b.height * 0.75; if (!h.quiet && g.realm.id === b.realm) { const col = h.crit ? '#ffd166' : type === 'fire' ? '#ff8a4a' : type === 'storm' ? '#9ad0ff' : type === 'stone' ? '#d8b888' : b === p ? '#ff5a4a' : src === p ? '#f4ead6' : '#9a9284'; if (b === p || src === p || src?.companion) g.fx.float(b.x, y + 0.5, b.z, `${Math.round(dmg)}${h.crit ? '!' : ''}`, col, h.crit ? 1.5 : 1); const bony = b.sp.body === 'skeleton' || b.sp.body === 'golem' || b.sp.body === 'titan'; if (type === 'phys' || type === 'stone') { if (bony) g.fx.dust(b.x, y - 0.3, b.z, 4, 0.2); else g.fx.blood(b.x, y - 0.2, b.z, clamp(3 + dmg * 0.18, 3, 14), 0xa02a22, dx, dz); g.fx.sparks(b.x, y - 0.2, b.z, 3, 0xffe0a0, 4, dx * 0.4, dz * 0.4); } }
@@ -40,7 +40,7 @@ export class Combat {
   }
   provoke(b: Actor, src: Actor) {
     const g = this.g; if (b === g.player || src === b) return; if (b.sp.poise < 1000 && (!b.target || Math.random() < 0.4)) b.target = src.decoy > 0 || true ? src : null; if (b.provoked.has(src.id)) return; b.provoked.add(src.id);
-    if (b.mind && !g.soc.hostile(b.faction, src.faction) && (src === g.player || src.companion)) { g.crime(b, false); }
+    if (src.mind?.duel === b.id) return; if (b.mind && !g.soc.hostile(b.faction, src.faction) && (src === g.player || src.companion)) { g.crime(b, false); }
     if (b.mind || b.sp.human) for (const o of g.active) if (o !== b && o.faction === b.faction && o.alive && !o.mind?.thrall && hypot2(o.x - b.x, o.z - b.z) < 26 && (!o.mind || o.mind.job === 'guard' || o.mind.job === 'warrior' || o.mind.job === 'slaver' || o.mind.brave > 0.72)) { o.provoked.add(src.id); if (!o.target) o.target = src; }
     if (b.boss || b.lair) for (const o of g.active) if (o.lair === b.lair && b.lair) { o.alert = 6; if (!o.target) o.target = src; }
   }
@@ -48,10 +48,10 @@ export class Combat {
     const g = this.g; if (b === g.player) { g.fall(src); return; } if (b.decoy > 0) { b.alive = false; b.decoy = 0; g.remove(b); g.fx.ring(b.x, b.y + 0.4, b.z, 0.3, 2.5, 0.5, 0xb88af0, 0.2, true); return; }
     // slavers and their like prefer breathing merchandise
     if (b.mind && !b.companion && src && src.faction === 'chain' && !b.mind.thrall && src !== g.player) { b.hp = 1; b.downed = 14; b.play('down', 14); b.target = null; const pt = g.soc.parties.find((q) => q.id === src.party); if (pt) this.later(3, () => { if (b.alive && b.downed) { b.downed = 0; g.soc.capture(b, pt); } }); return; }
-    if (b.companion && !(src?.boss)) { b.hp = 1; b.downed = 18; b.play('down', 18); b.target = null; if (src) src.target = null; g.news(`${b.name.split(' ')[0]} is down.`); return; }
+    if (b.companion && !(src?.boss)) { b.hp = 1; b.downed = 18; b.play('down', 18); b.target = null; if (src) src.target = null; g.news(`${shortName(b.name)} is down.`); return; }
     b.alive = false; b.hp = 0; b.deadT = 0; b.kx = vx; b.kz = vz; b.vy = vy; b.target = null; g.audio.sfx(b.sp.poise > 80 ? 'fallbig' : 'die', b.x, b.z); if (src && src.target === b) src.target = null; const mine = src === g.player || !!src?.companion;
-    if (b.mind) { g.soc.gone(b, src ? src === g.player ? 'by your hand' : `killed by ${src.mind ? src.name : 'a ' + src.name.toLowerCase()}` : 'in the fire', src ?? undefined); if (mine) g.crime(b, true); }
-    if (mine) { g.killed(b); } if (b.boss) g.bossDown(b, mine); g.dropLoot(b, mine);
+    if (b.mount && !b.own) g.ride.riderless(b); if (b.own) { g.ride.lost(b.mount!, false); return; } if (b.mind) { if (mine) g.crime(b, true); g.favours.dead(b, 'blood', mine); g.dropRelic(b, mine); g.soc.gone(b, src ? src === g.player ? 'by your hand' : `killed by ${src.mind ? src.name : 'a ' + src.name.toLowerCase()}` : 'in the fire', src ?? undefined); }
+    if (mine) { g.killed(b); } if (b.beast) g.beastDown(b, src, mine); else if (b.boss) g.bossDown(b, mine); g.dropLoot(b, mine);
     if (b.sp.body === 'titan') { g.titanDown(b); }
   }
 
@@ -68,13 +68,13 @@ export class Combat {
     }
     // the world in front of the blade
     const R = g.realm, cx = a.x + fx * o.reach * 0.62, cz = a.z + fz * o.reach * 0.62, c: [number, number, number] = [0, 0, 0], e: [number, number, number] = [0, 0, 0]; let clang = false; const hits: number[] = []; if (o.struct > 0) R.forAll(cx, cz, o.reach, (i) => { R.centre(i, c); R.halfExt(i, e); if (Math.abs(c[0] - cx) < e[0] + o.reach * 0.42 && Math.abs(c[2] - cz) < e[2] + o.reach * 0.42 && c[1] - e[1] < a.y + a.height * 0.95 && c[1] + e[1] > a.y + 0.25) hits.push(i); });
-    if (hits.length) { const near = a === p || a.sp.smash; if (near) for (const i of hits.slice(0, 7)) { const mat = R.parts.col[i * 4 + 3], small = R.parts.scl[i * 3] * R.parts.scl[i * 3 + 1] * R.parts.scl[i * 3 + 2] < 0.9; const inTown = a === p && !small && !o.heavy; if (inTown) continue; g.ruin.hitPart(i, o.dmg * o.struct * (small ? 2.2 : 0.7), fx, fz, 3.2); clang = true; void mat; } }
+    if (hits.length) { const near = a === p || a.sp.smash; if (near) for (const i of hits.slice(0, 7)) { const mat = R.parts.col[i * 4 + 3], small = R.parts.scl[i * 3] * R.parts.scl[i * 3 + 1] * R.parts.scl[i * 3 + 2] < 0.9; const inTown = a === p && !small && !o.heavy; if (inTown) continue; g.ruin.hitPart(i, o.dmg * o.struct * (small ? 2.2 : 0.7), fx, fz, 3.2); clang = true; if (a === p) g.blame = g.time; void mat; } }
     R.forTrees(cx, cz, o.reach, (t) => { if (R.trees.state[t] === 2) return; const dx = R.trees.x[t] - a.x, dz = R.trees.z[t] - a.z; if (hypot2(dx, dz) > o.reach + 0.6 || dx * fx + dz * fz < 0) return; const k = TREE_KINDS[R.trees.kind[t]], [rad] = TREE_DIM[k]; if (k === 'giant') return; if (o.struct > 1.2 || o.heavy) { const key = t; const v = (g.chop.get(key) ?? 0) + o.dmg * o.struct; g.chop.set(key, v); g.fx.dust(R.trees.x[t], a.y + 1, R.trees.z[t], 5, 0.18, 2, 0x7a5a38); if (v > 70 * R.trees.s[t] + rad * 40) g.ruin.fellTree(t, a.x, a.z, 4); } });
     if (n && a === p) { g.fx.hitstop = Math.max(g.fx.hitstop, o.heavy ? 0.09 : 0.045); g.fx.quake(o.heavy ? 0.22 : 0.09); g.audio.sfx(o.heavy ? 'hitbig' : 'hit', a.x, a.z); g.buzz(o.heavy ? 26 : 12); } else if (n) g.audio.sfx('hit', a.x, a.z); else if (clang) g.audio.sfx('wood', a.x, a.z); return n;
   }
   /** Something enormous comes down. */
   slam(a: Actor | null, x: number, y: number, z: number, r: number, dmg: number, struct: number, o: { crater?: number; type?: DmgType; push?: number } = {}) {
-    const g = this.g; for (const b of g.active) { if (b === a || !b.alive || (a && (a === g.player ? !this.fair(b) : a.sp.body !== 'titan' && !this.hostile(a, b) && a.target !== b))) continue; if (a && this.friends(a, b)) continue; const d = hypot2(b.x - x, b.z - z); if (d > r + b.radius || b.y > y + 4 || (b.sp.body === 'titan' && a?.sp.body === 'titan')) continue; const l = d || 1, k = 1 - (d / (r + b.radius)) * 0.6; this.hurt(b, dmg * k, a, { type: o.type ?? 'stone', dx: (b.x - x) / l, dz: (b.z - z) / l, push: (o.push ?? 9) * k, lift: 5 * k, poise: dmg * 1.4 }); }
+    const g = this.g; if (a === g.player) g.blame = g.time; for (const b of g.active) { if (b === a || !b.alive || (a && (a === g.player ? !this.fair(b) : a.sp.body !== 'titan' && !this.hostile(a, b) && a.target !== b))) continue; if (a && this.friends(a, b)) continue; const d = hypot2(b.x - x, b.z - z); if (d > r + b.radius || b.y > y + 4 || (b.sp.body === 'titan' && a?.sp.body === 'titan')) continue; const l = d || 1, k = 1 - (d / (r + b.radius)) * 0.6; this.hurt(b, dmg * k, a, { type: o.type ?? 'stone', dx: (b.x - x) / l, dz: (b.z - z) / l, push: (o.push ?? 9) * k, lift: 5 * k, poise: dmg * 1.4 }); }
     g.ruin.blast(x, y + 0.6, z, r, struct); if (o.crater) g.ruin.crater(x, z, Math.max(1.6, r * 0.6), o.crater); g.fx.ring(x, y + 0.12, z, 0.4, r * 1.25, 0.4, 0xc8b490, 0.4); g.fx.dust(x, y, z, 10 + r * 3, 0.45, r * 1.3); g.fx.quake(clamp(struct / 160, 0.15, 1.1), x, z); g.audio.sfx('slam', x, z);
   }
   chain(src: Actor, first: Actor, dmg: number, jumps: number) { const g = this.g; let from = { x: src.x, y: src.y + 1.4, z: src.z }, b: Actor | null = first; const seen = new Set<number>(); for (let i = 0; i <= jumps && b; i++) { const t: Actor = b; seen.add(t.id); const f = from; this.later(i * 0.07, () => { g.fx.bolt(f.x, f.y, f.z, t.x, t.y + t.height * 0.6, t.z); this.hurt(t, dmg * (1 - i * 0.07), src, { type: 'storm', poise: 14 }); if (g.realm.waterAt(t.x, t.z) > g.realm.h(t.x, t.z)) for (const o of g.active) if (o !== t && this.hostile(src, o) && hypot2(o.x - t.x, o.z - t.z) < 6) { this.hurt(o, dmg * 0.5, src, { type: 'storm' }); g.fx.bolt(t.x, t.y + 0.3, t.z, o.x, o.y + 0.3, o.z); } }); from = { x: t.x, y: t.y + t.height * 0.6, z: t.z }; let bd = 8.5; b = null; for (const o of g.active) if (!seen.has(o.id) && (src === g.player ? this.fair(o) && (this.hostile(src, o) || o.faction !== 'titan') : this.hostile(src, o))) { const d = hypot2(o.x - t.x, o.z - t.z); if (d < bd) { bd = d; b = o; } } } }

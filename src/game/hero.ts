@@ -1,8 +1,9 @@
 import { clamp } from '../core/math';
 import { Item, SKILL, SKILLS, Stats, WEAPONS, xpFor } from './data';
 import type { Look } from '../render/bodies';
+import type { Steed } from '../sim/actor';
 
-export interface Quest { id: string; giver: string; giverId: number; from: string; text: string; kind: 'slay' | 'fetch' | 'deliver' | 'free' | 'scout'; target: string; need: number; have: number; done: boolean; turned: boolean; reward: { gold: number; xp: number; tier: number } }
+export interface Quest { id: string; giver: string; giverId: number; from: string; text: string; kind: 'slay' | 'fetch' | 'deliver' | 'free' | 'scout' | 'hunt' | 'bring' | 'word' | 'blood' | 'escort'; who?: number; item?: string; target: string; need: number; have: number; done: boolean; turned: boolean; reward: { gold: number; xp: number; tier: number } }
 export const HERO_LOOK = (): Look => ({ body: 'human', scale: 1, skin: 0xd0b090, cloth: 0x34313a, cloth2: 0x26242b, hair: 0x1c1816, hood: true, cape: 0x221f27, weapon: 'sword', mask: true, glow: 0xff6a2a, stout: 0.95, weaponColor: 0xc4c8d2 });
 
 /** Everything that makes the player more than one more body in the world. */
@@ -10,6 +11,7 @@ export class Hero {
   level = 1; xp = 0; points = 2; ranks: Record<string, number> = {}; bar: (string | null)[] = [null, null, null, null]; cds: Record<string, number> = {};
   stam = 100; mana = 70; gold = 25; bag: Item[] = []; eq: { weapon: Item | null; armor: Item | null; charm: Item | null } = { weapon: null, armor: null, charm: null };
   shrines: string[] = []; shrine: { realm: string; x: number; z: number; name: string } | null = null; found: string[] = []; opened: string[] = []; cleared: Record<string, number> = {}; lore: { title: string; text: string; loc: string }[] = []; quests: Quest[] = []; phoenix = true; kills = 0; deaths = 0; freed = 0; day0 = 1; seenTips: string[] = []; stash: Item[] | null = null;
+  steeds: Steed[] = []; steed = 0; riding = false; tamed = 0; sold: string[] = []; claims: { text: string; gold: number; loc: string }[] = [];
   s!: Stats;
   constructor() { this.eq.weapon = { id: 'w0', name: 'Roadworn Sword', kind: 'weapon', weapon: 'sword', tier: 1, power: 1, value: 8, desc: 'It was here when you woke up.', color: 0xa7adb8, fx: {} }; this.bag.push({ id: 'salve', tier: 1, n: 2, name: 'Red Salve', kind: 'use', value: 24, heal: 70, desc: 'Paprika, tallow, and something the alchemist will not name.' }); this.calc(); }
   rank(id: string) { return this.ranks[id] ?? 0; }

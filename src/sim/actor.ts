@@ -3,7 +3,7 @@ import type { Anim, Look, Posed, Ragdoll, WeaponKind } from '../render/bodies';
 import { FACTIONS, RACES, Species, SPECIES, Item, WEAPONS } from '../game/data';
 import type { Spot } from '../world/realm';
 
-export type TaskKind = 'idle' | 'sleep' | 'work' | 'eat' | 'market' | 'pray' | 'sit' | 'wander' | 'guard' | 'douse' | 'follow' | 'party' | 'flee' | 'talk' | 'captive' | 'build' | 'hold' | 'cheer' | 'grieve' | 'train' | 'perform' | 'errand' | 'play' | 'graze';
+export type TaskKind = 'idle' | 'sleep' | 'work' | 'eat' | 'market' | 'pray' | 'sit' | 'wander' | 'guard' | 'douse' | 'follow' | 'party' | 'flee' | 'talk' | 'captive' | 'build' | 'hold' | 'cheer' | 'grieve' | 'train' | 'perform' | 'errand' | 'play' | 'graze' | 'camp';
 export interface Task { kind: TaskKind; x: number; z: number; spot?: Spot; t: number; dur: number; stage: number; ax?: number; az?: number; who?: number; say?: string }
 export interface Mind {
   home: string; // settlement id
@@ -51,10 +51,12 @@ export class Actor implements Posed {
   burn = 0; stun = 0; hush = 0; wet = 0; rally = 0; slow = 0; decoy = 0;
   mind: Mind | null = null; task: Task | null = null; think = 0; route: [number, number][] | null = null; ri = 0; stuck = 0; px = 0; pz = 0; pathCd = 0;
   party: number = 0; companion = false; active = false; lair: string | null = null; boss: Spot | null = null; hx = 0; hz = 0; pushT = 0; bark = ''; barkT = 0; tool: WeaponKind | null = null; holdWeapon: WeaponKind = 'none'; weaponId = 'sword'; carry = false; mount: Steed | null = null; beast = 0; grown = 1;
+  /** seat: how high the saddle is, when in one. own: answers to the player. calm: seconds of not minding you. trust: how far a wild thing has come round. stall: for sale, and where */
+  seat = 0; own = false; calm = 0; trust = 0; stall: string | null = null;
   constructor(sp: Species) { this.sp = sp; this.seed = this.id * 1.37; }
   get person() { return this.mind !== null; }
   play(a: Anim, dur: number, swing = 0) { this.anim = a; this.at = 0; this.animDur = dur; this.swing = swing; }
-  setIdle() { if (this.anim !== 'attack' && this.anim !== 'bow' && this.anim !== 'roar' && this.anim !== 'stagger' && !(this.anim === 'cast' && this.at < 1 && this.animDur < 2)) this.anim = 'idle'; }
+  setIdle() { if (this.anim !== 'attack' && this.anim !== 'bow' && this.anim !== 'roar' && this.anim !== 'stagger' && !(this.anim === 'cheer' && this.at < 1 && this.animDur < 3) && !(this.anim === 'cast' && this.at < 1 && this.animDur < 2)) this.anim = 'idle'; }
   private fid = 0;
   fidget(dt: number) { this.fid -= dt; if (this.fid < 0) { this.fid = 2 + Math.random() * 5; this.fy = this.yaw + (Math.random() - 0.5) * 1.6; } this.yaw += (this.fy - this.yaw) * Math.min(1, dt * 2); }
   private fy = 0;
