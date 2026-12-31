@@ -1,0 +1,117 @@
+// What happens to people when something happens to them. An event is judged before it is felt: was it good for me, was it
+// good for somebody I love, was it right by my own lights, was it my doing (after the OCC model of emotion). The answer is
+// a feeling with a name in it. Feelings fade at their own speeds; the ones that will not fade become memories, and a memory
+// that comes back often enough changes the person it comes back to.
+import { clamp } from '../core/math';
+import { shortName } from '../game/data';
+import type { Game } from '../game/game';
+import type { Actor, Emotion, Feel, Habit, Memory, Mind } from './actor';
+import { facet, nudgeFacet, nudgeValue, psyche, surface, talent, value, VALUES, type Facet, type Value } from './psyche';
+import type { Society } from './society';
+
+const one = (a: { name: string }) => shortName(a.name), DARK = new Set<Emotion>(['grief', 'anger', 'dread', 'guilt', 'shame', 'envy', 'scorn']);
+/** what a feeling does to the day, and how many hours it takes to lose most of its weight */
+const PULL: Record<Emotion, number> = { joy: 1.1, grief: -1.3, anger: -0.5, dread: -0.8, guilt: -0.8, shame: -0.9, pride: 0.8, envy: -0.6, thanks: 0.6, hope: 0.7, love: 0.7, scorn: -0.2, awe: 0.35, relief: 0.6 };
+const LAST: Record<Emotion, (a: Actor) => number> = { joy: () => 16, grief: (a) => 90 + facet(a, 'tender') * 150, anger: (a) => 10 + (1 - facet(a, 'forgive')) * 90, dread: (a) => 14 + (1 - facet(a, 'nerve')) * 40, guilt: (a) => 30 + facet(a, 'honest') * 190, shame: (a) => 30 + (1 - facet(a, 'calm')) * 90, pride: () => 44, envy: (a) => 40 + (1 - facet(a, 'modest')) * 130, thanks: (a) => 50 + facet(a, 'fair') * 120, hope: () => 40, love: () => 320, scorn: () => 110, awe: () => 130, relief: () => 14 };
+export const FEELS: Record<Emotion, [string, string]> = { joy: ['happy', 'happy about'], grief: ['grieving', 'grieving for'], anger: ['angry', 'angry with'], dread: ['frightened', 'frightened of'], guilt: ['guilty', 'guilty about'], shame: ['ashamed', 'ashamed in front of'], pride: ['proud', 'proud of'], envy: ['envious', 'envious of'], thanks: ['grateful', 'grateful to'], hope: ['hopeful', 'hopeful about'], love: ['in love', 'in love with'], scorn: ['contemptuous', 'contemptuous of'], awe: ['in awe', 'in awe of'], relief: ['relieved', 'relieved about'] };
+export const HABITS: Record<Habit, string> = { drink: 'drinks', pray: 'prays more than the shrine requires', work: 'works until the lamp goes out', walk: 'walks at night and does not say where', lash: 'picks fights with whoever is nearest', make: 'carves small animals and burns them', hoard: 'counts things', talk: 'cannot be alone with a thought' };
+const AIM: Record<Value, Mind['dream'][]> = { power: ['rule', 'wealth'], glory: ['glory', 'master'], pleasure: ['wealth', 'family'], novelty: ['wander', 'learn'], freedom: ['wander', 'found'], justice: ['peace', 'rule'], care: ['family', 'teach'], tradition: ['faith', 'family'], duty: ['peace', 'teach'], safety: ['peace', 'wealth'], craft: ['master', 'teach'], truth: ['learn', 'faith'] };
+
+export class Heart {
+  constructor(private g: Game, private soc: Society) {}
+  private get r() { return this.soc.rng; }
+
+  // ------------------------------------------------------------------ feeling
+  /** how strongly this particular person has this particular feeling */
+  private bent(a: Actor, k: Emotion): number { const f = (q: Facet) => facet(a, q), calm = 1.25 - f('calm') * 0.5; return calm * (k === 'grief' || k === 'love' ? 0.6 + f('tender') * 0.8 : k === 'anger' ? 0.5 + (1 - f('patient')) * 0.9 : k === 'dread' ? 1.45 - f('nerve') : k === 'guilt' ? 0.15 + f('honest') * 0.7 + f('tender') * 0.5 : k === 'shame' ? 0.5 + f('modest') * 0.4 + (1 - f('bold')) * 0.4 : k === 'pride' ? 0.5 + (1 - f('modest')) * 0.8 : k === 'envy' ? 0.1 + (1 - f('modest')) * 0.8 + value(a, 'power') * 0.4 : k === 'thanks' ? 0.4 + f('fair') * 0.7 : k === 'scorn' ? 0.5 + (1 - f('gentle')) * 0.7 : k === 'awe' ? 0.5 + f('modest') * 0.5 + f('curious') * 0.3 : 0.7 + f('lively') * 0.5); }
+  feel(a: Actor, k: Emotion, v: number, w?: number, why?: string) {
+    const m = a.mind; if (!m || m.babe || !a.alive) return; v = clamp(v * this.bent(a, k), 0, 1); if (v < 0.08) return; const L = (m.emo ??= []), f = L.find((q) => q.k === k && (q.w ?? 0) === (w ?? 0)); if (f) { f.v = clamp(f.v + v * (1 - f.v) * 0.8, 0, 1); if (why) f.why = why; } else L.push({ k, v, w, why }); L.sort((x, y) => y.v - x.v); if (L.length > 5) L.length = 5;
+    // some feelings are not on speaking terms
+    const o = ({ relief: 'dread', joy: 'grief', thanks: 'anger', pride: 'shame' } as Partial<Record<Emotion, Emotion>>)[k]; if (o) for (const q of L) if (q.k === o && (k !== 'thanks' || q.w === w)) q.v *= 1 - v * 0.35;
+  }
+  has(a: Actor, k: Emotion, w?: number): number { let b = 0; for (const q of a.mind?.emo ?? []) if (q.k === k && (w === undefined || q.w === w) && q.v > b) b = q.v; return b; }
+  about(a: Actor, k: Emotion): Actor | null { const f = a.mind?.emo?.find((q) => q.k === k && q.w); return f ? this.soc.life.A(f.w!) : null; }
+  top(a: Actor): Feel | null { const l = a.mind?.emo; return l?.length ? l[0] : null; }
+  drop(a: Actor, k: Emotion, w?: number, by = 1) { const m = a.mind; if (!m?.emo) return; for (const q of m.emo) if (q.k === k && (w === undefined || q.w === w)) q.v *= 1 - by; m.emo = m.emo.filter((q) => q.v > 0.05); }
+  /** in words, for somebody watching: 'angry with Mirel, because...' */
+  word(a: Actor, f = this.top(a)): string { if (!f || f.v < 0.16) return ''; const w = f.w ? (f.w === this.g.player.id ? 'you' : this.g.byId(f.w)?.name) : null, how = f.v > 0.75 ? 'very ' : f.v < 0.34 ? 'a little ' : '', [x, y] = FEELS[f.k]; return how + (w && f.k !== 'pride' ? `${y} ${w}` : x); }
+
+  // ------------------------------------------------------------------ remembering
+  remember(a: Actor, text: string, o: { e?: Emotion; v?: number; w?: number } = {}) {
+    const m = a.mind; if (!m) return; const f = o.e ? null : this.top(a), v = Math.round(clamp(o.v ?? 18 + (f?.v ?? 0) * 22, 1, 100)), last = m.memory[m.memory.length - 1]; if (last?.text === text) return; const q: Memory = { day: this.g.day, text, v }; const e = o.e ?? (f && f.v > 0.3 ? f.k : undefined); if (e) q.e = e; if (o.w) q.w = o.w; m.memory.push(q); if (m.memory.length <= 8) return;
+    // the shallowest and oldest goes, unless it cut deep, in which case it moves to where things are kept
+    let i = 0, b = 1e9; m.memory.forEach((p, k) => { if (k > m.memory.length - 3) return; const s = (p.v ?? 20) * 0.6 - (this.g.day - p.day) * 1.2; if (s < b) { b = s; i = k; } }); const p = m.memory.splice(i, 1)[0]; if ((p.v ?? 0) >= 45) this.keep(m, p);
+  }
+  private keep(m: Mind, p: Memory) { const L = (m.old ??= []); if (L.some((q) => q.text === p.text)) return; L.push(p); if (L.length > 6) { let i = 0, b = 1e9; L.forEach((q, k) => { const s = (q.v ?? 0) + (q.core ? 30 : 0) + (q.n ?? 0) * 4; if (s < b) { b = s; i = k; } }); L.splice(i, 1); } }
+  /** something reminds them */
+  recall(a: Actor, cue?: number): Memory | null {
+    const m = a.mind!, L = [...(m.old ?? []), ...m.memory.filter((q) => (q.v ?? 0) > 34 && this.g.day - q.day > 2)]; if (!L.length) return null; const low = m.joy < -10, here = this.soc.nm(this.soc.life.here(a) || m.home), q = this.r.weighted(L.map((p) => [p, (p.v ?? 20) * (p.w && p.w === cue ? 5 : 1) * (p.text.includes(here) ? 1.6 : 1) * (p.e && DARK.has(p.e) === low ? 1.7 : 0.8)] as const));
+    q.n = (q.n ?? 0) + 1; if (q.e) this.feel(a, q.e, (q.v ?? 30) / 100 * 0.45, q.w, q.text); if ((q.v ?? 0) < 90) q.v = (q.v ?? 30) + 2; if (q.n >= 3 && (q.v ?? 0) > 58 && !q.core && q.e) { q.core = 1; if (!m.old?.includes(q)) this.keep(m, q); this.change(a, q); } return q;
+  }
+
+  // ------------------------------------------------------------------ becoming somebody slightly else
+  private bend(a: Actor, f: Partial<Record<Facet, number>>, v: Partial<Record<Value, number>>) { const m = a.mind!, p = psyche(a), was = surface(p); for (const [k, d] of Object.entries(f)) nudgeFacet(a, k as Facet, d); for (const [k, d] of Object.entries(v)) nudgeValue(a, k as Value, d); const is = surface(p); for (const k of ['ambition', 'brave', 'greed', 'kind', 'piety', 'temper', 'wander'] as const) m[k] = Math.round(clamp(m[k] + is[k] - was[k], 0, 1) * 1000) / 1000; }
+  turn(a: Actor, text: string) { const m = a.mind!, L = (m.arc ??= []); if (L.some((q) => q.text === text)) return; L.push({ day: this.g.day, text }); if (L.length > 5) L.shift(); if (m.fame > 40) this.soc.record('life', `${this.soc.life.full(a)} of ${this.soc.nm(m.home)} is not quite the same. ${text}`, { loc: m.home }); }
+  /** whether anybody is holding on to them while it happens. The same blow makes one person kinder and another one close the door */
+  held(a: Actor): Actor | null { const m = a.mind!, L = this.soc.life; for (const b of L.near(a)) if (L.bond(a, b.id) > 58 && L.bond(b, a.id) > 40) return b; return m.spouse ? L.A(m.spouse) : null; }
+  private change(a: Actor, q: Memory) {
+    const m = a.mind!, p = psyche(a), h = this.held(a), w = q.w ? this.g.byId(q.w) : null, n = h ? one(h) : 'nobody', r = this.r, t = (l: string[]) => this.turn(a, r.pick(l));
+    switch (q.e) {
+      case 'grief': if (h && p.tie !== 'v') { this.bend(a, { tender: 0.1, gentle: 0.08 }, { care: 0.12 }); t([`After the loss, and because of ${n}, they became easier to talk to.`, `They sat with it instead of running from it. ${n} sat too. It made them gentler.`]); } else { this.bend(a, { social: -0.14, tender: -0.1 }, { safety: 0.1 }); p.tie = 'v'; t(['They stopped learning new people’s names.', 'They keep everybody at the length of an arm now. It is a long arm.', 'They no longer say goodbye. They say it is just a word.']); } break;
+      case 'anger': if (facet(a, 'fair') > 0.6) { this.bend(a, { forgive: -0.08, bold: 0.06 }, { justice: 0.16 }); t(['What was done to them turned into a rule: not to anybody else.', 'They started writing down who did what. Not to use it. To have it.']); } else { this.bend(a, { forgive: -0.16, gentle: -0.08 }, { power: 0.12 }); t(['They decided to be the one holding the stick, next time.', 'They learned to wait. It is not the same thing as patience.', 'Something in them stopped giving people the benefit of anything.']); } break;
+      case 'guilt': if (facet(a, 'honest') > 0.45) { this.bend(a, { honest: 0.12, modest: 0.1 }, { care: 0.08, justice: 0.06 }); if (m.dream !== 'atone' && !m.thrall) m.dream = 'atone'; t(['They have begun paying for it, in small amounts, to people who do not know why.', 'They stopped lying, all at once, like stopping a cart.']); } else { this.bend(a, { fair: -0.12, tender: -0.1 }, { care: -0.08 }); t(['They told themselves it was deserved until it was true.', 'They have forgiven themselves. It did not take long enough.']); } break;
+      case 'shame': if (facet(a, 'nerve') + value(a, 'glory') > 1.1) { this.bend(a, { diligent: 0.12, modest: -0.08 }, { glory: 0.14 }); t(['They were laughed at once, and have been getting better at things ever since.', 'They intend to be asked to come back.']); } else { this.bend(a, { bold: -0.15, modest: 0.1 }, { safety: 0.1 }); t(['They speak more quietly than they used to, and sit nearer the door.', 'They let other people go first now. It started as manners.']); } break;
+      case 'pride': this.bend(a, { bold: 0.1, modest: -0.12 }, { glory: 0.1 }); t(['They began telling the story before anybody asked for it.', 'They have started walking down the middle of the street.']); break;
+      case 'thanks': this.bend(a, { gentle: 0.08, forgive: 0.08 }, { care: 0.14 }); if (p.tie === 'v') p.tie = 's'; t([`${w ? one(w) : 'Somebody'} was good to them once, for nothing, and they have been trying to pass it on.`, 'They hold doors now. All of them. It takes them ages to get anywhere.']); break;
+      case 'dread': if (h && facet(a, 'nerve') > 0.42) { this.bend(a, { nerve: 0.14 }, {}); t(['They have been properly afraid once, and nothing since has measured up.', 'They found out what the worst feels like. It has made them oddly cheerful.']); } else { this.bend(a, { nerve: -0.14, careful: 0.12 }, { safety: 0.14 }); t(['They check the bolt twice, and then the window, and then the bolt.', 'They do not go past the last house any more. They say it is their knee.']); } break;
+      case 'love': this.bend(a, { social: 0.08, tender: 0.1 }, { care: 0.08 }); t(['They hum. They did not use to hum.', 'They are kinder to strangers, as if somebody were watching. Somebody is.']); break;
+      case 'awe': { const b = w?.mind ? w : null, k = b ? VALUES[psyche(b).v.indexOf(Math.max(...psyche(b).v))] : 'glory'; this.bend(a, { diligent: 0.06 }, { [k]: 0.16 }); t([b ? `They watched ${one(b)} closely enough to start caring about the same things.` : 'They saw something once, and have been standing straighter.']); break; }
+      case 'envy': this.bend(a, { diligent: 0.08, gentle: -0.06, fair: -0.06 }, { power: 0.1, glory: 0.06 }); t([w ? `They measure themselves against ${one(w)} every morning. It is a short ruler.` : 'They have begun counting other people’s things.']); break;
+      case 'scorn': this.bend(a, { gentle: -0.08, modest: -0.08 }, {}); t(['They have come to a conclusion about people, and it saves them time.']); break;
+      default: this.bend(a, { lively: 0.08, calm: 0.06 }, {}); t(['One good day did it. They expect another, and that seems to be enough.']);
+    }
+  }
+  /** a week looked back on. What was I trying to do, and is it still me who wants it? */
+  reflect(a: Actor) {
+    const m = a.mind!, r = this.r, L = this.soc.life; if (m.thrall || m.job === 'child' || m.babe) return; const p = psyche(a), ruler = this.soc.settlements.get(m.home)?.ruler === a.id, done = m.dream === 'family' ? m.spouse && m.kids.length > 0 : m.dream === 'wealth' ? m.gold > 160 : m.dream === 'rule' ? ruler : m.dream === 'revenge' ? !m.foes.length : m.dream === 'freedom' ? !m.thrall : m.dream === 'glory' ? m.fame > 60 : m.dream === 'master' ? Math.max(...(m.skill ?? [0])) > 88 : m.dream === 'atone' ? this.has(a, 'guilt') < 0.12 : m.dream === 'found' ? !!this.soc.settlements.get(m.home)?.founded : false;
+    if (m.dream === 'revenge' && !done) { if (facet(a, 'forgive') > 0.6 && r.chance(0.12)) { m.foes = m.foes.filter((i) => i === this.g.player.id && m.opinion < -40); this.drop(a, 'anger'); this.turn(a, 'They woke up one morning and could not find the anger. They looked for it for a while.'); } else return; } else if (!done && !(m.joy < -34 && r.chance(0.2)) && !r.chance(0.02 + facet(a, 'dreamy') * 0.02)) return;
+    const tops = p.v.map((v, i) => [VALUES[i], v] as [Value, number]).sort((x, y) => y[1] - x[1]).slice(0, 3), opts: [Mind['dream'], number][] = []; for (const [k, v] of tops) for (const d of AIM[k]) { if (d === m.dream || d === 'family' && (m.spouse && m.kids.length || m.age > 58) || d === 'wealth' && m.gold > 160 || d === 'rule' && (ruler || facet(a, 'bold') + talent(a, 'voice') < 0.75) || d === 'learn' && talent(a, 'wit') < 0.45 || d === 'teach' && m.age < 34 || d === 'master' && m.age > 60) continue; opts.push([d, v / 100]); } if (!opts.length) return; const to = r.weighted(opts), was = m.dream; m.dream = to; if (m.plan && !a.party) m.plan = null; if (done || r.chance(0.5)) this.turn(a, this.shift(was, to, !!done));
+    void L;
+  }
+  private shift(was: Mind['dream'], to: Mind['dream'], done: boolean) { const A: Record<string, string> = { wealth: 'to be rich', family: 'a full table', rule: 'the chair', wander: 'the road', revenge: 'one particular death', freedom: 'the chain off', faith: 'a sign', found: 'a town of their own', peace: 'quiet', glory: 'a name', master: 'to make one perfect thing', learn: 'to understand', atone: 'to make it right', teach: 'to hand it on' }; return done ? `They got what they wanted, which was ${A[was]}. For a week they did not know what to do with their hands. Then they began to want ${A[to]}.` : `They used to want ${A[was]}. Now it is ${A[to]}. They could not tell you which morning it changed.`; }
+
+  // ------------------------------------------------------------------ the hour
+  hour(a: Actor, m: Mind, h: number) {
+    const r = this.r, L = m.emo; let push = 0, dark = 0; if (L?.length) { for (const f of L) { f.v *= Math.exp(-h / LAST[f.k](a)); push += PULL[f.k] * f.v; if (DARK.has(f.k)) dark += f.v; } if (L.some((f) => f.v < 0.06)) m.emo = L.filter((f) => f.v >= 0.06); } m.joy = clamp(m.joy + push * h * 0.36, -100, 100); if (m.job === 'child') return;
+    const calm = facet(a, 'calm'), want = clamp(dark * 46 + (1 - m.love) * 10 + (1 - m.safe) * 16 + (1 - m.worth) * 8 + (m.thrall ? 26 : 0) + (m.ill ? 10 : 0) + Math.max(0, -m.joy) * 0.34 - calm * 26 - (this.soc.talk.burden(a) ? -12 : 0), 0, 100), s = m.stress ?? 20; m.stress = Math.round((s + (want - s) * Math.min(1, h * (want > s ? 0.05 : 0.026))) * 10) / 10;
+    if (r.chance(h * (0.008 + facet(a, 'dreamy') * 0.016 + (m.joy < -30 ? 0.01 : 0)))) this.recall(a); if (m.stress > 62 && r.chance(h * (m.stress - 56) * 0.0016)) this.cope(a, m); if (m.stress > 91 && r.chance(h * 0.03)) this.snap(a, m);
+  }
+  /** the blanket, and the beam above it */
+  private bedday(a: Actor, m: Mind) { const r = this.r, L = this.soc.life; m.sore = L.now() + 90; if (m.plan && !a.party) m.plan = null; m.rested = L.now() + r.range(30, 70); m.joy -= 8; this.remember(a, r.pick(['I did not get up. People knocked. It was kind of them, and I hated it.', 'I lay and looked at the beam. I know that beam very well now.']), { e: 'grief', v: 52 }); }
+  /** it has to go somewhere */
+  private cope(a: Actor, m: Mind) {
+    const r = this.r, f = (k: Facet) => facet(a, k), v = (k: Value) => value(a, k), p = psyche(a), H: [Habit, number][] = [['talk', f('social') * (p.tie === 'v' ? 0.3 : 1.2)], ['drink', v('pleasure') * 0.7 + (1 - f('careful')) * 0.5], ['pray', m.piety * 1.1], ['work', f('diligent') * 0.8 + v('craft') * 0.4], ['walk', (p.tie === 'v' ? 0.7 : 0.2) + v('freedom') * 0.4], ['lash', m.temper * 0.9 + (1 - f('gentle')) * 0.4], ['make', f('dreamy') * 0.5 + talent(a, 'hands') * 0.4], ['hoard', v('safety') * 0.4 + m.greed * 0.5]]; if (m.thrall) H.splice(1, 1);
+    for (const q of H) if (q[0] === m.habit) q[1] = q[1] * 1.6 + 0.5; const k = r.weighted(H.map(([q, w]) => [q, Math.max(0.02, w) ** 2] as const)), again = m.habit === k, ease = (n: number) => { m.stress = Math.max(0, (m.stress ?? 0) - n); };
+    switch (k) {
+      case 'talk': { const b = this.held(a); if (b && this.soc.life.here(b) === this.soc.life.here(a)) { this.soc.talk.confide(a, b); ease(22); } else { this.feel(a, 'grief', 0.12); this.remember(a, 'I wanted to tell somebody. I went through everybody I know. It did not take long.'); } break; }
+      case 'drink': m.gold = Math.max(0, m.gold - 3); ease(17); m.fun = 1; if (again && r.chance(0.2)) { a.hp *= 0.85; if (r.chance(0.3)) this.soc.talk.happen('drunk', a, null, { size: 0.3 }); } break;
+      case 'pray': m.faith = Math.min(1, m.faith + 0.3); ease(18); break; case 'work': ease(12); this.soc.craft.practise(a, 5); m.love = Math.max(0, m.love - 0.04); break; case 'walk': ease(16); m.love = Math.max(0, m.love - 0.02); break;
+      case 'lash': { const L = this.soc.life.near(a).filter((b) => !b.mind!.babe && this.soc.life.bond(a, b.id) < 45), b = L.length ? r.pick(L) : null; ease(20); if (b) { this.soc.life.bind(a, b, -10); this.feel(b, 'anger', 0.4, a.id, `${one(a)} shouted at me about nothing, in front of everyone.`); if (f('tender') > 0.5) this.feel(a, 'guilt', 0.3, b.id, `I shouted at ${one(b)}, who was only standing there.`); } break; }
+      case 'make': ease(16); m.worth = Math.min(1, m.worth + 0.05); break; case 'hoard': ease(11); m.greed = Math.min(1, m.greed + 0.004); break;
+    }
+    if (!m.habit) { if (r.chance(0.1)) { m.habit = k; if (k === 'drink' || k === 'lash') this.turn(a, k === 'drink' ? 'It was one cup, for the noise. It is several cups now, and the noise is fine.' : 'They have started looking for the argument before it starts.'); } } else if (again && m.joy > 10 && r.chance(0.15)) { if (k === 'drink') this.turn(a, 'They put the cup down. They say it is not permanent. It has been permanent so far.'); m.habit = undefined; }
+  }
+  /** the day it does not go anywhere */
+  private snap(a: Actor, m: Mind) {
+    const r = this.r, soc = this.soc, L = soc.life, f = (k: Facet) => facet(a, k), loc = L.here(a), S = soc.settlements.get(loc), foe = this.about(a, 'anger') ?? L.near(a).find((b) => L.bond(a, b.id) < -40) ?? null, sec = soc.talk.burden(a), W: [string, number][] = [['bed', 0.5 + (1 - f('bold')) * 0.5], ['leave', L.tied(a) || a.party ? 0 : m.wander + (1 - m.love) * 0.4], ['tell', sec ? 0.5 + f('honest') : 0], ['fight', foe ? m.temper * 1.3 : 0], ['fire', foe && S && f('gentle') < 0.32 && f('careful') < 0.5 && !soc.life.fear(a, 'fire') ? 0.5 : 0], ['faith', m.piety > 0.35 ? 0.4 : 0.12], ['give', f('modest') * 0.3 + value(a, 'care') * 0.2]]; if (m.thrall) { this.remember(a, 'I stopped, today, in the middle of the yard. They let me stand there. That frightened me more than the other thing.', { e: 'dread', v: 60 }); m.stress = 60; return; } if (!loc) return;
+    m.stress = 46; const say = (text: string, big = false) => soc.record('life', text, { loc, big }); switch (r.weighted(W.map(([k, w]) => [k, w] as const))) {
+      case 'leave': say(`${a.name} walked out of ${soc.nm(loc)} with nothing in their hands and did not answer when called.`); m.plan = soc.life.wants.make('solitude', a) ?? soc.life.wants.make('move', a); this.remember(a, 'I put the cup down and walked. I remember the cup.', { e: 'relief', v: 55 }); break;
+      case 'tell': soc.talk.confess(a, sec!); break;
+      case 'fight': if (foe) { m.plan = soc.life.wants.make('quarrel', a, foe.id); say(`${a.name} has been shouting outside ${one(foe)}’s door in ${soc.nm(loc)} since before it was light.`); } break;
+      case 'fire': if (foe && S) { const b = foe.mind?.bed; if (b && soc.life.here(foe) === loc) { const l: number[] = []; this.g.over.forAll(b.x, b.z, 5, (i) => l.push(i)); if (this.g.near(b, 90)) this.g.ruin.igniteGround(b.x, b.z, 2.4, 2); else this.g.ruin.scar(this.g.over, l, 0.6); foe.mind!.bed = null; } S.unrest += 4; soc.talk.happen('arson', a, foe, { size: 0.9 }); say(`Somebody set fire to the house of ${foe.name} in ${S.name}. It was not an accident. Accidents do not use that much oil.`, true); this.remember(a, `I watched ${one(foe)}’s roof go. I had thought it would feel like something.`, { e: 'guilt', v: 72, w: foe.id }); } break;
+      case 'faith': m.piety = clamp(m.piety + (r.chance(0.6) ? 0.3 : -0.3), 0, 1); nudgeValue(a, 'tradition', m.piety > 0.5 ? 0.18 : -0.18); m.faith = m.piety > 0.5 ? 1 : 0; this.turn(a, m.piety > 0.5 ? 'In the worst week of their life something answered, or the wind changed. They have kept the lamp lit since.' : 'They took the shrine off the wall and used the nail for something else.'); break;
+      case 'give': if (m.gold > 12) { const n = Math.round(m.gold * 0.7), L2 = L.near(a).filter((b) => b.mind!.gold < 12).slice(0, 3); m.gold -= n; for (const b of L2) { b.mind!.gold += n / L2.length; this.feel(b, 'thanks', 0.6, a.id, `${one(a)} gave me money and would not say why.`); } say(`${a.name} of ${soc.nm(m.home)} gave away nearly everything they owned on ${r.pick(['an ordinary morning', 'market day', 'the way to the well'])}. Friends are concerned. Others are holding a chair.`); break; } this.bedday(a, m); break;
+      default: this.bedday(a, m);
+    }
+  }
+}

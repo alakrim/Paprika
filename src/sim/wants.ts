@@ -7,6 +7,7 @@ import type { Game } from '../game/game';
 import { ATLAS, ATLAS_BY_ID } from '../world/atlas';
 import type { Actor, Plan, Step, Verb, WantKind } from './actor';
 import type { Life } from './life';
+import { facet, psyche, talent, value } from './psyche';
 import type { Goods, Settlement, Society } from './society';
 
 const S = (v: Verb, s: string, h: number, o: Partial<Step> = {}): Step => ({ v, s, h, t: 0, ...o });
@@ -25,7 +26,7 @@ export class Wants {
   coin(a: Actor, n: number): Bit {
     const m = a.mind!; if (m.gold >= n) return []; const miss = Math.ceil(n - m.gold), ways: [number, Step[]][] = [[miss, [S('earn', `put ${n} coin together, the slow way`, 0, { n })]]];
     const lender = this.life.near(a).filter((b) => this.life.bond(b, a.id) > 40 && b.mind!.gold > miss + 12 && !m.debts[b.id]).sort((x, y) => y.mind!.gold - x.mind!.gold)[0]; if (lender) ways.push([miss * 0.35 + m.ambition * 14, [S('borrow', `ask ${this.nm(lender)} for ${miss} coin, and not for the reason`, 2, { w: lender.id, n: miss })]]);
-    if (m.greed > 0.6 && m.kind < 0.42 && !m.thrall) ways.push([miss * 0.3 + (1 - m.brave) * 16, [S('steal', `take ${miss} coin from somebody who will not miss it until morning`, 3, { n: miss })]]); return ways.sort((x, y) => x[0] - y[0])[0][1];
+    if (facet(a, 'fair') < 0.34 && value(a, 'justice') < 0.5 && !m.thrall) ways.push([miss * 0.3 + (1 - m.brave) * 16, [S('steal', `take ${miss} coin from somebody who will not miss it until morning`, 3, { n: miss })]]); return ways.sort((x, y) => x[0] - y[0])[0][1];
   }
   arms(a: Actor, q: number): Bit { const m = a.mind!; if (m.gear >= q) return []; const here = this.life.here(a), at = this.shop(a, 'arms', here); if (!at) return null; const what = q > 2 ? 'a coat that turns a blade, and the blade' : q > 1 ? 'a blade that holds an edge' : 'something with an edge'; return this.all([this.coin(a, q * 16), at.id === here ? [] : this.road(a, at.id), [S('buy', `buy ${what} in ${at.name}`, 2, { g: 'arms', n: q })]]); }
   private shop(a: Actor, g: Goods, here: string): Settlement | null { const L = this.life.spot(here); return [...this.soc.settlements.values()].filter((s) => !s.ruined && s.store[g] >= 1 && !this.soc.hostile(a.faction, s.faction)).sort((x, y) => hypot2(x.x - L.x, x.z - L.z) - hypot2(y.x - L.x, y.z - L.z))[0] ?? null; }
@@ -68,7 +69,7 @@ export class Wants {
       case 'repay': { const id = Object.keys(m.debts).map(Number).find((i) => L.A(i)); if (!id) { m.debts = {}; return null; } const t = L.A(id)!; return this.mk('repay', `I owe ${t.name} ${m.debts[id]} coin and I am tired of crossing the street.`, [this.coin(a, m.debts[id]), this.road(a, L.here(t), L.here(t) === here ? undefined : t.id), [S('repay', `pay ${this.nm(t)} back, to the coin`, 1, { w: t.id, n: m.debts[id] })], here === m.home && L.here(t) === here ? [] : this.back(a)], { w: t.id }); }
       case 'train': return this.mk('train', 'Next time I would like to be the one who is not afraid.', [this.arms(a, 1) ?? [], this.skill(a, a.level + 1)]);
       case 'home': return m.at === null || !home ? null : this.mk('home', 'I am on my way home. I can smell it from here, or I am imagining it.', [this.back(a)]);
-      default: return null;
+      default: return this.soc.schemes.make(k, a, w, at);
     }
   }
   private shun(a: Actor, s: Settlement) { return s.slavery && (this.life.fear(a, 'chains') || a.mind!.kind > 0.72) || s.faction === 'crows' || this.soc.hostile(a.faction, s.faction); }
@@ -81,14 +82,15 @@ export class Wants {
     const W: [WantKind, number][] = [], now = L.now(), dream = (d: string, v: number) => (m.dream === d ? v : 0), tied = L.tied(a), out = !tied && L.roomToLeave(m.home), duty = m.job === 'guard' ? 0.35 : 1, near = L.near(a);
     if (Object.keys(m.debts).length) W.push(['repay', m.kind + 0.2]); if (near.some((q) => q.mind!.ill > 0 && m.kin.includes(q.id))) W.push(['tend', 3.2]);
     if (m.joy < -45) W.push(['mourn', 1.6]); if (!m.spouse && m.age >= 20 && m.age < 62 && now > m.sore) W.push(['court', ((1 - m.love) * 1.25 + dream('family', 1) + (L.fear(a, 'alone') ? 0.5 : 0)) * (m.named ? 0.1 : 1) * (m.age > 48 ? 0.4 : 1) * 0.36]);
-    if (near.some((q) => L.bond(a, q.id) < -45)) W.push(['quarrel', m.temper * 0.9]); if (m.opinion > 62 && !m.has.thanked) W.push(['thank', 0.9]); if (['smith', 'artisan', 'alchemist', 'scribe', 'miner', 'merchant'].includes(m.job)) W.push(['craft', (m.ambition * 0.5 + (1 - m.worth) * 0.5 + dream('glory', 0.4)) * 0.6]); if (m.safe < 0.6 && m.brave > 0.35) W.push(['train', 0.5]); if (!m.steed && m.gold > 15 && near.filter((q) => q.mind!.steed).length < near.length * 0.17) W.push(['steed', (m.wander * 0.4 + (m.job === 'hunter' ? 0.4 : 0)) * 0.22]);
-    if (dream('rule', 1) || m.ambition > 0.8) W.push(['rule', (dream('rule', 1.1) + m.ambition * 0.4) * clamp((s?.unrest ?? 0) / 40, 0.03, 1.6) * (m.named ? 0 : 1)]);
+    if (near.some((q) => L.bond(a, q.id) < -45)) W.push(['quarrel', m.temper * 0.9]); if (m.opinion > 62 && !m.has.thanked) W.push(['thank', 0.9]); if (['smith', 'artisan', 'alchemist', 'scribe', 'miner', 'merchant'].includes(m.job)) W.push(['craft', (m.ambition * 0.5 + (1 - m.worth) * 0.5 + dream('glory', 0.4) + dream('master', 0.9)) * 0.6]); if (m.safe < 0.6 && m.brave > 0.35) W.push(['train', 0.5]); if (!m.steed && m.gold > 15 && near.filter((q) => q.mind!.steed).length < near.length * 0.17) W.push(['steed', (m.wander * 0.4 + (m.job === 'hunter' ? 0.4 : 0)) * 0.22]);
+    if (dream('rule', 1) || m.ambition > 0.8) W.push(['rule', (dream('rule', 1.1) + m.ambition * 0.4) * clamp((s?.unrest ?? 0) / 40 - (L.bond(a, s?.ruler ?? 0) > 20 ? 0.4 : 0) + (1 - talent(a, 'wit')) * 0.1, 0.03, 1.6) * (m.named ? 0 : 1)]);
     if (out) {
-      if (m.kin.some((i) => { const q = L.A(i); return q?.mind?.thrall && L.here(q); })) W.push(['rescue', 1.5]); if (m.foes.length && !L.fear(a, 'blood')) W.push(['revenge', m.temper * 0.9 + dream('revenge', 1.3) + m.brave * 0.4]); if (m.safe < 0.3) W.push(['flee', (0.45 - m.safe) * 7]); if (s && s.people.length > s.target * 0.7 && (s.store.food < 12 || s.unrest > 60)) W.push(['move', 0.9 + (L.fear(a, 'hunger') ? 0.8 : 0)]);
+      if (m.kin.some((i) => { const q = L.A(i); return q?.mind?.thrall && L.here(q); })) W.push(['rescue', 1.5]); if (m.foes.length && !L.fear(a, 'blood')) W.push(['revenge', m.temper * 0.9 + dream('revenge', 1.3) + m.brave * 0.4 - facet(a, 'forgive') * 0.8 + this.soc.heart.has(a, 'anger') * 0.8]); if (m.safe < 0.3) W.push(['flee', (0.45 - m.safe) * 7]); if (s && s.people.length > s.target * 0.7 && (s.store.food < 12 || s.unrest > 60)) W.push(['move', 0.9 + (L.fear(a, 'hunger') ? 0.8 : 0)]);
       if (m.kin.some((i) => { const q = L.A(i); return q && !q.mind!.thrall && L.here(q) && L.here(q) !== here; })) W.push(['kin', (0.35 + m.kind * 0.5 + (1 - m.love) * 0.5) * duty]); W.push(['trade', (m.greed * 0.5 + dream('wealth', 0.7) + (m.job === 'merchant' ? 0.7 : 0) + (L.fear(a, 'poverty') ? 0.3 : 0)) * duty]); if (m.piety > 0.5) W.push(['pilgrim', ((1 - m.faith) * m.piety + dream('faith', 0.6)) * 0.8 * duty]); if (m.wander > 0.55) W.push([m.has.voice ? 'sing' : 'wander', (m.wander * 0.5 + dream('wander', 0.9) + (m.has.voice ? 0.8 : 0)) * duty]);
       if (m.brave > 0.6 && (dream('glory', 1) || m.fame > 30 || a.level > 4) && !L.fear(a, 'beasts')) W.push(['glory', (dream('glory', 0.7) + m.fame / 90 + a.level * 0.03) * (m.age > 60 ? 0.2 : 1) * 0.42]); if (dream('found', 1) && (s?.people.length ?? 0) > (s?.target ?? 9) * 0.8) W.push(['found', 0.5]); if (m.wander > 0.5 && m.ambition > 0.5 && s && s.people.length > s.target * 0.9) W.push(['move', 0.16]); if (m.joy < -35 && m.gold < 9 && m.kind < 0.4 && m.brave > 0.45 && a.faction !== 'crows' && a.faction !== 'gull') W.push(['outlaw', 0.8]);
     }
-    for (const w of W) { const t = m.did[w[0]]; if (t !== undefined && !['tend', 'rescue', 'flee', 'repay', 'mourn', 'revenge'].includes(w[0])) w[1] *= clamp((now - t) / (w[0] === 'court' ? 300 : 220), 0.03, 1); } if (W.every((w) => w[1] < 0.3) && r.chance(0.6)) return null; for (let i = 0; i < 3 && W.length; i++) { const k = r.weighted(W.map(([q, v]) => [q, Math.max(0.01, v) ** 1.6] as const)); const p = this.make(k, a); if (p) return p; W.splice(W.findIndex((q) => q[0] === k), 1); } return null;
+    soc.schemes.weigh(a, W, near, out); if (psyche(a).star === 'might' || m.dream === 'glory' && facet(a, 'nerve') > 0.7) W.push(['train', 0.5]); const sharp = 1.1 + talent(a, 'wit') * 1.5;
+    for (const w of W) { const t = m.did[w[0]]; if (t !== undefined && !['tend', 'rescue', 'flee', 'repay', 'mourn', 'revenge'].includes(w[0])) w[1] *= clamp((now - t) / (w[0] === 'court' ? 300 : 220), 0.03, 1); } if (W.every((w) => w[1] < 0.3) && r.chance(0.6)) return null; for (let i = 0; i < 3 && W.length; i++) { const k = r.weighted(W.map(([q, v]) => [q, Math.max(0.01, v) ** sharp] as const)); const p = this.make(k, a); if (p) return p; W.splice(W.findIndex((q) => q[0] === k), 1); } return null;
   }
 }
 void ATLAS;

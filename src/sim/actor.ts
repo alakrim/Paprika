@@ -12,9 +12,9 @@ export interface Mind {
   job: string; workSpot: Spot | null;
   ambition: number; brave: number; greed: number; kind: number; piety: number; temper: number; wander: number;
   hunger: number; rest: number; fun: number;
-  gold: number; dream: 'wealth' | 'family' | 'rule' | 'wander' | 'revenge' | 'freedom' | 'faith' | 'found' | 'peace' | 'glory';
+  gold: number; dream: 'wealth' | 'family' | 'rule' | 'wander' | 'revenge' | 'freedom' | 'faith' | 'found' | 'peace' | 'glory' | 'master' | 'learn' | 'atone' | 'teach';
   kin: number[]; foes: number[]; opinion: number; // opinion of the player -100..100
-  memory: { day: number; text: string }[];
+  memory: Memory[];
   thrall: string | null; // owning faction, when enslaved
   title?: string; lines?: string[]; shop?: string; quest?: string; named?: boolean; stock?: Item[]; stockDay?: number; lineI: number; age: number;
   // -- who they are to other people
@@ -27,14 +27,25 @@ export interface Mind {
   fame: number; epithet?: string; feats: { day: number; text: string }[]; awe: number; dread: number; heard: number[]; relic?: number; steed?: Steed | null; greet?: number;
   // -- the inside (see psyche.ts), and the techniques somebody taught them (see src/schools)
   psy?: Psyche; arts?: string[];
+  /** what they feel right now, about whom and why (heart.ts); how close they are to breaking; what they do instead of breaking */
+  emo?: Feel[]; stress?: number; habit?: Habit; /** memories that stayed, and the days they became somebody slightly else */ old?: Memory[]; arc?: { day: number; text: string }[];
+  /** what they believe about other people, right or wrong (talk.ts): [fact, how sure 0-100, who told them (0 = own eyes), day] */
+  know?: [number, number, number, number][]; /** what somebody is to them, beyond liking and disliking */ ties?: Record<string, Tie>;
+  /** 0-100: how much they are looked up to, and how much they are looked out for (power.ts) */ pre?: number; dom?: number; /** practised hands, in the order of SKILLS_OF (craft.ts) */ skill?: number[];
 }
+export type Emotion = 'joy' | 'grief' | 'anger' | 'dread' | 'guilt' | 'shame' | 'pride' | 'envy' | 'thanks' | 'hope' | 'love' | 'scorn' | 'awe' | 'relief';
+export interface Feel { k: Emotion; v: number; w?: number; why?: string }
+/** v: how deep it went, 0-100. n: how often it has come back. core: it has already changed them */
+export interface Memory { day: number; text: string; e?: Emotion; v?: number; w?: number; n?: number; core?: 1 }
+export type Habit = 'drink' | 'pray' | 'work' | 'walk' | 'lash' | 'make' | 'hoard' | 'talk';
+export type Tie = 'friend' | 'rival' | 'lover' | 'master' | 'pupil' | 'squeezed' | 'squeezer' | 'hero' | 'saviour' | 'betrayer';
 export type FearKind = 'dark' | 'road' | 'beasts' | 'chains' | 'fire' | 'dead' | 'alone' | 'hunger' | 'giant' | 'storm' | 'blood' | 'poverty' | 'you';
 export interface Fear { k: FearKind; v: number; why?: string }
-export type Verb = 'go' | 'home' | 'stay' | 'earn' | 'borrow' | 'steal' | 'buy' | 'sell' | 'ask' | 'meet' | 'gift' | 'bless' | 'propose' | 'wed' | 'train' | 'rally' | 'hire' | 'nerve' | 'fight' | 'slay' | 'ransom' | 'break' | 'pray' | 'mourn' | 'craft' | 'tend' | 'plot' | 'seize' | 'found' | 'settle' | 'pack' | 'file' | 'run' | 'thank' | 'repay' | 'perform' | 'tame' | 'beg' | 'join' | 'words';
+export type Verb = 'go' | 'home' | 'stay' | 'earn' | 'borrow' | 'steal' | 'buy' | 'sell' | 'ask' | 'meet' | 'gift' | 'bless' | 'propose' | 'wed' | 'train' | 'rally' | 'hire' | 'nerve' | 'fight' | 'slay' | 'ransom' | 'break' | 'pray' | 'mourn' | 'craft' | 'tend' | 'plot' | 'seize' | 'found' | 'settle' | 'pack' | 'file' | 'run' | 'thank' | 'repay' | 'perform' | 'tame' | 'beg' | 'join' | 'words' | 'whisper' | 'squeeze' | 'amend' | 'own' | 'drink' | 'study' | 'teach' | 'invent' | 'write' | 'stand' | 'tryst' | 'poison' | 'accuse' | 'sit';
 /** one thing to do: what, where, with whom, how much, how long it takes and how long it has taken */
 export interface Step { v: Verb; s: string; p?: string; w?: number; n?: number; g?: string; h: number; t: number }
-export type WantKind = 'court' | 'kin' | 'trade' | 'steed' | 'craft' | 'revenge' | 'rescue' | 'flee' | 'move' | 'pilgrim' | 'rule' | 'found' | 'glory' | 'wander' | 'tend' | 'outlaw' | 'freedom' | 'thank' | 'mourn' | 'quarrel' | 'repay' | 'home' | 'sing' | 'train' | 'follow';
-export interface Plan { k: WantKind; why: string; s: Step[]; i: number; day: number; bad: number; w?: number; p?: string; b?: number }
+export type WantKind = 'court' | 'kin' | 'trade' | 'steed' | 'craft' | 'revenge' | 'rescue' | 'flee' | 'move' | 'pilgrim' | 'rule' | 'found' | 'glory' | 'wander' | 'tend' | 'outlaw' | 'freedom' | 'thank' | 'mourn' | 'quarrel' | 'repay' | 'home' | 'sing' | 'train' | 'follow' | 'slander' | 'squeeze' | 'amends' | 'confess' | 'drink' | 'learn' | 'teach' | 'invent' | 'write' | 'challenge' | 'affair' | 'murder' | 'accuse' | 'visit' | 'solitude';
+export interface Plan { k: WantKind; why: string; s: Step[]; i: number; day: number; bad: number; w?: number; p?: string; b?: number; /** the fact this plan is about, once there is one */ f?: number }
 /** a beast somebody sits on. While it is ridden it is part of its rider; on its own feet it is an Actor holding this. */
 export interface Steed { kind: string; name: string; skin: number; scale: number; hp: number; maxHp: number; speed: number; wind: number; maxWind: number; heart: number; trust: number; owner: number; rent?: { from: string; until: number; price: number } }
 /** the parts of a mind that somebody from an older save, or a person made in a hurry, would be missing */

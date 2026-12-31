@@ -11,7 +11,7 @@ export const VALUES = ['power', 'glory', 'pleasure', 'novelty', 'freedom', 'just
 export const TALENTS = ['might', 'grace', 'hardy', 'wit', 'cunning', 'voice', 'charm', 'hands', 'gift', 'recall'] as const;
 export type Facet = (typeof FACETS)[number]; export type Value = (typeof VALUES)[number]; export type Talent = (typeof TALENTS)[number];
 /** all numbers 0..100, whole, in the order of the lists above. star: the one talent people will still talk about afterwards */
-export interface Psyche { f: number[]; v: number[]; t: number[]; /** how they learned to need people: secure, anxious, avoidant */ tie: 's' | 'a' | 'v'; star?: Talent }
+export interface Psyche { f: number[]; v: number[]; t: number[]; /** how they learned to need people: secure, anxious, avoidant */ tie: 's' | 'a' | 'v'; star?: Talent; /** which quirks (voice.ts) */ q?: number[] }
 
 const F = Object.fromEntries(FACETS.map((k, i) => [k, i])) as Record<Facet, number>, V = Object.fromEntries(VALUES.map((k, i) => [k, i])) as Record<Value, number>, T = Object.fromEntries(TALENTS.map((k, i) => [k, i])) as Record<Talent, number>;
 const pc = (v: number) => Math.round(clamp(v, 0.01, 0.99) * 100);
