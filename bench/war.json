@@ -1,0 +1,46 @@
+{
+ "v": 1,
+ "level": "high",
+ "rows": [
+  {
+   "id": "calm",
+   "calls": 23,
+   "tris": 268322,
+   "strokes": 32340,
+   "people": 42,
+   "sim": 0.7
+  },
+  {
+   "id": "raid",
+   "calls": 28,
+   "tris": 358444,
+   "strokes": 40982,
+   "people": 49,
+   "sim": 1.6
+  },
+  {
+   "id": "battle",
+   "calls": 28,
+   "tris": 470658,
+   "strokes": 40278,
+   "people": 73,
+   "sim": 1.3
+  },
+  {
+   "id": "war",
+   "calls": 25,
+   "tris": 697830,
+   "strokes": 35941,
+   "people": 131,
+   "sim": 8.9
+  },
+  {
+   "id": "siege",
+   "calls": 28,
+   "tris": 933146,
+   "strokes": 42674,
+   "people": 183,
+   "sim": 4.9
+  }
+ ]
+}

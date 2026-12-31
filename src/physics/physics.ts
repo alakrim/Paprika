@@ -45,8 +45,10 @@ export class Physics {
     const r = this.realm; this.stream(x, z);
     for (let i = 0; i < 24; i++) { const X = x + (i % 5) - 2, Z = z + Math.floor(i / 5) - 2; this.spawnDebris({ shape: 0, x: X, y: r.h(X, Z) + 1.5 + (i % 3) * 0.7, z: Z, sx: 0.8, sy: 0.6, sz: 0.7, color: 0x808080, mat: 1, vx: 1, vy: 0, vz: 1, density: 2 }); }
     this.world.timestep = 1 / 60; for (let i = 0; i < 45; i++) this.world.step(this.events); this.blast(x, r.h(x, z), z, 5, 20);
-    for (const d of this.debris) this.world.removeRigidBody(d.body); this.debris.length = this.impacts.length = 0; this.world.step(this.events);
+    this.sweep(); this.world.step(this.events);
   }
+  /** no loose pieces left anywhere */
+  sweep() { for (const d of this.debris) this.world.removeRigidBody(d.body); this.debris.length = this.impacts.length = 0; }
 
   private stream(x: number, z: number) {
     const r = this.realm;

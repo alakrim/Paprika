@@ -40,15 +40,15 @@ async function boot() {
     if (!saved) { g.soc.populate(seed?.trim().slice(0, 40) || q.get('seed') || seedName()); g.soc.strays(); g.begin(); }
     ui.buildMap(); t.remove(); playing = true; g.paused = false; ui.show(true); ui.fade(false); if (!saved) { ui.banner('Paprika', `The year ${g.soc.hist?.year}. You wake on a riverbank. Someone has already named the town after you left it.`); g.hour = 7.4; g.regionT = 8; }
   };
-  const has = stored(); t.className = ''; t.innerHTML = `<h1>Paprika</h1><p>a red scarf, a broken crown, a world that keeps going</p>${has ? '<button class="btn" id="go">Continue</button>' : ''}<button class="btn" id="new">${has ? 'New life' : 'Begin'}</button><div class="sd"><label for="seed">World</label><input id="seed" maxlength="40" autocomplete="off" spellcheck="false"><button id="dice" aria-label="Another world">another</button></div><button class="lk" id="bn">Benchmark this device at High, about 90 seconds</button><div class="cr">An open world that does not wait for you. Best with sound.</div>`;
+  const has = stored(); t.className = ''; t.innerHTML = `<h1>Paprika</h1><p>a red scarf, a broken crown, a world that keeps going</p>${has ? '<button class="btn" id="go">Continue</button>' : ''}<button class="btn" id="new">${has ? 'New life' : 'Begin'}</button><div class="sd"><label for="seed">World</label><input id="seed" maxlength="40" autocomplete="off" spellcheck="false"><button id="dice" aria-label="Another world">another</button></div><button class="lk" id="bn">Benchmark this device at High, about 90 seconds</button><button class="lk" id="bw">Benchmark a war, about 90 seconds</button><div class="cr">An open world that does not wait for you. Best with sound.</div>`;
   const press = (id: string, f: () => void) => { const b = document.getElementById(id); if (b) b.onclick = () => { audio.unlock(); (document.querySelectorAll('#title .btn') as NodeListOf<HTMLButtonElement>).forEach((e) => (e.disabled = true)); f(); }; };
   const sd = document.getElementById('seed') as HTMLInputElement; sd.value = q.get('seed') ?? seedName(); document.getElementById('dice')!.onclick = () => { sd.value = seedName(); };
   let sure = false; press('go', () => start(has)); const nb = document.getElementById('new')!; nb.onclick = () => { audio.unlock(); if (has && !sure) { sure = true; nb.textContent = 'Let the old life go?'; return; } (document.querySelectorAll('#title .btn') as NodeListOf<HTMLButtonElement>).forEach((e) => (e.disabled = true)); start(null, sd.value); };
 
-  const bench = async (quick = false) => {
-    benching = true; t.remove(); return new Bench({ g, R, P, ui, level, loadMs, make: (k, l) => makeCreature(k, l, new Rng(Math.random() * 1e9)), apply, choose: (l) => { ui.set.q = l; try { localStorage.setItem('paprika.set', JSON.stringify(ui.set)); } catch { /* private mode */ } } }, quick).run();
+  const bench = async (quick = false, kind: 'tour' | 'war' | 'probe' = 'tour') => {
+    benching = true; t.remove(); const B = new Bench({ g, R, P, ui, level, loadMs, make: (k, l) => makeCreature(k, l, new Rng(Math.random() * 1e9)), apply, choose: (l) => { ui.set.q = l; try { localStorage.setItem('paprika.set', JSON.stringify(ui.set)); } catch { /* private mode */ } } }, quick, kind === 'probe' ? 'war' : kind); return kind === 'probe' ? B : B.run();
   };
-  document.getElementById('bn')!.onclick = () => void bench();
+  document.getElementById('bn')!.onclick = () => void bench(); document.getElementById('bw')!.onclick = () => void bench(false, 'war');
 
   const frame = (now: number) => {
     if (benching) return; requestAnimationFrame(frame); const dt = Math.min(0.1, (now - t0) / 1000); t0 = now; if (dt <= 0) return;
