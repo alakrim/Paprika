@@ -282,6 +282,8 @@ export class Realm {
     return p.pos[i * 3 + 1] + sy;
   }
 
+  /** somewhere to stand, with sky over it */
+  open(x: number, z: number): boolean { if (this.navAt(x, z) === 1) return false; const h = this.h(x, z), l = this.partsNear(x, z), f = this.parts.flags; if (l) for (const i of l) if (!(f[i] & F.DEAD) && this.partTop(i, x, z, 0) > h + 1.7) return false; return true; }
   /** Floor height under a walker currently at height y. */
   floor(x: number, z: number, y: number, step = 0.75): number {
     let best = this.h(x, z);

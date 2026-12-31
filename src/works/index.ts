@@ -73,10 +73,10 @@ export class Works implements Part {
   /** what this town would put up next, and why */
   private want(s: Settlement): [WorkKind, string] | null {
     const g = this.g, has = (k: WorkKind) => this.list.some((w) => w.loc === s.id && w.k === k), count = (k: WorkKind) => this.list.reduce((n, w) => n + (w.loc === s.id && w.k === k ? 1 : 0), 0), r = this.rng, n = s.people.length, wilds = g.parts.get('wilds') as any;
-    if (s.lastRaid > 0 && g.day - s.lastRaid < 10 && count('palisade') < 4) return ['palisade', `After the raid. ${s.name} does not intend to be surprised in the same direction twice.`];
+    if (s.lastRaid > 0 && g.day - s.lastRaid < 10 && count('palisade') < 3) return ['palisade', r.pick([`After the raid. ${s.name} does not intend to be surprised in the same direction twice.`, 'It would not have stopped them. It would have made them put something down first.', 'The gap in it is for the cow. The cow has been told.', 'Everybody who carried a post has carved something on it. Most of it can be read out loud.'])];
     if (wilds?.eco?.hungry(wilds.eco.at(s.x, s.z)) && !has('tower')) return ['tower', 'For watching the wolves, who have been watching first.'];
     if (s.store.food > 500 && !has('granary') && this.list.filter((w) => w.k === 'granary').length < 5 && r.chance(0.5)) return ['granary', 'So that a good year lasts into a bad one.'];
-    if (n >= s.target * 0.85 && count('house') < 4 && r.chance(0.7)) return ['house', 'Because people will keep being born, and marrying, and wanting a door.'];
+    if (n >= s.target * 0.85 && count('house') < 4 && r.chance(0.7)) return ['house', r.pick(['Because people will keep being born, and marrying, and wanting a door.', 'There were four to a bed, and one of them kicked.', 'For the ones who came with a bag and said it was only until spring.', 'The first night, somebody slept in the wrong one, and nobody minded.'])];
     const L: [WorkKind, string][] = [];
     if (!has('mill') && s.def?.yields?.food) L.push(['mill', 'Because grinding by hand is how the old people got those shoulders.']);
     if (!has('chapel') && n > 10) L.push(['chapel', 'In thanks, or in advance.']);
@@ -94,7 +94,7 @@ export class Works implements Part {
     const P = this.patron(s); if (!free) { s.gold -= price; s.store.wood = Math.max(0, s.store.wood - sp.wood); if (P?.mind) { const own = Math.min(P.mind.gold * 0.4, sp.gold * 0.5); P.mind.gold -= own; s.gold += own; } }
     const w = this.add(k, loc, at, { st: 'build', p: 0, by: P ? `${P.name}` : `the people of ${s.name}`, why, own: s.faction }); if (!w) return null;
     if (P?.mind) this.soc.remember(P, `I have put money into a ${sp.name}. I go and look at it.`);
-    this.soc.record('found', `Work has begun on a ${sp.name} at ${s.name}, with ${w.by}’s money and everybody else’s backs.`, { loc }); return w;
+    this.soc.record('found', `Work has begun on a ${sp.name} at ${s.name}, ${this.rng.pick([`with ${w.by}’s money and everybody else’s backs`, `and ${w.by} is standing where the door will be, telling people where the door will be`, `because ${w.by} would not let it go`, `over the objections of a tree`])}.`, { loc }); return w;
   }
   private finish(w: Work) {
     const s = this.soc.settlements.get(w.loc), P = s ? s.people : []; w.st = 'up'; w.p = 1; w.day = this.g.day; this.redraw(w);
