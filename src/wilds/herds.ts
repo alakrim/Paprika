@@ -96,6 +96,6 @@ export class Herds {
     const x = p.x + rnd(-22, 22), z = p.z + rnd(-22, 22), h = g.over.h(x, z), wl = g.over.waterAt(x, z);
     if (wl > h + 0.6) { if (Math.random() < 0.05 && season !== 3) for (let i = 0; i < 7; i++) g.R.particles.spawn({ x, y: wl, z, vx: rnd(-1, 1), vy: rnd(1.5, 3.4), vz: rnd(-1, 1), life: rnd(0.3, 0.6), size: 0.09, color: 0xbfe0e8, grav: 9 }); }
     else if (night > 0.7 && (season === 1 || season === 2) && g.weather.rain < 0.2 && this.eco.at(x, z).b !== 'ash') g.R.particles.spawn({ x, y: h + rnd(0.4, 1.8), z, vx: rnd(-0.35, 0.35), vy: rnd(-0.1, 0.25), vz: rnd(-0.35, 0.35), life: rnd(1.8, 3.4), size: 0.075, color: 0xd8ff60, bright: 2.2 });
-    this.howl -= 0.12; if (this.howl < 0) { this.howl = rnd(25, 70); const au = g.audio as any; if (night > 0.7 && au?.ctx?.state === 'running') { const r = this.eco.at(p.x, p.z); try { if (r.w >= 3 && Math.random() < 0.6) { au.tone('sine', 330, 0.9, 0.035, 1, 0, 470); au.tone('sine', 465, 1.4, 0.03, 1, 0.9, 300); } else au.tone('sine', 420, 0.22, 0.03, 2, 0, 360); } catch { /* the audio is not ours */ } } }
+    this.howl -= 0.12; if (this.howl < 0) { this.howl = rnd(25, 70); if (night > 0.7) { const r = this.eco.at(p.x, p.z); g.audio?.howl(!(r.w >= 3 && Math.random() < 0.6)); } }
   }
 }
