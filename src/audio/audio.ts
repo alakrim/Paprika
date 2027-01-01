@@ -19,6 +19,8 @@ export class Audio {
   }
   setVolume(v: number, m: number) { this.volume = v; this.musicVol = m; if (this.ctx) { this.master.gain.value = v; this.music.gain.value = m; } }
   suspend(on: boolean) { if (this.ctx) void (on ? this.ctx.suspend() : this.ctx.resume()); }
+  /** the same air again, for when the world is holding still: the music is written a quarter second ahead and needs asking */
+  hum() { if (this.s) this.scene(this.s); }
   scene(s: Scene) {
     this.s = s; this.px = s.x; this.pz = s.z; const c = this.ctx; if (!c) return; const t = c.currentTime, set = (n: string, v: number) => { const g = this.layers[n].g.gain; g.setTargetAtTime(v, t, 0.6); }; set('wind', s.cave ? 0.006 : 0.012 + s.wind * 0.055 * (0.7 + 0.3 * Math.sin(t * 0.4))); set('rain', s.rain * 0.085); set('fire', s.fire * 0.11 * (0.7 + Math.random() * 0.6)); set('cave', s.cave ? 0.1 : 0); this.layers.wind.f.frequency.setTargetAtTime(280 + s.wind * 320 + 120 * Math.sin(t * 0.23), t, 0.5);
     if (s.night > 0.6 && !s.cave && s.rain < 0.2 && Math.random() < 0.012) this.tone('sine', 3900 + Math.random() * 500, 0.05, 0.012, 3); if (s.night < 0.3 && !s.cave && s.rain < 0.2 && (s.mood === 'forest' || s.mood === 'plains' || s.mood === 'town') && Math.random() < 0.005) { const f = 1900 + Math.random() * 1300; for (let i = 0; i < 3; i++) this.tone('sine', f * (1 + Math.random() * 0.2), 0.07, 0.014, 1, i * 0.11); }

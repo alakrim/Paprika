@@ -287,8 +287,10 @@ export class Renderer {
   private draw(scene: THREE.Scene, rt: THREE.WebGLRenderTarget | null) { this.gl.setRenderTarget(rt); this.gl.setClearColor(0x000000, 0); this.gl.clear(true, true, false); this.gl.render(scene, this.dummy); }
   /** the colours of a shadow map are never read: tell the chip not to keep them */
   private forget() { const gl = this.gl.getContext() as WebGL2RenderingContext; gl.invalidateFramebuffer(gl.FRAMEBUFFER, [gl.COLOR_ATTACHMENT0]); }
+  /** the depth of a finished picture is never read again: say so while it is still on the chip, and a phone never writes it out */
+  private spent() { const gl = this.gl.getContext() as WebGL2RenderingContext; gl.invalidateFramebuffer(gl.FRAMEBUFFER, [gl.DEPTH_ATTACHMENT]); }
   private cob!: THREE.WebGLRenderTarget;
-  private quad(m: THREE.RawShaderMaterial, rt: THREE.WebGLRenderTarget | null) { this.fsMesh.material = m; this.gl.setRenderTarget(rt); this.gl.render(this.fs, this.dummy); }
+  private quad(m: THREE.RawShaderMaterial, rt: THREE.WebGLRenderTarget | null) { this.fsMesh.material = m; this.gl.setRenderTarget(rt); if (rt) this.forget(); /* every pixel is about to be painted over: do not fetch the old ones */ this.gl.render(this.fs, this.dummy); }
   private blur(src: THREE.WebGLRenderTarget, dst: THREE.WebGLRenderTarget, x: number, y: number, th = 0) { const u = this.mBloom.uniforms; u.t.value = src.texture; u.uDir.value.set(x, y); u.uThresh.value = th; this.quad(this.mBloom, dst); }
 
   // ------------------------------------------------------------------ frame
@@ -335,7 +337,7 @@ export class Renderer {
       u.uVP.value.copy(rvp); u.uPass.value = 2; u.uClip.value.set(0, L - 0.04, 0, 1); u.uCam.value.copy(E); u.uCam.value.y = 2 * L - E.y; u.tRefl.value = null; setPx(2); rays(-1); const e = u.uCam.value as THREE.Vector3;
       this.solidM.n = this.clothM.n = 0; this.parts.see(V, { fx: c.x, fz: c.z, ex: e.x, ey: e.y, ez: e.z, far: 120, px: px * 2, small: 3, solid: this.solidM, cloth: this.clothM }); this.solidM.flush(); this.clothM.flush(); this.grove.see(V, this.nearTrees, e.x, e.y, e.z, D, px * 2, 150, true); this.grove.woodM.flush(); this.grove.leavesM.flush();
       this.mark('mirror'); this.setG(null); this.draw(this.mirror, this.rtR); this.dressIn(V, this.pool.mirror, 110, 0.4 * (0.35 + 0.65 * D));
-      this.setG(this.rtR); this.mainStrokes.visible = false; this.mirrorStrokes.visible = true; this.rain.visible = false; this.draw(this.paint, this.rtRL); u.uClip.value.w = 0;
+      this.setG(this.rtR); this.mainStrokes.visible = false; this.mirrorStrokes.visible = true; this.rain.visible = false; this.draw(this.paint, this.rtRL); this.spent(); u.uClip.value.w = 0;
     }
     u.tRefl.value = this.rtRL.texture; u.uClip.value.w = 0; setPx(1); rays(1);
 
@@ -345,7 +347,7 @@ export class Renderer {
     this.grove.see(V, this.nearTrees, E.x, E.y, E.z, D, px, 1e9, false); this.grove.wood.flush(); this.grove.leaves.flush(); this.ground!.water.visible = this.wet.size > 0 && this.waterIn(V);
     this.mark('world'); this.setG(null); this.draw(this.scene, this.rtG);
     const reach = Math.min(1.6, 1 / Math.tan(Math.max(0.35, c.pitch))), gx = c.x + this.fwd.x * c.dist * 0.18 * reach, gz = c.z + this.fwd.z * c.dist * 0.18 * reach; u.uGCenter.value.set(gx, gz); this.lawn.see(V, gx, gz, c.dist, this.q.grass); this.lawn.list.flush(); this.stats.dress = this.dressIn(V, this.pool.list, 230, 0.35 + 0.65 * D) + this.lawn.blades; this.stats.leaves = this.grove.leafN;
-    this.mark('light and strokes'); this.setG(this.rtG); this.mainStrokes.visible = true; this.mirrorStrokes.visible = false; this.rain.visible = env.rain > 0.01; this.draw(this.paint, this.rtMain);
+    this.mark('light and strokes'); this.setG(this.rtG); this.mainStrokes.visible = true; this.mirrorStrokes.visible = false; this.rain.visible = env.rain > 0.01; this.draw(this.paint, this.rtMain); if (!this.q.msaa) this.spent();
 
     // 4. bloom and grading
     this.mark('bloom and grading'); const [b0, b1, b2, b3] = this.rtB; this.blur(this.rtMain, b0, 1, 0, 0.72); this.blur(b0, b1, 0, 1); this.blur(b1, b2, 1.4, 0); this.blur(b2, b3, 0, 1); this.blur(b3, b2, 1, 0); this.blur(b2, b3, 0, 1);

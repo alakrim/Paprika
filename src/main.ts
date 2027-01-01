@@ -27,7 +27,7 @@ async function boot() {
   await step('Weighing every stone', 0.9); const P = await Physics.create(), R = new Renderer($('#c') as HTMLCanvasElement), audio = new Audio(); const g = new Game(R, P, world, audio); g.ui = ui; ui.g = g;
 
   // picture quality: start where the device should manage, then let the frame time decide
-  let level: Level = 'mid', nextAt = 0, avgDt = 0; const apply = (l: Level) => { level = l; const want = LEVELS[l]; const again = R.q.scale !== want.scale || R.q.msaa !== want.msaa; Object.assign(R.q, want); if (again) R.resize(); }; const pick = () => { nextAt = 0; avgDt = 0; if (ui.set.q !== 'auto') apply(ui.set.q as Level); else apply((Math.min(innerWidth, innerHeight) > 700 && !matchMedia('(pointer:coarse)').matches) || ((navigator.hardwareConcurrency ?? 4) >= 8 && ((navigator as any).deviceMemory ?? 4) >= 8) ? 'high' : 'mid'); }; ui.onQuality = pick; pick(); if (q.has('q')) apply(q.get('q') as Level); if (q.has('fps')) { const f = Number(q.get('fps')); if (f === 30 || f === 45 || f === 60) ui.set.fps = f; }
+  let level: Level = 'mid', nextAt = 0, avgDt = 0; const phone = matchMedia('(pointer:coarse)').matches; const apply = (l: Level) => { level = l; const want = { ...LEVELS[l], ...(phone ? { msaa: 0 } : null), ...(phone && l === 'high' ? { scale: 2 } : null) }; const again = R.q.scale !== want.scale || R.q.msaa !== want.msaa; Object.assign(R.q, want); if (again) R.resize(); }; const pick = () => { nextAt = 0; avgDt = 0; if (ui.set.q !== 'auto') apply(ui.set.q as Level); else apply((Math.min(innerWidth, innerHeight) > 700 && !matchMedia('(pointer:coarse)').matches) || ((navigator.hardwareConcurrency ?? 4) >= 8 && ((navigator as any).deviceMemory ?? 4) >= 8) ? 'high' : 'mid'); }; ui.onQuality = pick; pick(); if (q.has('q')) apply(q.get('q') as Level); if (q.has('fps')) { const f = Number(q.get('fps')); if (f === 30 || f === 45 || f === 60) ui.set.fps = f; }
   audio.setVolume(ui.set.vol, ui.set.mus);
   const resize = () => { R.resize(); ui.resize(); }; addEventListener('resize', resize); ui.resize();
   const input = new Input(g, ui, $('#c'));
@@ -52,13 +52,16 @@ async function boot() {
 
   const frame = (now: number) => {
     if (benching) return; requestAnimationFrame(frame);
-    const cap = !playing ? 30 : ui.set.fps, stepMs = 1000 / cap;
+    const cap = !playing || g.paused ? 30 : ui.set.fps, stepMs = 1000 / cap;
     if (nextAt && now + 1.5 < nextAt) return;
     nextAt = !nextAt || now - nextAt > stepMs * 2 ? now + stepMs : nextAt + stepMs;
     const dt = Math.min(0.1, (now - t0) / 1000); t0 = now; if (dt <= 0) return;
     if (!playing) { g.update(0); const s = now / 1000; g.cam.yaw = 0.5 + Math.sin(s * 0.03) * 0.5; g.cam.pitch = 0.5; g.cam.dist = 30; g.player.x = a.x - 6; g.player.z = a.z - 4; g.hour = 19.1; g.draw(dt); return; }
-    input.update(dt); g.update(dt); g.draw(dt); ui.frame(dt);
-    if (ui.set.q === 'auto' && !g.paused && document.visibilityState === 'visible') { avgDt = avgDt ? avgDt * 0.9 + dt * 0.1 : dt; const budget = Math.max(0.026, (1 / cap) * 1.35); if (avgDt > budget) slow += dt; else slow *= 0.985; if (slow > 5) { slow = 0; avgDt = 0; if (level === 'high') apply('mid'); else if (level === 'mid') apply('low'); else if (R.q.scale > 0.75) { R.q.scale = 0.75; R.q.grass = 0.3; R.resize(); } } }
+    input.update(dt);
+    // a window is up: the world holds its breath, and behind a full screen one the last picture can simply stay
+    if (g.paused) { g.idle(dt); if (!ui.covered) g.draw(dt); ui.frame(dt); return; }
+    g.update(dt); g.draw(dt); ui.frame(dt);
+    if (ui.set.q === 'auto' && document.visibilityState === 'visible') { avgDt = avgDt ? avgDt * 0.9 + dt * 0.1 : dt; const budget = Math.max(0.026, (1 / cap) * 1.35); if (avgDt > budget) slow += dt; else slow *= 0.985; if (slow > 5) { slow = 0; avgDt = 0; if (level === 'high') apply('mid'); else if (level === 'mid') apply('low'); else if (R.q.scale > 0.75) { R.q.scale = 0.75; R.q.grass = 0.3; R.resize(); } } }
   };
   document.addEventListener('visibilitychange', () => { const h = document.visibilityState === 'hidden'; audio.suspend(h); if (!h) { nextAt = 0; t0 = performance.now(); } if (h && playing) g.save(); });
   Object.assign(window as any, { ATLAS: ATLAS_BY_ID, game: g, R, P, ui, audio, __start: start }); (g as any).__mk = (k: string, l: number) => makeCreature(k, l, new Rng(Math.random() * 1e9));

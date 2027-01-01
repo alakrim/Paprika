@@ -226,6 +226,8 @@ export class Game {
   // ------------------------------------------------------------------ the loop
   /** set by the benchmark: called with the name of each stretch of work as it ends */
   lap: ((what: string) => void) | null = null;
+  /** a window is up: nothing moves and nobody is hurt, but the wind blows, the sparks finish falling and the music carries on */
+  idle(real: number) { const d = Math.min(real, 0.05), F = this.R.fx; this.time += d; this.fx.update(d); F.shake = this.fx.shake; F.hurt = Math.max(0, F.hurt - d * 1.4); F.flash = Math.max(0, F.flash - d * 2.2); this.R.particles.update(d, (x, z) => this.realm.h(x, z)); this.audio.hum(); }
   update(real: number) {
     const dt0 = Math.min(real, 0.05); this.time += dt0; this.fx.update(dt0); const dt = this.fx.hitstop > 0 ? dt0 * 0.04 : dt0 * (this.fx.slow > 0 ? 0.32 : 1); const p = this.player; this.R.fx.hurt = Math.max(0, this.R.fx.hurt - dt0 * 1.4); if (!this.dead && p.hp < this.hero.s.hp * 0.28) this.R.fx.hurt = Math.max(this.R.fx.hurt, 0.16 + 0.1 * Math.sin(this.time * 5)); this.R.fx.flash = Math.max(0, this.R.fx.flash - dt0 * 2.2); this.R.fx.desat = damp(this.R.fx.desat, this.dead > 0 ? 1 : p.hush > 0 ? 0.55 : 0, 5, dt0); this.R.fx.shake = this.fx.shake;
     this.hour += (dt / 40) * this.timeScale; if (this.hour >= 24) { this.hour -= 24; this.day++; if (!this.busy) this.save(); } const hr = Math.floor(this.hour); if (hr !== this.hourSeen) { this.hourSeen = hr; this.soc.hour(); this.ruin.regrow(); this.repair(); if (hr === 6 || hr === 18) this.audio.sfx('bell'); } this.socT += dt; if (this.socT > 0.5) { this.soc.tick(this.socT); this.titanFar(this.socT); this.socT = 0; }
