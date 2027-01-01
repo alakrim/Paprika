@@ -205,7 +205,7 @@ export class Core {
     const win = power(a, o) > power(b, p), W = win ? a : b, Lx = win ? b : a, WO = win ? o : p, LO = win ? p : o;
     WO.standing = clamp(WO.standing + 8, 0, 100); LO.standing = clamp(LO.standing - 8, 0, 100);
     this.soc.life.bind(a, b, -10); this.soc.life.feat(W, `Bested ${shortName(Lx.name)} of ${LO.name}.`, 8);
-    this.tell(sid, `${W.name} of ${WO.name} met ${Lx.name} of ${LO.name} and had the better of it. Both walked home, one slower.`, { k: 'duel', who: W, to: Lx, big: true });
+    this.tell(sid, `${W.name} of ${WO.name} defeated ${Lx.name} of ${LO.name} in single combat.`, { k: 'duel', who: W, to: Lx, big: true });
     this.soc.orgs.note(p, `${W.name} bested ${Lx.name}.`);
   }
 }

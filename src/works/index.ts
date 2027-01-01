@@ -37,11 +37,11 @@ export class Works implements Part {
   private drain(n: number, quiet = false) { for (let i = 0; i < n && this.dirty.length; i++) { const id = this.dirty.shift()!, w = this.list.find((q) => q.id === id); if (w) this.make(w, quiet); else this.unmake(id); } }
   private title(w: Work) { const n = SPEC[w.k].name; return w.k === 'yard' ? `The burying ground at ${this.nm(w)}` : w.st === 'build' ? `A ${n}, going up` : w.st === 'ruin' ? `What is left of a ${n}` : w.st === 'hurt' ? `A ${n}, knocked about` : w.k === 'rot' ? 'A boarded house' : `The ${n} at ${this.nm(w)}`; }
   private plaque(w: Work) {
-    if (w.k === 'yard') return (w.names ?? []).map((n) => n + '.').join(' ') + ' Room is left, which nobody mentions.';
-    if (w.k === 'rot') return 'Nobody has lived here since it got difficult. Somebody still sweeps the step.';
+    if (w.k === 'yard') return (w.names ?? []).map((n) => n + '.').join(' ') + ' Fresh ground waits along the east wall.';
+    if (w.k === 'rot') return 'Boarded shut after the last lean season.';
     const who = `${w.why} ${w.by ? `Paid for by ${w.by}.` : ''} Year ${w.year}.`;
-    if (w.st === 'ruin') return `${w.tenant ? `${w.tenant === 'bandit' ? 'Somebody has made a fire in it, and not the owner.' : 'Something has denned in it.'} ` : ''}It was put up in year ${w.year}${w.by ? ' with money from ' + w.by : ''}. Nobody has said who will pay for it twice.`;
-    return w.st === 'build' ? `${who} Not finished. Please do not lean on it.` : who;
+    if (w.st === 'ruin') return `${w.tenant ? `${w.tenant === 'bandit' ? 'Outlaws have camped inside.' : 'Wolves have denned inside.'} ` : ''}Built in year ${w.year}${w.by ? ' with coin from ' + w.by : ''}, now fallen into ruin.`;
+    return w.st === 'build' ? `${who} Still under construction.` : who;
   }
 
   // ------------------------------------------------------------------ where things can go
@@ -73,33 +73,33 @@ export class Works implements Part {
   /** what this town would put up next, and why */
   private want(s: Settlement): [WorkKind, string] | null {
     const g = this.g, has = (k: WorkKind) => this.list.some((w) => w.loc === s.id && w.k === k), count = (k: WorkKind) => this.list.reduce((n, w) => n + (w.loc === s.id && w.k === k ? 1 : 0), 0), r = this.rng, n = s.people.length, wilds = g.parts.get('wilds') as any;
-    if (s.lastRaid > 0 && g.day - s.lastRaid < 10 && count('palisade') < 3) return ['palisade', r.pick([`After the raid. ${s.name} does not intend to be surprised in the same direction twice.`, 'It would not have stopped them. It would have made them put something down first.', 'The gap in it is for the cow. The cow has been told.', 'Everybody who carried a post has carved something on it. Most of it can be read out loud.'])];
-    if (wilds?.eco?.hungry(wilds.eco.at(s.x, s.z)) && !has('tower')) return ['tower', 'For watching the wolves, who have been watching first.'];
-    if (s.store.food > 500 && !has('granary') && this.list.filter((w) => w.k === 'granary').length < 5 && r.chance(0.5)) return ['granary', 'So that a good year lasts into a bad one.'];
-    if (n >= s.target * 0.85 && count('house') < 4 && r.chance(0.7)) return ['house', r.pick(['Because people will keep being born, and marrying, and wanting a door.', 'There were four to a bed, and one of them kicked.', 'For the ones who came with a bag and said it was only until spring.', 'The first night, somebody slept in the wrong one, and nobody minded.'])];
+    if (s.lastRaid > 0 && g.day - s.lastRaid < 10 && count('palisade') < 3) return ['palisade', r.pick([`Raised to fortify ${s.name} after the raid.`, 'Built to shield the outer lanes.', 'Stakes set around the outer yards.', 'Watchmen asked for a proper timber stockade.'])];
+    if (wilds?.eco?.hungry(wilds.eco.at(s.x, s.z)) && !has('tower')) return ['tower', 'Built to watch for wolves along the ridge.'];
+    if (s.store.food > 500 && !has('granary') && this.list.filter((w) => w.k === 'granary').length < 5 && r.chance(0.5)) return ['granary', 'Built to store surplus grain against lean winters.'];
+    if (n >= s.target * 0.85 && count('house') < 4 && r.chance(0.7)) return ['house', r.pick(['Built for growing households in town.', 'New timber framing for crowded quarters.', 'Raised before winter sets in.', 'Built for newcomers settling in the lane.'])];
     const L: [WorkKind, string][] = [];
-    if (!has('mill') && s.def?.yields?.food) L.push(['mill', 'Because grinding by hand is how the old people got those shoulders.']);
-    if (!has('chapel') && n > 10) L.push(['chapel', 'In thanks, or in advance.']);
-    if (!has('hall') && n > 18) L.push(['hall', 'So that selling can be done out of the rain.']);
-    if (!has('well')) L.push(['well', 'The other well was further.']);
-    if (!has('statue')) { const f = s.people.map((i) => g.byId(i)).filter((a): a is Actor => !!a?.mind && a.mind.fame > 45).sort((a, b) => b.mind!.fame - a.mind!.fame)[0]; if (f) L.push(['statue', `To ${f.name}, who ${f.mind!.feats[f.mind!.feats.length - 1]?.text ?? 'is talked about'}.`]); }
-    if (count('house') < 5) L.push(['house', 'Somebody saved long enough.']);
+    if (!has('mill') && s.def?.yields?.food) L.push(['mill', 'Built to grind harvest grain faster.']);
+    if (!has('chapel') && n > 10) L.push(['chapel', 'A quiet shrine for vows and winter prayers.']);
+    if (!has('hall') && n > 18) L.push(['hall', 'Covered market hall to keep trade dry in rain.']);
+    if (!has('well')) L.push(['well', 'A closer well for the outer cottages.']);
+    if (!has('statue')) { const f = s.people.map((i) => g.byId(i)).filter((a): a is Actor => !!a?.mind && a.mind.fame > 45).sort((a, b) => b.mind!.fame - a.mind!.fame)[0]; if (f) L.push(['statue', `Raised to ${f.name}, who ${f.mind!.feats[f.mind!.feats.length - 1]?.text ?? 'earned town renown'}.`]); }
+    if (count('house') < 5) L.push(['house', 'Funded from household savings.']);
     return L.length ? r.pick(L) : null;
   }
   /** start a building at a town. free: for tests */
   build(loc: string, kind?: WorkKind, free = false): Work | null {
-    const s = this.soc.settlements.get(loc); if (!s || s.ruined) return null; const q = kind ? [kind, 'Somebody wanted it.'] as [WorkKind, string] : this.want(s); if (!q) return null;
+    const s = this.soc.settlements.get(loc); if (!s || s.ruined) return null; const q = kind ? [kind, 'Built by town request.'] as [WorkKind, string] : this.want(s); if (!q) return null;
     const [k, why] = q, sp = SPEC[k], short = Math.max(0, sp.wood - s.store.wood), price = sp.gold + short * 3; if (!free && (s.gold < price + 40 || this.parts > MAX_PARTS - 180) || this.list.length >= MAX_WORKS && !this.spare(k)) return null;
     let at = k === 'well' || k === 'statue' ? this.outside(s, sp.r, -6) : null; at ??= this.outside(s, sp.r, k === 'palisade' ? 8 : 0); if (!at) return null;
     const P = this.patron(s); if (!free) { s.gold -= price; s.store.wood = Math.max(0, s.store.wood - sp.wood); if (P?.mind) { const own = Math.min(P.mind.gold * 0.4, sp.gold * 0.5); P.mind.gold -= own; s.gold += own; } }
     const w = this.add(k, loc, at, { st: 'build', p: 0, by: P ? `${P.name}` : `the people of ${s.name}`, why, own: s.faction }); if (!w) return null;
-    if (P?.mind) this.soc.remember(P, `I have put money into a ${sp.name}. I go and look at it.`);
-    this.soc.record('found', `Work has begun on a ${sp.name} at ${s.name}, ${this.rng.pick([`with ${w.by}’s money and everybody else’s backs`, `and ${w.by} is standing where the door will be, telling people where the door will be`, `because ${w.by} would not let it go`, `over the objections of a tree`])}.`, { loc }); return w;
+    if (P?.mind) this.soc.remember(P, `I funded a new ${sp.name} for the town.`);
+    this.soc.record('found', `Work began on a ${sp.name} at ${s.name}, funded by ${w.by}.`, { loc }); return w;
   }
   private finish(w: Work) {
     const s = this.soc.settlements.get(w.loc), P = s ? s.people : []; w.st = 'up'; w.p = 1; w.day = this.g.day; this.redraw(w);
     if (s) { if (w.k === 'house') s.target += 3; s.unrest = clamp(s.unrest - 3, 0, 100); for (const i of P) { const a = this.g.byId(i); if (a?.mind) a.mind.joy = clamp(a.mind.joy + 5, -100, 100); } }
-    this.soc.record('found', `The ${SPEC[w.k].name} at ${this.nm(w)} is finished. ${w.why}`, { loc: w.loc, big: w.k === 'bridge' || w.k === 'hall' || w.k === 'statue' });
+    this.soc.record('found', `The ${SPEC[w.k].name} at ${this.nm(w)} is complete.`, { loc: w.loc, big: w.k === 'bridge' || w.k === 'hall' || w.k === 'statue' });
   }
   private harm(w: Work, how: string, worse = false) {
     if (w.st === 'ruin' || w.k === 'yard' || w.k === 'fields' || w.k === 'dyke' || w.k === 'camp' || w.k === 'fair') return;
@@ -130,18 +130,18 @@ export class Works implements Part {
       const n = s.people.length, mine = this.list.filter((w) => w.loc === s.id && w.k !== 'yard' && w.k !== 'fields' && w.k !== 'stone'), bad = s.ruined || n < s.target * 0.5 || s.store.food < n * 0.4;
       if (s.lastRaid > 0 && s.lastRaid >= g.day - 1) for (const w of mine) if (r.chance(0.2)) this.harm(w, 'the raid', r.chance(0.25));
       if (bad) {
-        const w = mine.filter((q) => q.st !== 'ruin' && q.k !== 'rot'); if (w.length && r.chance(0.18)) this.harm(w[r.int(0, w.length - 1)], s.ruined ? 'there being nobody left' : n < s.target * 0.5 ? 'neglect' : 'the hungry months');
+        const w = mine.filter((q) => q.st !== 'ruin' && q.k !== 'rot'); if (w.length && r.chance(0.18)) this.harm(w[r.int(0, w.length - 1)], s.ruined ? 'abandonment' : n < s.target * 0.5 ? 'neglect' : 'winter scarcity');
         if (mine.filter((q) => q.k === 'rot').length < 2 && r.chance(0.2)) { const at = this.outside(s, 5, -4) ?? this.outside(s, 5); if (at && this.add('rot', s.id, at)) this.note(`A house at ${s.name} has been boarded up.`); }
       } else {
-        const rot = mine.find((q) => q.k === 'rot'); if (rot && n >= s.target * 0.7 && r.chance(0.2)) { this.remove(rot); this.note(`The boards came off a house at ${s.name}. There is a child in the window.`); }
+        const rot = mine.find((q) => q.k === 'rot'); if (rot && n >= s.target * 0.7 && r.chance(0.2)) { this.remove(rot); this.note(`Boards came off an empty house at ${s.name} as new tenants moved in.`); }
         const hurt = mine.find((q) => q.st === 'hurt'); if (hurt && s.gold > 60 && r.chance(0.35)) { s.gold -= 15; hurt.st = 'up'; this.redraw(hurt); }
-        const old = mine.find((q) => q.st === 'ruin' && g.day - q.day > 8); if (old && s.gold > 150 && building < 4 && r.chance(0.2)) { old.st = 'build'; old.p = 0; old.day = g.day; old.tenant = undefined; s.gold -= SPEC[old.k].gold * 0.6; building++; this.redraw(old); soc.record('found', `${s.name} has begun its ${SPEC[old.k].name} again, on the same stones.`, { loc: s.id }); }
+        const old = mine.find((q) => q.st === 'ruin' && g.day - q.day > 8); if (old && s.gold > 150 && building < 4 && r.chance(0.2)) { old.st = 'build'; old.p = 0; old.day = g.day; old.tenant = undefined; s.gold -= SPEC[old.k].gold * 0.6; building++; this.redraw(old); soc.record('found', `${s.name} began rebuilding its ${SPEC[old.k].name} on the old foundations.`, { loc: s.id }); }
         // money builds: the few richest get on with it, the rest save
         if (building < 5 && mine.filter((q) => q.st === 'build').length < (rich.has(s.id) ? 2 : 1) && n > 4 && s.gold > 120 && r.chance(rich.has(s.id) ? 0.55 : s.r < 70 ? 0.08 : 0.03) && this.build(s.id)) building++;
       }
       for (const w of mine) {
-        if (w.k === 'statue' && w.st === 'up' && w.own && w.own !== s.faction) { this.harm(w, `the new masters of ${s.name}, with ropes`, true); }
-        if (w.st === 'ruin') { if (!w.tenant && g.day - w.day > 5 && r.chance(0.12) && (bad || s.gold < 100)) { w.tenant = r.chance(0.5) ? 'wolf' : 'bandit'; this.redraw(w); this.note(`${w.tenant === 'wolf' ? 'Something with teeth' : 'People with no address'} moved into the ruin of the ${SPEC[w.k].name} at ${s.name}.`); } if (g.day - w.day > 30) { this.remove(w); this.note(`The last of the ${SPEC[w.k].name} at ${s.name} was carried off for other people’s walls.`); } }
+        if (w.k === 'statue' && w.st === 'up' && w.own && w.own !== s.faction) { this.harm(w, `the new rulers of ${s.name}`, true); }
+        if (w.st === 'ruin') { if (!w.tenant && g.day - w.day > 5 && r.chance(0.12) && (bad || s.gold < 100)) { w.tenant = r.chance(0.5) ? 'wolf' : 'bandit'; this.redraw(w); this.note(`${w.tenant === 'wolf' ? 'Wolves' : 'Outlaws'} moved into the ruined ${SPEC[w.k].name} at ${s.name}.`); } if (g.day - w.day > 30) { this.remove(w); this.note(`Stone from the ruined ${SPEC[w.k].name} at ${s.name} was hauled away for repairs.`); } }
       }
       // what a thing that stands is worth, a little, every day
       for (const w of mine) if (w.st === 'up') { if (w.k === 'mill') s.store.food += 2; else if (w.k === 'hall') s.gold += 2; else if (w.k === 'chapel' || w.k === 'well') s.unrest = Math.max(0, s.unrest - 0.3); else if (w.k === 'granary' && bad) s.store.food += 3; }
@@ -154,23 +154,23 @@ export class Works implements Part {
   private sites() {
     const g = this.g;
     for (const w of this.list) {
-      if (w.st !== 'build') continue; const s = this.soc.settlements.get(w.loc); if (s && (s.ruined || !s.people.length)) { this.harm(w, 'there being nobody to finish it', true); continue; } if (s && s.lastRaid > 0 && s.lastRaid >= g.day - 1) continue;
+      if (w.st !== 'build') continue; const s = this.soc.settlements.get(w.loc); if (s && (s.ruined || !s.people.length)) { this.harm(w, 'abandonment', true); continue; } if (s && s.lastRaid > 0 && s.lastRaid >= g.day - 1) continue;
       const was = Math.floor(w.p * 3); w.p = Math.min(1, w.p + 1 / Math.max(1, SPEC[w.k].days)); if (w.p >= 0.999) this.finish(w); else if (Math.floor(w.p * 3) !== was) this.redraw(w);
     }
   }
   /** a harvest fair on the drovers' ground: really put up, really taken down */
   fair() {
-    if (this.list.some((w) => w.k === 'fair')) return; const a = ATLAS_BY_ID['drovers-stance']; if (!this.add('fair', 'drovers-stance', { x: a.x, z: a.z, yaw: 0 }, { until: this.g.day + 3, why: 'The harvest was in, and there was enough of it to show off.', by: 'subscription' })) return;
+    if (this.list.some((w) => w.k === 'fair')) return; const a = ATLAS_BY_ID['drovers-stance']; if (!this.add('fair', 'drovers-stance', { x: a.x, z: a.z, yaw: 0 }, { until: this.g.day + 3, why: 'The harvest came in strong enough for a three day fair.', by: 'subscription' })) return;
     for (const s of this.soc.settlements.values()) if (!s.ruined) { s.store.food += s.people.length * 0.6; s.gold += 6; for (const i of s.people) { const q = this.g.byId(i); if (q?.mind) q.mind.joy = clamp(q.mind.joy + 6, -100, 100); } }
-    this.soc.record('life', 'The harvest fair is up at Drovers’ Stance. Three days, every pig in the Marches, and one dancing bear who is not a bear.', { loc: 'drovers-stance', big: true });
+    this.soc.record('life', 'The three day harvest fair has opened at Drovers’ Stance.', { loc: 'drovers-stance', big: true });
   }
   private turnOfSeason(season: number) {
     const g = this.g, soc = this.soc, r = this.rng, towns = [...soc.settlements.values()].filter((s) => !s.ruined), wilds = g.parts.get('wilds') as any;
-    if (season === 3 && r.chance(0.3)) { this.weather = { k: 'winter', until: g.day + 5 }; for (const s of towns) s.store.food = Math.max(0, s.store.food - s.people.length * 0.6); for (const w of this.list) if (w.st === 'up' && w.k !== 'stone' && r.chance(0.12)) this.harm(w, 'the weight of the snow'); soc.record('wonder', 'A hard winter. The wells have lids of ice and people are being polite about firewood, which is how you know.', { big: true }); }
-    else if (season === 0 && r.chance(0.28)) { this.weather = { k: 'flood', until: g.day + 3 }; for (const w of this.list) if (w.st !== 'ruin' && this.wet(w.x, w.z) && r.chance(0.6)) this.harm(w, 'the flood', w.k === 'bridge' && r.chance(0.3)); soc.record('wonder', 'The rivers are over their banks. The ferry is tied to a tree, and so is the ferryman.', { big: true }); }
+    if (season === 3 && r.chance(0.3)) { this.weather = { k: 'winter', until: g.day + 5 }; for (const s of towns) s.store.food = Math.max(0, s.store.food - s.people.length * 0.6); for (const w of this.list) if (w.st === 'up' && w.k !== 'stone' && r.chance(0.12)) this.harm(w, 'the weight of the snow'); soc.record('wonder', 'Hard frost has iced the wells and driven up firewood prices.', { big: true }); }
+    else if (season === 0 && r.chance(0.28)) { this.weather = { k: 'flood', until: g.day + 3 }; for (const w of this.list) if (w.st !== 'ruin' && this.wet(w.x, w.z) && r.chance(0.6)) this.harm(w, 'the flood', w.k === 'bridge' && r.chance(0.3)); soc.record('wonder', 'Spring floodwaters topped the riverbanks and halted the ferry.', { big: true }); }
     else if (season === 1 && r.chance(0.25)) {
       this.weather = { k: 'drought', until: g.day + 5 }; for (const s of towns) if (s.def?.yields?.food) s.store.food *= 0.88;
-      const forest = wilds?.eco?.R.filter((q: any) => q.b === 'forest' || q.b === 'plains'); if (forest?.length) { const q = r.pick(forest) as { x: number; z: number }; wilds.eco.scorch(q.x, q.z, 0.6); const s = wilds.eco.prey(q); soc.record('wonder', `No rain in weeks. The ford near ${s?.name ?? 'the hills'} is a road, and the hills behind it have been burning for two nights.`, { big: true, x: q.x, z: q.z }); const w = this.list.filter((k) => k.st === 'up' && k.loc === s?.id); if (w.length) this.harm(w[r.int(0, w.length - 1)], 'the fires', true); if (g.realm.id === 'over' && hypot2(q.x - g.player.x, q.z - g.player.z) < 160) g.ruin.igniteGround?.(g.player.x + 30, g.player.z + 30, 3); }
+      const forest = wilds?.eco?.R.filter((q: any) => q.b === 'forest' || q.b === 'plains'); if (forest?.length) { const q = r.pick(forest) as { x: number; z: number }; wilds.eco.scorch(q.x, q.z, 0.6); const s = wilds.eco.prey(q); soc.record('wonder', `Drought has dried the ford near ${s?.name ?? 'the hills'} and sparked brush fires on the ridge.`, { big: true, x: q.x, z: q.z }); const w = this.list.filter((k) => k.st === 'up' && k.loc === s?.id); if (w.length) this.harm(w[r.int(0, w.length - 1)], 'the fires', true); if (g.realm.id === 'over' && hypot2(q.x - g.player.x, q.z - g.player.z) < 160) g.ruin.igniteGround?.(g.player.x + 30, g.player.z + 30, 3); }
     } else if (this.weather && g.day > this.weather.until) this.weather = null;
   }
   private wet(x: number, z: number) { const o = this.g.over; for (const [dx, dz] of [[0, 0], [26, 0], [-26, 0], [0, 26], [0, -26]]) if (o.waterAt(x + dx, z + dz) > o.h(x + dx, z + dz) + 0.3) return true; return false; }
@@ -178,16 +178,16 @@ export class Works implements Part {
   /** somebody with money gets tired of waiting for the ferryman */
   private ferry() {
     if (this.list.some((w) => w.k === 'bridge') || !this.rng.chance(0.012)) return; const s = ['merrowby', 'brackenford'].map((i) => this.soc.settlements.get(i)).find((q) => q && !q.ruined && q.gold > 400); if (!s) return;
-    const P = this.patron(s); s.gold -= SPEC.bridge.gold; this.add('bridge', s.id, { x: FERRY.x, z: FERRY.z, yaw: 0 }, { st: 'build', p: 0, by: P?.name ?? s.name, why: 'For people who cannot wait while he finishes his soup.', own: s.faction });
-    this.soc.record('found', `${P?.name ?? s.name} is paying for a footbridge beside the slow ferry. The ferryman has been told, slowly.`, { loc: s.id, big: true });
+    const P = this.patron(s); s.gold -= SPEC.bridge.gold; this.add('bridge', s.id, { x: FERRY.x, z: FERRY.z, yaw: 0 }, { st: 'build', p: 0, by: P?.name ?? s.name, why: 'Built to cross the river without waiting on the barge.', own: s.faction });
+    this.soc.record('found', `${P?.name ?? s.name} is funding a footbridge beside the slow ferry.`, { loc: s.id, big: true });
   }
   /** an army takes the field and leaves marks: tents, then ditches, then nothing */
   private armies() {
     for (const p of this.soc.parties) { if (p.kind !== 'war' || this.list.some((w) => w.party === p.id) || this.list.filter((w) => w.k === 'camp').length >= 2) continue; const s = this.soc.settlements.get(p.from), at = s && this.outside(s, 11, 12); if (s && at) this.add('camp', s.id, at, { party: p.id, own: p.faction, until: this.g.day + 3, why: `The muster of ${s.name}.`, by: 'the war' }); }
     for (const w of [...this.list]) {
       if (!w.until || this.g.day <= w.until) continue;
-      if (w.k === 'camp') { w.k = 'dyke'; w.until = this.g.day + 26; this.redraw(w); this.note(`The camp outside ${this.nm(w)} has gone. The ditches have not.`); }
-      else { this.remove(w); if (w.k === 'fair') this.soc.record('life', 'The fair has come down. There is straw everywhere and one unclaimed goose.', { loc: w.loc }); }
+      if (w.k === 'camp') { w.k = 'dyke'; w.until = this.g.day + 26; this.redraw(w); this.note(`The war camp outside ${this.nm(w)} struck tents, leaving earthworks behind.`); }
+      else { this.remove(w); if (w.k === 'fair') this.soc.record('life', 'The harvest fair at Drovers’ Stance has packed up and cleared the field.', { loc: w.loc }); }
     }
   }
   /** stones for the dead, in the ground the town keeps for it */
@@ -207,8 +207,8 @@ export class Works implements Part {
     const s = this.soc.settlements.get(loc); if (!s || this.list.filter((w) => w.k === 'stone').length >= 5) return null;
     const roads = this.soc.roads.filter((r) => r.a === loc || r.b === loc); if (!roads.length) return null; const rd = this.rng.pick(roads), pts = rd.a === loc ? rd.pts : [...rd.pts].reverse(), i = Math.floor(pts.length * this.rng.range(0.3, 0.6)), p = pts[i], q = pts[i + 1] ?? pts[i - 1]; if (!q) return null;
     const d = hypot2(q[0] - p[0], q[1] - p[1]) || 1, x = p[0] - ((q[1] - p[1]) / d) * 4, z = p[1] + ((q[0] - p[0]) / d) * 4, o = this.g.over; if (o.h(x, z) < 0.5 || o.waterAt(x, z) > o.h(x, z) || this.list.some((w) => hypot2(w.x - x, w.z - z) < 30)) return null;
-    const far = rd.a === loc ? rd.b : rd.a; if (!this.add('stone', loc, { x: Math.round(x), z: Math.round(z), yaw: Math.atan2(p[0] - x, p[1] - z) }, { why: `${s.name}, ${Math.max(1, Math.round(i / pts.length * rd.len / 100))} long ones. ${this.soc.nm(far)}, ${Math.max(1, Math.round((1 - i / pts.length) * rd.len / 100))}, and uphill if you are tired.`, by: s.name })) return null;
-    return 'A waystone has gone up on the road.';
+    const far = rd.a === loc ? rd.b : rd.a; if (!this.add('stone', loc, { x: Math.round(x), z: Math.round(z), yaw: Math.atan2(p[0] - x, p[1] - z) }, { why: `${s.name}, ${Math.max(1, Math.round(i / pts.length * rd.len / 100))} leagues. ${this.soc.nm(far)}, ${Math.max(1, Math.round((1 - i / pts.length) * rd.len / 100))} leagues.`, by: s.name })) return null;
+    return 'A new waystone stands beside the road.';
   }
 
   // ------------------------------------------------------------------ keeping
@@ -230,32 +230,32 @@ export class Works implements Part {
     // the people actually doing it
     for (const w of this.list) {
       if (w.st !== 'build' || Math.abs(w.x - P.x) > 80 || Math.abs(w.z - P.z) > 80 || g.hour < 8 || g.hour > 17) continue;
-      let n = 0; for (const a of g.active) { const m = a.mind; if (n >= 3) break; if (!m || a === P || a.party || a.companion || a.target || m.home !== w.loc || m.job === 'child' || m.thrall && n > 0 || a.id % 3 !== w.id % 3 || m.lines) continue; const x = w.x + Math.cos(n * 2.1) * (SPEC[w.k].r * 0.8), z = w.z + Math.sin(n * 2.1) * (SPEC[w.k].r * 0.8); a.task = { kind: 'work', x, z, t: 0, dur: 8, stage: 0 }; if (Math.random() < 0.04) a.say(['Left a bit.', 'Who measured this?', 'Mind your head. Mind MY head.', `${shortName(w.by)} wants it by the fair.`, 'It is meant to lean. For now.'][Math.floor(Math.random() * 5)], 3); n++; }
+      let n = 0; for (const a of g.active) { const m = a.mind; if (n >= 3) break; if (!m || a === P || a.party || a.companion || a.target || m.home !== w.loc || m.job === 'child' || m.thrall && n > 0 || a.id % 3 !== w.id % 3 || m.lines) continue; const x = w.x + Math.cos(n * 2.1) * (SPEC[w.k].r * 0.8), z = w.z + Math.sin(n * 2.1) * (SPEC[w.k].r * 0.8); a.task = { kind: 'work', x, z, t: 0, dur: 8, stage: 0 }; if (Math.random() < 0.04) a.say(['Shift that beam left.', 'Check the plumb line.', 'Mind your head under that beam.', `${shortName(w.by)} wants the roof framed before fair day.`, 'Brace the corner post before we peg it.'][Math.floor(Math.random() * 5)], 3); n++; }
     }
   }
   marks(): Mark[] { const P = this.g.player; return this.list.filter((w) => w.st === 'build' && hypot2(w.x - P.x, w.z - P.z) < 320).map((w) => ({ x: w.x, z: w.z, ch: '⚒', color: 0xd8b860, name: `${SPEC[w.k].name}, going up` })); }
   pages = [{ id: 'works', name: 'Works', draw: (el: HTMLElement) => {
     const row = (t: string) => `<div class="ev">${t}</div>`, up = this.list.filter((w) => w.st === 'build'), stand = this.list.filter((w) => w.st !== 'build' && ['mill', 'chapel', 'hall', 'statue', 'bridge', 'tower', 'granary', 'fair', 'palisade', 'house'].includes(w.k)).sort((a, b) => b.day - a.day).slice(0, 14);
-    el.innerHTML += `<div><h3>Going up</h3>${up.map((w) => row(`A ${SPEC[w.k].name} at ${this.nm(w)}, ${w.p < 0.34 ? 'footings' : w.p < 0.67 ? 'walls' : 'roof'}. ${w.by} is paying.`)).join('') || row('Nothing. Everybody is saving.')}</div>`
-      + `<div><h3>Put up</h3>${stand.map((w) => row(`${this.title(w)}. ${w.by ? `Paid for by ${w.by}, year ${w.year}.` : ''}`)).join('') || row('Nothing yet that was not already there.')}</div>`
-      + `<div><h3>What fell</h3>${[...this.fell].reverse().map(row).join('') || row('Nothing has fallen down that anybody admits to.')}</div>`;
+    el.innerHTML += `<div><h3>Going up</h3>${up.map((w) => row(`A ${SPEC[w.k].name} at ${this.nm(w)}, ${w.p < 0.34 ? 'footings' : w.p < 0.67 ? 'walls' : 'roof'}. ${w.by} is paying.`)).join('') || row('No active building projects.')}</div>`
+      + `<div><h3>Put up</h3>${stand.map((w) => row(`${this.title(w)}. ${w.by ? `Paid for by ${w.by}, year ${w.year}.` : ''}`)).join('') || row('No major works recorded yet.')}</div>`
+      + `<div><h3>What fell</h3>${[...this.fell].reverse().map(row).join('') || row('Nothing lost so far.')}</div>`;
   } }];
 
   // ------------------------------------------------------------------ asking and helping
   talk(a: Actor): Option[] {
     const g = this.g, m = a.mind; if (!m || a.party || m.job === 'child') return []; const out: Option[] = [], s = this.soc.settlements.get(m.at ?? m.home);
     // the ferryman, when the river has had his rope
-    if (m.named && m.job === 'porter' && hypot2(a.x - 8, a.z - 182) < 40 && this.ferryOut()) { const id = `rope-${this.weather!.until}`; const q = g.hero.quests.find((k) => k.id === id); if (!q) out.push({ text: 'Why has the ferry stopped?', act: () => { g.accept({ id, giver: a.name, giverId: a.id, from: 'slow-ferry', text: 'The flood took the rope. Two good hides would plait into a new one.', kind: 'part', part: 'works', goal: 'Bring two hides to the ferryman', at: { x: a.x, z: a.z }, item: 'hide', target: 'slow-ferry', need: 2, have: 0, done: false, turned: false, reward: { gold: 25, xp: 100, tier: 1.8 } }); return 'The river has it. Two hides and I can plait another. It will take me an age. Bring them anyway.'; } }); else if (!q.done && (g.hero.bag.find((i) => i.id === 'hide')?.n ?? 0) >= 2) out.push({ text: 'Two hides, for the rope.', act: () => { g.hero.take('hide', 2); q.done = true; q.have = 2; this.weather!.until = g.day - 1; g.turnIn(a); return 'Good hides. I will splice tonight. Do not watch, it puts me off.'; } }); }
+    if (m.named && m.job === 'porter' && hypot2(a.x - 8, a.z - 182) < 40 && this.ferryOut()) { const id = `rope-${this.weather!.until}`; const q = g.hero.quests.find((k) => k.id === id); if (!q) out.push({ text: 'Why has the ferry stopped?', act: () => { g.accept({ id, giver: a.name, giverId: a.id, from: 'slow-ferry', text: 'The flood took the rope. Two good hides would plait into a new one.', kind: 'part', part: 'works', goal: 'Bring two hides to the ferryman', at: { x: a.x, z: a.z }, item: 'hide', target: 'slow-ferry', need: 2, have: 0, done: false, turned: false, reward: { gold: 25, xp: 100, tier: 1.8 } }); return 'The flood snapped the ferry rope. Bring two strong hides and I can braid a new one.'; } }); else if (!q.done && (g.hero.bag.find((i) => i.id === 'hide')?.n ?? 0) >= 2) out.push({ text: 'Two hides, for the rope.', act: () => { g.hero.take('hide', 2); q.done = true; q.have = 2; this.weather!.until = g.day - 1; g.turnIn(a); return 'Sound hides. I will splice the rope tonight and run the barge by morning.'; } }); }
     if (!s) return out;
     const site = this.list.find((w) => w.loc === s.id && w.st === 'build');
     if (site && m.home === s.id && m.opinion > -15) {
       const n = SPEC[site.k].name, id = `timber-${site.id}`, q = g.hero.quests.find((k) => k.id === id);
-      out.push({ text: `What are you building?`, act: () => `A ${n}. ${site.why} ${shortName(site.by)} is paying, and tells us so.` });
-      if (g.hero.gold >= 25) out.push({ text: `Put something toward the ${n}. (25 coin)`, act: () => { g.hero.gold -= 25; s.gold += 25; site.p = Math.min(0.99, site.p + 0.25); if (!site.by.includes('red')) site.by += ' and a stranger in red'; m.opinion = clamp(m.opinion + 12, -100, 100); this.soc.repute.did('gift', `paid toward the ${n} at ${s.name}`, { who: a, loc: s.id }); this.redraw(site); return 'That is nails for a week. I will tell them to spell you right.'; } });
+      out.push({ text: `What are you building?`, act: () => `A ${n}. ${site.why} ${shortName(site.by)} is paying for the timber and labour.` });
+      if (g.hero.gold >= 25) out.push({ text: `Put something toward the ${n}. (25 coin)`, act: () => { g.hero.gold -= 25; s.gold += 25; site.p = Math.min(0.99, site.p + 0.25); if (!site.by.includes('red')) site.by += ' and a stranger in red'; m.opinion = clamp(m.opinion + 12, -100, 100); this.soc.repute.did('gift', `paid toward the ${n} at ${s.name}`, { who: a, loc: s.id }); this.redraw(site); return 'That covers iron spikes for a week. We will add your name to the tally.'; } });
       const yard = [...this.soc.settlements.values()].filter((o) => o.id !== s.id && !o.ruined && o.store.wood > 20).sort((p, k) => hypot2(p.x - s.x, p.z - s.z) - hypot2(k.x - s.x, k.z - s.z))[0];
-      if (!q && yard && (a.id === s.ruler || a.id % 4 === 1)) out.push({ text: 'Do you need anything for it?', act: () => { g.accept({ id, giver: a.name, giverId: a.id, from: s.id, text: `The ${n} at ${s.name} is waiting on timber. ${yard.name} has more than it needs.`, kind: 'part', part: 'works', goal: `Ask for timber at ${yard.name}`, at: { x: yard.x, z: yard.z }, target: yard.id, need: 1, have: 0, done: false, turned: false, reward: { gold: Math.round(20 + Math.min(30, s.gold * 0.05)), xp: 120, tier: 2 } }); return `Timber. ${yard.name} has it lying about, the show-offs. Say ${shortName(a.name)} asked. Do not say please twice.`; } });
+      if (!q && yard && (a.id === s.ruler || a.id % 4 === 1)) out.push({ text: 'Do you need anything for it?', act: () => { g.accept({ id, giver: a.name, giverId: a.id, from: s.id, text: `The ${n} at ${s.name} is waiting on timber. ${yard.name} has more than it needs.`, kind: 'part', part: 'works', goal: `Ask for timber at ${yard.name}`, at: { x: yard.x, z: yard.z }, target: yard.id, need: 1, have: 0, done: false, turned: false, reward: { gold: Math.round(20 + Math.min(30, s.gold * 0.05)), xp: 120, tier: 2 } }); return `We need timber. ${yard.name} has felled logs stacked high. Tell them ${shortName(a.name)} sent you.`; } });
     }
-    for (const q of g.hero.quests) if (q.part === 'works' && q.id.startsWith('timber-') && !q.done && q.target === s.id && m.home === s.id) out.push({ text: `A load of timber for ${this.soc.nm(q.from)}.`, act: () => { q.done = true; q.have = 1; s.store.wood = Math.max(0, s.store.wood - 10); q.goal = `Tell ${q.giver} the timber is coming`; const gv = g.byId(q.giverId); if (gv) q.at = { x: gv.x, z: gv.z }; return 'It goes on the morning cart. Tell them it is the good stuff. Some of it is.'; } });
+    for (const q of g.hero.quests) if (q.part === 'works' && q.id.startsWith('timber-') && !q.done && q.target === s.id && m.home === s.id) out.push({ text: `A load of timber for ${this.soc.nm(q.from)}.`, act: () => { q.done = true; q.have = 1; s.store.wood = Math.max(0, s.store.wood - 10); q.goal = `Tell ${q.giver} the timber is coming`; const gv = g.byId(q.giverId); if (gv) q.at = { x: gv.x, z: gv.z }; return 'We will load seasoned planks onto the morning cart.'; } });
     return out;
   }
   turned(q: Quest) { const w = this.list.find((k) => `timber-${k.id}` === q.id); if (!w || w.st !== 'build') return; w.p = Math.min(0.99, w.p + 0.5); if (!w.by.includes('red')) w.by += ' and a stranger in red'; this.redraw(w); }

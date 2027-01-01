@@ -55,12 +55,12 @@ export class Player {
         if (art) {
           if ((a.mind!.opinion ?? 0) <= -10) out.push({ text: `Would you teach me ${art.name}?`, act: () => 'Not you. Ask somebody who likes you, if you can find one.' });
           else if (me.taught === g.day) out.push({ text: `Would you teach me ${art.name}?`, act: () => 'Once in a day. Go and be bad at the last thing for a while.' });
-          else out.push({ text: `Teach me ${art.name}.`, act: () => { me.taught = g.day; g.hero.teach(art.id); g.skip(2); g.toast(`You have been taught ${art.name}.`); g.audio?.sfx('shrine'); this.C.soc.remember(a, `I taught the stranger ${art.name}.`); a.mind!.opinion = clamp(a.mind!.opinion + 3, -100, 100); return `${d.say.teach} ... There. ${art.desc}`; } });
-        } else if (head && artsOf(sid).some((k) => !g.hero.rank(k.id))) out.push({ text: 'Is there more to learn?', act: () => (artsOf(sid).some((k) => !g.hero.rank(k.id) && C.knows(sid, k.id)) ? d.say.unready : 'There was. Nobody living here has it now.') });
+          else out.push({ text: `Teach me ${art.name}.`, act: () => { me.taught = g.day; g.hero.teach(art.id); g.skip(2); g.toast(`You have been taught ${art.name}.`); g.audio?.sfx('shrine'); this.C.soc.remember(a, `I taught the stranger ${art.name}.`); a.mind!.opinion = clamp(a.mind!.opinion + 3, -100, 100); return `${d.say.teach} Keep the form steady. ${art.desc}`; } });
+        } else if (head && artsOf(sid).some((k) => !g.hero.rank(k.id))) out.push({ text: 'Is there more to learn?', act: () => (artsOf(sid).some((k) => !g.hero.rank(k.id) && C.knows(sid, k.id)) ? d.say.unready : 'No living teacher here holds the rest.') });
         if (head) {
           if (me.rank >= 0 && this.quests.ready(sid)) out.push({ text: 'Something is wrong here.', act: () => this.quests.start(sid) });
           if (!C.st.duty) out.push({ text: 'Is there work?', act: () => this.offer(sid) });
-          out.push({ text: 'How do I stand?', act: () => `Your place here is ${d.titles[me.rank]}. ${me.rank >= 2 ? 'There is nothing above that but me.' : `${RANK_AT[me.rank + 1] - me.pts > 3 ? 'There is a good way' : 'There is not far'} to go.`}` });
+          out.push({ text: 'How do I stand?', act: () => `Your rank here is ${d.titles[me.rank]}. ${me.rank >= 2 ? 'Only the head stands above you now.' : `${RANK_AT[me.rank + 1] - me.pts > 3 ? 'You still have a fair way' : 'You are close'} to the next rank.`}` });
         }
       }
     }
@@ -70,7 +70,7 @@ export class Player {
   private outsider(a: Actor, sid: Sid, head: boolean): Option[] {
     const d = SCHOOL[sid], me = this.C.me(sid), g = this.g;
     if (!head) return [{ text: `How does one join ${d.short === d.name ? d.name : 'the ' + d.short.replace(/^the /i, '')}?`, act: () => { const h = this.C.head(sid); return h ? `Ask ${h.name}. ${d.say.ask}` : 'Just now there is nobody to ask.'; } }];
-    if (me.out && g.day - me.out < 24) return [{ text: 'Will you have me back?', act: () => 'Not yet. Some things want a year on them.' }];
+    if (me.out && g.day - me.out < 24) return [{ text: 'Will you have me back?', act: () => 'Not yet. Wait until the year turns.' }];
     // if whoever the test was about has died, it is asked again
     if (me.test?.who && !g.byId(me.test.who)?.alive) me.test = undefined;
     const t = me.test;
@@ -78,7 +78,7 @@ export class Player {
     if (sid === 'pal') {
       const L = g.hero.found.filter((f) => f !== d.seat && !SCHOOLS.some((s) => s.seat === f)).slice(-3);
       const spend = (text: string, f: () => void): Option => ({ text, act: () => { f(); this.join(sid); return d.say.passed; } });
-      return L.length ? L.map((f) => spend(`Take ${this.C.soc.nm(f)}. I have been there, that is all.`, () => { g.hero.found.splice(g.hero.found.indexOf(f), 1); g.news(`You cannot think where ${this.C.soc.nm(f)} is.`); })) : [spend('Take something I learned on the road.', () => { g.hero.xp = Math.max(0, g.hero.xp - 60); })];
+      return L.length ? L.map((f) => spend(`Take ${this.C.soc.nm(f)}. I have been there, that is all.`, () => { g.hero.found.splice(g.hero.found.indexOf(f), 1); g.news(`The memory of ${this.C.soc.nm(f)} slips away.`); })) : [spend('Take something I learned on the road.', () => { g.hero.xp = Math.max(0, g.hero.xp - 60); })];
     }
     if (sid === 'yoke') return [{ text: 'I have come with somebody.', act: () => { if (!g.companions.length) return d.say.reject; this.join(sid); return d.say.passed; } }];
     const ok = t.k === 'ok';
@@ -98,29 +98,29 @@ export class Player {
     if (sid === 'tar') {
       const loc = d.seat, s = this.C.town(loc), L = s?.people.map((i) => g.byId(i)).filter((a): a is Actor => !!a && a.alive && !!a.mind && a.mind.job !== 'child' && !a.mind.thrall && !a.mind.named && !this.C.of(a).length) ?? [];
       if (L.length) me.test.who = this.pick(L, g.day * 7).id;
-      const a = g.byId(me.test.who ?? 0); return `${d.say.ask} There is an account outstanding with ${a?.name ?? 'somebody'}. Collect it. How is your affair.`;
+      const a = g.byId(me.test.who ?? 0); return `${d.say.ask} There is an account outstanding with ${a?.name ?? 'somebody'}. Collect it cleanly.`;
     }
-    if (sid === 'stair') { const L = this.C.members('stair').filter((a) => a !== head && !a.companion); const by = L[g.day % Math.max(1, L.length)] ?? head; me.test.who = by.id; return `${d.say.ask} ${d.say.test} ${by === head ? 'I will do it myself.' : `${shortName(by.name)} will do it. Speak to them when you are ready.`}`; }
+    if (sid === 'stair') { const L = this.C.members('stair').filter((a) => a !== head && !a.companion); const by = L[g.day % Math.max(1, L.length)] ?? head; me.test.who = by.id; return `${d.say.ask} ${d.say.test} ${by === head ? 'I will strike the blows myself.' : `${shortName(by.name)} will deliver the test. Speak to them when you are ready.`}`; }
     return `${d.say.ask} ${d.say.test}`;
   }
   /** talk options that belong to a test or a duty, on people who need not be members */
   private errands(a: Actor): Option[] {
     const out: Option[] = [], g = this.g, C = this.C, m = a.mind!;
     const rain = C.st.s.rain?.me?.test;
-    if (rain && rain.k !== 'ok' && m.home === C.ss('rain').lender && m.job !== 'child') out.push({ text: 'How is the season?', act: () => { rain.k = 'ok'; return (C.ss('rain').debt ?? 0) > 3 ? 'Dry. Not a natural dry. You can watch the clouds come to the edge of the parish and be taken up the hill like washing.' : 'Fair, this year. My father had three bad ones and he used to shake his fist at that hill.'; } });
+    if (rain && rain.k !== 'ok' && m.home === C.ss('rain').lender && m.job !== 'child') out.push({ text: 'How is the season?', act: () => { rain.k = 'ok'; return (C.ss('rain').debt ?? 0) > 3 ? 'Dry as bone. Every cloud over the ridge gets pulled straight up to their hill.' : 'Fair enough this year. Rain fell when the seed needed it.'; } });
     const tar = C.st.s.tar?.me?.test;
     if (tar && tar.who === a.id && tar.k !== 'ok') {
       const pay = (line: string, dis: number) => () => { tar.k = 'ok'; const n = Math.max(3, Math.min(20, m.gold)); m.gold -= n; const o = C.org('tar'); if (o) o.coin += n; m.opinion = clamp(m.opinion - dis, -100, 100); g.audio?.sfx('coin'); return line; };
-      out.push({ text: 'The Tariff sent me for what you owe.', act: pay(facet(a, 'fair') > 0.5 ? 'I wondered when. Here. Count it, I want it counted.' : 'Do they. Take it then, and tell them their lesson was not worth it.', 4) });
-      out.push({ text: 'Pay what you can. I will tell them it is all there is.', act: pay('That is decent. They will not think so.', -6) });
+      out.push({ text: 'The Tariff sent me for what you owe.', act: pay(facet(a, 'fair') > 0.5 ? 'Here is the coin. Count it cleanly so the ledger closes.' : 'Take it then, and tell them their drill was overpriced.', 4) });
+      out.push({ text: 'Pay what you can. I will tell them it is all there is.', act: pay('That is decent of you. Their clerks are rarely so reasonable.', -6) });
     }
     const st = C.st.s.stair?.me?.test;
-    if (st && st.who === a.id && st.k !== 'ok' && !st.k) out.push({ text: 'I am ready. Strike.', act: () => { st.k = 'spar'; st.n = 0; this.blow = g.player.hp; a.provoked.add(g.player.id); g.player.provoked.add(a.id); a.target = g.player; if (a.mind) a.mind.brave = Math.max(a.mind.brave, 0.95); return 'After you. No. That is the joke. After me.'; } });
+    if (st && st.who === a.id && st.k !== 'ok' && !st.k) out.push({ text: 'I am ready. Strike.', act: () => { st.k = 'spar'; st.n = 0; this.blow = g.player.hp; a.provoked.add(g.player.id); g.player.provoked.add(a.id); a.target = g.player; if (a.mind) a.mind.brave = Math.max(a.mind.brave, 0.95); return 'Guard up. Let us see if you can hold your hand.'; } });
     const u = C.st.duty;
     if (u && u.who === a.id) {
-      if (u.k === 'walk' && u.step === 0) out.push({ text: 'I will walk home with you.', act: () => { u.step = 1; return 'Would you. It is only that there is somebody on the road who says things. Stay where I can see you.'; } });
-      if (u.k === 'back') out.push({ text: `They have not seen you at ${SCHOOL[u.sid].name}.`, act: () => { const good = m.opinion + facet(a, 'forgive') * 40 > 15; this.finishDuty(); const d = SCHOOL[u.sid]; if (!m.plan && this.C.town(d.seat) && m.home !== d.seat) m.plan = { k: 'wander', why: `back to lessons at ${d.name}`, s: [{ v: 'go', s: d.seat, h: 0, t: 0 }, { v: 'stay', s: d.seat, h: 20, t: 0 }, { v: 'go', s: m.home, h: 0, t: 0 }], i: 0, day: g.day, bad: 0 }; if (!good) { const o = C.org(u.sid); if (o) C.soc.orgs.leave(o, a, 'They said so to a stranger rather than come back.'); return 'Tell them no. Tell them I am well. One of those is true.'; } return 'Have they not. I will come. Do not tell them you had to ask.'; } });
-      if (u.k === 'word') out.push({ text: `A letter from ${SCHOOL[u.sid].name}.`, act: () => { this.finishDuty(); const o = C.org(u.sid), h = C.head(u.sid); if (h) C.soc.life.bind(h, a, 6); if (o) o.standing = clamp(o.standing + 2, 0, 100); return SCHOOL[u.sid].say.rival[C.of(a)[0]] ?? 'I will read it when I am less inclined to tear it.'; } });
+      if (u.k === 'walk' && u.step === 0) out.push({ text: 'I will walk home with you.', act: () => { u.step = 1; return 'Thank you. Somebody on this road has been making threats. Stay close.'; } });
+      if (u.k === 'back') out.push({ text: `They have not seen you at ${SCHOOL[u.sid].name}.`, act: () => { const good = m.opinion + facet(a, 'forgive') * 40 > 15; this.finishDuty(); const d = SCHOOL[u.sid]; if (!m.plan && this.C.town(d.seat) && m.home !== d.seat) m.plan = { k: 'wander', why: `back to lessons at ${d.name}`, s: [{ v: 'go', s: d.seat, h: 0, t: 0 }, { v: 'stay', s: d.seat, h: 20, t: 0 }, { v: 'go', s: m.home, h: 0, t: 0 }], i: 0, day: g.day, bad: 0 }; if (!good) { const o = C.org(u.sid); if (o) C.soc.orgs.leave(o, a, 'They said so to a stranger rather than come back.'); return 'Tell them I am not returning, though my health is fine.'; } return 'Tell them I will return shortly, and do not mention you had to fetch me.'; } });
+      if (u.k === 'word') out.push({ text: `A letter from ${SCHOOL[u.sid].name}.`, act: () => { this.finishDuty(); const o = C.org(u.sid), h = C.head(u.sid); if (h) C.soc.life.bind(h, a, 6); if (o) o.standing = clamp(o.standing + 2, 0, 100); return SCHOOL[u.sid].say.rival[C.of(a)[0]] ?? 'I will read this when I have patience for it.'; } });
     }
     return out;
   }
@@ -134,10 +134,10 @@ export class Player {
     const rival = SCHOOL[sid].rivals.map((s) => C.head(s)).find((a) => !!a); if (rival) kinds.push('word');
     const k = r.pick(kinds);
     let who: Actor | null = null, text = '', goal = '';
-    if (k === 'walk') { who = r.pick(away.length ? away : members); goal = `Walk home with ${shortName(who.name)} to ${C.soc.nm(who.mind!.home)}`; text = `${who.name} will not take the road home alone. Will not say why. Walk with them.`; }
-    else if (k === 'back') { who = r.pick(away); goal = `Find ${shortName(who.name)} in ${C.soc.nm(who.mind!.home)}`; text = `We have not seen ${who.name} in a while. Go and see whether that is a decision.`; }
-    else if (k === 'word') { who = rival!; goal = `Carry a letter to ${shortName(who.name)}`; text = `Take this to ${who.name}. It is civil. I rewrote it until it was.`; }
-    else { goal = `Put out the fire at ${C.soc.nm(w.loc)}`; const by = members.length ? r.pick(members) : null; text = by ? `${by.name} tried something alone and the woodshed is now involved. Go and help. Bring water, or whatever you have.` : 'Something of ours has set light to the woodshed. Go and see to it.'; who = by; }
+    if (k === 'walk') { who = r.pick(away.length ? away : members); goal = `Walk home with ${shortName(who.name)} to ${C.soc.nm(who.mind!.home)}`; text = `${who.name} is unwilling to take the road home alone. Escort them back safely.`; }
+    else if (k === 'back') { who = r.pick(away); goal = `Find ${shortName(who.name)} in ${C.soc.nm(who.mind!.home)}`; text = `We have not seen ${who.name} in days. Check whether they still intend to return.`; }
+    else if (k === 'word') { who = rival!; goal = `Carry a letter to ${shortName(who.name)}`; text = `Deliver this sealed letter to ${who.name} without stirring trouble.`; }
+    else { goal = `Put out the fire at ${C.soc.nm(w.loc)}`; const by = members.length ? r.pick(members) : null; text = by ? `${by.name} misfired a drill and set the woodshed ablaze. Put the fire out at once.` : 'Something in the yard set the woodshed alight. Put the fire out at once.'; who = by; }
     const u: Duty = { sid, k, who: who?.id ?? 0, to: who?.mind?.home ?? w.loc, x: w.x + 9, z: w.z + 9, day: g.day, step: 0 };
     C.st.duty = u;
     const head = C.head(sid)!;
@@ -159,7 +159,7 @@ export class Player {
     if (q.done) { const h = C.head(u.sid); if (h) { q.giverId = h.id; q.giver = h.name; q.at = { x: h.x, z: h.z }; } return; }
     if (u.k === 'fire') {
       if (g.realm.id !== 'over' || hypot2(g.player.x - u.x, g.player.z - u.z) > 45) return;
-      if (!u.step) { u.step = 1; g.ruin.igniteGround(u.x, u.z, 3, 2); g.toast('Smoke. That will be the woodshed.'); this.still = 0; return; }
+      if (!u.step) { u.step = 1; g.ruin.igniteGround(u.x, u.z, 3, 2); g.toast('Smoke is rising from the woodshed.'); this.still = 0; return; }
       if (++this.still > 4 && !g.ruin.nearest(u.x, u.z, 9)) this.finishDuty();
       return;
     }
@@ -171,7 +171,7 @@ export class Player {
     const d = hypot2(a.x - g.player.x, a.z - g.player.z); a.mind!.plan = null;
     if (d > 60) { a.task = null; return; }
     if (d > 3.5) { a.task = { kind: 'errand', x: g.player.x, z: g.player.z, t: 0, dur: 2, stage: 0 }; a.route = null; if (d > 30) g.place(a, g.player.x - 2, g.player.z - 2); }
-    if (hypot2(a.x - home.x, a.z - home.z) < 20) { a.task = null; a.say('This is me. Thank you.', 4); a.mind!.opinion = clamp(a.mind!.opinion + 20, -100, 100); this.finishDuty(); }
+    if (hypot2(a.x - home.x, a.z - home.z) < 20) { a.task = null; a.say('Home safe. Thank you.', 4); a.mind!.opinion = clamp(a.mind!.opinion + 20, -100, 100); this.finishDuty(); }
   }
 
   // ------------------------------------------------------------------ what gets noticed
@@ -185,7 +185,7 @@ export class Player {
     for (const s of SCHOOLS) { const w = C.where(s.id); if (s.hall && !C.st.s[s.id]?.seen && g.realm.id === 'over' && hypot2(p.x - w.x, p.z - w.z) < 30) { C.ss(s.id).seen = 1; g.toast(`${s.name}, its hall at ${C.placeName(s.id)}.`); g.audio?.sfx('discover'); } }
     // the Low School's test: be looked at by something wild
     const low = C.st.s.low?.me?.test;
-    if (low && low.k !== 'ok' && g.combatT <= 0 && g.active.some((a) => BEASTS.has(a.race) && a.alive && hypot2(a.x - p.x, a.z - p.z) < 14)) { low.n += d; if (low.n > 7) { low.k = 'ok'; g.toast('It looked at you, and went on with what it was doing.'); } }
+    if (low && low.k !== 'ok' && g.combatT <= 0 && g.active.some((a) => BEASTS.has(a.race) && a.alive && hypot2(a.x - p.x, a.z - p.z) < 14)) { low.n += d; if (low.n > 7) { low.k = 'ok'; g.toast('The beast watched you steadily, then turned back to graze.'); } }
     // nobody on the Stair strikes first
     const me = C.st.s.stair?.me;
     if (me && me.rank >= 0) for (const b of g.active) {

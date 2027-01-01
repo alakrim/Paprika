@@ -9,7 +9,7 @@ const ROCK = 0x5e626a, FOAM = 0xe8f4f8, WATERC = 0x9accdc, CRY = 0x78e8ff, H = 1
 
 export default defineLocation({
   id: 'hermit-falls',
-  tagline: 'The water is loud enough to hide a great many things.',
+  tagline: 'A tall white cascade roaring into an emerald pool above a hidden crystal mouth.',
 
   terrain(t) {
     t.flatten(0, 6, 24, 0, 8);
@@ -76,14 +76,14 @@ export default defineLocation({
     });
     b.door(0, -17.6, 'glimmerdeep', 'Descend into Glimmerdeep', 0);
     b.arrive(0, -13.6, 'glimmerdeep', 0);
-    b.lore(3.4, -15.5, 'Scratched by the cave mouth', 'Take only what shines less than you expected. — a durn, rich enough not to come back.');
+    b.lore(3.4, -15.5, 'Scratched by the cave mouth', 'Take only stones that gleam dimmer than the rest. Carved by a durn miner rich enough never to return.');
 
     // ---------------------------------------------------------------- the hermit
     b.house({ x: -17, z: 3, yaw: Math.PI / 2 - 0.25, w: 6, d: 5, wall: 'wood', wallColor: 0x6a4a30, roof: 'gable', roofMat: 'moss', roofColor: 0x5a7a3a, roofH: 3, use: 'alchemist', frame: 'darkwood', chimney: true });
     b.campfire(-11, 9);
     b.crops(-18, 13, 7, 6, 0.2, 'cabbage'); b.fence([[-23, 9], [-23, 18], [-14, 18]], 1.1);
     b.bench(-8, 2.5, Math.PI / 2 + 0.3);
-    b.npc(-12.5, 6, { name: 'Obed the Wet', role: 'alchemist', race: 'human', lines: ['Speak up. Forty years beside a waterfall.', 'Salt. Did you bring salt? The Lethe traders bring salt.', 'Behind the water? Nothing behind the water. Nothing with far too many colours in it.', 'If the big crystal hums at you, hum back. It is only polite.', 'The fen bell has a sister. She is not down my hole, stop asking.'], quest: 'Bring a shard from the Heart Crystal of Glimmerdeep, and do not tell the durn.', shop: 'alchemist' });
+    b.npc(-12.5, 6, { name: 'Obed the Wet', role: 'alchemist', race: 'human', lines: ['Speak toward my left ear and raise your voice above the spray. Forty winters beside a roaring fall leaves a man hard of hearing.', 'Did your pack carry sea salt? The Lethe caravans usually trade salt bricks for my dried feverwort.', 'Nothing sits behind that curtain of water except damp slate and an echo far too bright with colored crystal.', 'If the great prism below hums three low notes, hum the same measure back before stepping onto the stone.', 'Everyone asks after the drowned sister of the fen bell, yet she rests nowhere inside my cavern.'], quest: 'Bring a shard from the Heart Crystal of Glimmerdeep, and keep word of it from the durn.', shop: 'alchemist' });
     // line of drying herbs and bottles
     b.beam('rope', [-13.5, 2.4, -1], [-10, 2.2, -2], 0.06); for (let i = 0; i < 6; i++) b.box('leaf', -13.2 + i * 0.6, 1.8, -1.05 - i * 0.17, 0.2, 0.55, 0.2, { ghost: true, color: [0x6a8a3a, 0xa8904a, 0x8a5a7a][i % 3] });
     b.box('wood', -13.5, 0, -1, 0.15, 2.5, 0.15); b.box('wood', -10, 0, -2, 0.15, 2.3, 0.15);
@@ -106,7 +106,7 @@ export default defineLocation({
     b.box('plank', 10, 18.3, -17, 3, 0.22, 4, { walk: true, solid: false });
     b.statue(8, -19, 3, 'stone', 0.5, 'orb');
     b.chest(11, -18, 4, { y: 18.52 });
-    b.spot('lore', 9.4, -16, { title: 'At the source', text: 'I climbed up to see where it begins. It begins here, and it is warm. Water from under a mountain should not be warm.' }, 18.52);
+    b.spot('lore', 9.4, -16, { title: 'At the source', text: 'I climbed every timber ladder to see where the river breaks from the cliff. The stream issues warm from the rock, though mountain snowmelt should run cold.' }, 18.52);
 
     // a second small secret: under the western overhang
     b.chest(-21, -5.4, 2, { hidden: true });

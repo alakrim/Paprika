@@ -9,7 +9,7 @@ const BRONZE = 0x9a7a44, VERD = 0x5a8a7a, SAIL = 0xaab4c0, SLATE = 0x4e5a6a, PAL
 
 export default defineLocation({
   id: 'raincount',
-  tagline: 'It is raining very precisely on one side of the yard.',
+  tagline: 'A bronze basin on iron stilts and six tall masts that catch rain from clear skies.',
   settlement: { faction: 'free', pop: 6, races: { human: 5, durn: 2, fenling: 1 }, wealth: 3, yields: { food: 1.3, cloth: 0.5 } },
 
   terrain(t) {
@@ -69,7 +69,7 @@ export default defineLocation({
       b.box('wood', x, f * 1.4 + 0.1, z, 0.1, 2.2, 0.1, { solid: false }); b.box('cloth', x + 0.28, f * 1.4 + 1.9, z, 0.5, 0.34, 0.04, { color: f < 0.4 ? 0x9a3a2a : 0x3a6a8a, solid: false });
     }
     b.beam('wood', [9, 2.3, -2], [22, 2.3, -4], 0.16, { color: WOOD });
-    b.lore(14, 1.4, 'Chalked on a tank', 'BRACKENFORD, eleven days of rain, taken at Thaw. To be returned by Harvest. Below, in another hand: which Harvest.');
+    b.lore(14, 1.4, 'Chalked on a tank', 'Brackenford: eleven days of rain, drawn at thaw and due back by harvest. Chalked beneath in another hand: which harvest.');
     b.spot('work', 12, 1.5, { job: 'scribe' }); b.spot('work', 18, 1, { job: 'scribe' });
 
     // gauges on posts, dotted about like gravestones
@@ -91,10 +91,10 @@ export default defineLocation({
     b.spot('gate', -33, 8); b.spot('guard', -29, 6); b.spot('guard', -29, 11); b.lamp(-31, 5.6, BLUE, 2.8); b.lamp(-31, 11.2, BLUE, 2.8);
     b.bench(-4, 9, 0.3); b.bench(6, 9, -0.3); b.campfire(0, 11); b.spot('pray', cx - 3, cz + 7);
 
-    b.npc(3, 2, { name: 'Ambrel Toss', role: 'merchant', race: 'durn', color: 0x3a5a70, weapon: 'staff', level: 9, lines: ['Every drop on this hill belongs to somebody else. That is what makes it a business.', 'We do not make weather. Nobody makes weather. We borrow it from a place that has it and we write down where.', 'A debt is only a debt if somebody can collect. I have given that sentence a great deal of thought at night.', 'The orchard people say we killed their trees one dry summer. We borrowed. There is a distinction. It is mainly in the spelling.'] });
-    b.npc(-9, 9, { name: 'Nettle Sump', role: 'porter', race: 'fenling', color: 0x6a8a6a, lines: ['I read the tanks. Tank says low. Tank has been saying low since spring.', 'You can hear a borrowed cloud. It sounds homesick.', 'Do not stand under the bowl on the sixth day. Do not ask me which day is the sixth.', 'Somewhere a farmer is looking at his sky and it is here.'] });
+    b.npc(3, 2, { name: 'Ambrel Toss', role: 'merchant', race: 'durn', color: 0x3a5a70, weapon: 'staff', level: 9, lines: ['Every drop falling in this yard was weighed and billed to an account, which is how we keep the masts turning.', 'Nobody can conjure weather out of nothing. We draw clouds from wet valleys and enter the debt on tallies.', 'A debt only matters while the lender has breath to collect it, though my clerks still audit every tank at noon.', 'The orchard folk claim we parched their apple trees three summers back. Our ledgers call it a seasonal loan, not a theft.'] });
+    b.npc(-9, 9, { name: 'Nettle Sump', role: 'porter', race: 'fenling', color: 0x6a8a6a, lines: ['I check the tank gauges every morning, and the floats have been sitting near the mud since spring.', 'Put your ear to a full canvas sail and you\'ll hear the borrowed rain muttering to go home.', 'Keep clear of the bronze basin on the sixth day of the tally, when the sluice gates dump the surplus.', 'Some farmer two valleys east is squinting at a dry sky while his clouds drip into our barrels.'] });
     b.chest(-4, -21, 3, { hidden: true });
-    b.lore(-0.5, -20, 'Scratched into one leg of the bowl', 'The first Comptroller borrowed a single afternoon of drizzle to water a window box. She returned it with a little extra, to be polite. Nobody has managed it since.');
+    b.lore(-0.5, -20, 'Scratched into one leg of the bowl', 'The first Comptroller borrowed one afternoon of drizzle for a window box, and paid it back with a fair shower. No clerk since has balanced a barrel.');
     b.chest(29, -22, 2, { hidden: true }); b.rocks(28, -22, 4, 6, 0.6, 2);
     for (const [x, z] of [[-31, -24], [30, 22], [-4, 32]] as const) b.grove('birch', x, z, 4, 4, 0.7, 1.1);
     b.tree('willow', 22, -12, 1.1);

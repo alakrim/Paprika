@@ -58,7 +58,7 @@ export default defineCave({
     b.box('void', 0, 0, 54, 3, 3.4, 0.4);
     arch(0, 53, 0, 6); arch(-3, 36, 0.3, 6); arch(-2, 27, -0.2, 6);
     moss(4, 46); moss(-5, 33, BLUE);
-    b.lore(-4, 44, 'Carved in a root, the letters healing over', 'Sing on the way down. It likes to know it is you.');
+    b.lore(-4, 44, 'Carved in a root, the letters healing over', 'Sing softly on your way down so the wood knows you belong to the boughs above.');
 
     // ---------------------------------------------------------------- the hanging gallery: the great taproot
     b.cyl('bark', -1, -0.4, 17, 2.2, 2, { color: ROOT });
@@ -72,7 +72,7 @@ export default defineCave({
     for (const [x, z, h] of [[-46, 16, 2.6], [-34, 6, 1.8], [-44, 4, 1.3], [-32, 17, 1.5], [-48, 10, 0.9]] as const) b.shroom(x, z, h, BLUE);
     moss(-38, 16, MOSS, 12); moss(-36, 8, MOSS); b.light(-41, 1, 9, BLUE, 1, 11);
     b.chest(-47, 12, 2, { hidden: true });
-    b.lore(-35, 12, 'A forager\'s note, pinned with a thorn', 'The roots hum at night. Lay your ear to one. It is the same three notes, and then a long wait, as if for an answer.');
+    b.lore(-35, 12, 'A forager\'s note, pinned with a thorn', 'Press your ear against the taproot after dark. Three low notes sound from below, followed by a long wait for an answer.');
     b.lair(-40, 14, 'wisp', 2, { level: 6, radius: 4 });
 
     // ---------------------------------------------------------------- silk larder
@@ -80,7 +80,7 @@ export default defineCave({
     web(46, 3, -2, 3.6, Math.PI / 2 - 0.3); web(30, 3.2, 0, 3, Math.PI / 2); web(38, 3, 14.5, 3.4, 0); web(10, 2.8, 17, 2.4, Math.PI / 2);
     moss(36, 6, BLUE, 11); moss(43, -5, MOSS);
     b.chest(43, 10, 3);
-    b.lore(35, 2.5, 'From inside a torn cocoon', 'Day two, I think. She does not eat us. She hangs us by the humming roots so we hum too.');
+    b.lore(35, 2.5, 'From inside a torn cocoon', 'Second day down here, I think. She does not feed on us; she hangs us beside the humming roots until our voices match the pitch.');
     b.lair(38, 4, 'spider', 4, { level: 8, radius: 7 });
 
     // ---------------------------------------------------------------- crossing and egg chamber
@@ -96,7 +96,7 @@ export default defineCave({
     b.statue(32, -39, 2.6, 'moss', -0.7, 'broken');
     for (const [x, z] of [[24, -36], [30, -30], [34, -34]] as const) { b.sphere('bone', x, 0.2, z, 0.25, { solid: false }); b.beam('metal', [x, 0.05, z], [x + 1, 0.1, z + 0.5], 0.08, { color: 0xc8d8c8 }); }
     web(35, 3, -40, 3.2, -0.7); moss(27, -37, SAP, 10);
-    b.lore(30, -36, 'Faelar\'s journal', 'The spiders took my breastplate and one of them is wearing it. I would laugh. The queen is not the sickness. She is what the roots grew to keep the rest of us out.');
+    b.lore(30, -36, 'Faelar\'s journal', 'The weavers dragged off my breastplate, and their queen has wedged it over her thorax. She is not the blight on the grove; the roots bred her to bar this tunnel against what sleeps below.');
     b.chest(33, -38, 4);
     b.lair(27, -33, 'spider', 2, { level: 10, radius: 4 });
 
@@ -108,9 +108,9 @@ export default defineCave({
     b.light(0, 3.6, -51, SAP, 2, 22, { flicker: 0.12 });
     for (let i = 0; i < 9; i++) { const a = Math.PI + (i - 4) * 0.36; root([[Math.sin(a) * 0.8, 3, -52.4 + Math.cos(a) * 0.8], [Math.sin(a) * 4, 4.6, -52 + Math.cos(a) * 3], [Math.sin(a) * 9, 2.6, -48 + Math.cos(a) * 9], [Math.sin(a) * 13, -0.3, -46 + Math.cos(a) * 12]], 0.8); }
     for (const s of [-1, 1]) { root([[s * 1.4, 2.6, -51], [s * 4, 1.6, -48], [s * 7, -0.2, -45]], 0.6); moss(s * 9, -42, MOSS, 10); }
-    b.boss(0, -42, { name: 'The Brood Mother', body: 'spider', level: 13, scale: 3, color: 0x4a6a48, drops: 'brood-silk', intro: 'The humming stops.' });
+    b.boss(0, -42, { name: 'The Brood Mother', body: 'spider', level: 13, scale: 3, color: 0x4a6a48, drops: 'brood-silk', intro: 'A thousand spun threads shudder, and the humming stops across the chamber.' });
     b.chest(-9, -50, 4);
-    b.lore(5, -47, 'Old sylfen script on the seed\'s cradle', 'Planted over the thing under the hill, that it should have something heavy to dream beneath. Do not wake the gardener. Do not wake the garden.');
+    b.lore(5, -47, 'Old sylfen script on the seed\'s cradle', 'Planted above the sleeper beneath the hill, that deep roots might pin it fast. Do not wake the gardener, and do not disturb the bed.');
 
     // fungus lighting the edges of the big rooms
     for (const [x, z, h, c] of [[-12, -47, 2.2, MOSS], [12, -47, 2.6, BLUE], [-11, -37, 1.3, BLUE], [12, -38, 1.5, MOSS], [-10, 24, 1.8, BLUE], [8, 23, 1.4, MOSS], [-9, 10, 1.2, SAP], [8, 11, 2, BLUE]] as const) { b.shroom(x, z, h, c); b.shroom(x + 0.9, z + 0.5, h * 0.38, c); b.shroom(x - 0.5, z + 0.9, h * 0.35, c); }
@@ -120,7 +120,7 @@ export default defineCave({
     b.bed(52, 32, 0.6); b.table(48, 31, 0.3); b.shelf(50, 35, Math.PI, true);
     b.light(50, 2.5, 30, SAP, 1, 10);
     b.chest(53, 28, 5, { hidden: true });
-    b.lore(48.6, 29.5, 'Sheet of music, much crossed out', 'Three notes down here, three notes up there. I have found the fourth. I am not going to sing it.');
+    b.lore(48.6, 29.5, 'Sheet of music, much crossed out', 'Three notes down in the roots, three notes high in the canopy. I have found the fourth chord, and I mean never to sing it.');
     b.lair(-6, -14, 'rat', 4, { level: 5, radius: 5 });
   },
 });

@@ -12,7 +12,7 @@ const BLACK = 0x34303a, RED = 0x9a1e16;
 
 export default defineLocation({
   id: 'cinderfast',
-  tagline: 'Every door faces the mountain. Every night they ask it if tonight.',
+  tagline: 'Black stone houses facing the peak where pilgrims wait beside an unfinished stair.',
   settlement: { faction: 'cinder', pop: 12, races: { ashen: 7, human: 3, durn: 1, fenling: 1 }, wealth: 1, yields: { ore: 2, herbs: 1 } },
 
   terrain(t) {
@@ -79,7 +79,7 @@ export default defineLocation({
       for (let i = 0; i < 7; i++) b.box('glow', -1.2 + i * 0.4, 1.8, -24 + (i % 2) * 0.35, 0.1, 0.22, 0.1, { glow: true, color: 0xffb040, ghost: true });
       for (let i = 0; i < 4; i++) { b.spot('pray', -3 + i * 2, -21); b.bench(-4.5 + i * 3, -16.5, Math.PI); }
       b.chest(0, -37.8, 4, { hidden: true, y: 6.8 });
-      b.spot('lore', 1.4, -37.4, { title: 'At the top of the Waiting Stair', text: 'There is no more stair. Only the mountain, and scratched into the last step: "WHEN IT WAKES WE WILL WALK THE REST OF THE WAY ON ITS BREATH."' }, 6.8);
+      b.spot('lore', 1.4, -37.4, { title: 'At the top of the Waiting Stair', text: 'The steps end in open ash above the street. Chiseled along the topmost riser: When it wakes, we shall walk the rest of the ascent upon its breath.' }, 6.8);
       b.spot('patrol', 0, -10); b.spot('patrol', 0, 26);
 
       // the well, the shrine, a market of relics and hard bread
@@ -92,12 +92,12 @@ export default defineLocation({
       b.chest(25, -20, 2, { hidden: true });
       // ash-grave garden: red ribbons for those who walked up early
       for (let i = 0; i < 12; i++) { const x = -24 + (i % 4) * 3, z = -18 + Math.floor(i / 4) * 3.2; b.box('darkstone', x, -0.1, z, 0.4, 1.2 + (i % 3) * 0.3, 0.3, { color: 0x201c24 }); if (i % 2 === 0) b.cloth(x + 0.3, 0.5, z, 0.14, 0.8, RED); }
-      b.lore(-19.5, -10.5, 'Roll of the Early Walkers', 'Twelve names. Beside the last: "came back. would not say what is in the gullet. would not stop saying it is very large."');
+      b.lore(-19.5, -10.5, 'Roll of the Early Walkers', 'Twelve names recorded in soot. Beside the final entry: returned alive, refused to name what coils in the gullet, repeats only that it fills the mountain.');
 
-      b.npc(3, -15, { name: 'Mother Calcine', role: 'priest', color: 0x8a1a14, lines: ['We are not praying to it. We are keeping it company until it is finished sleeping.', 'The crown in Vael broke the night the mountain first turned over. Ask them why they hide the date.', 'You smell of far places. It eats those last.'], quest: 'Carry an unlit censer to the altar on the Cinder Crown.' });
-      b.npc(-6, 18, { name: 'Sexton Bram Ash', role: 'innkeeper', race: 'ashen', shop: 'general', lines: ['Bed, broth, a bell at midnight. No refunds on the bell.', 'The road north-east is for pilgrims. They do not use it twice.'] });
-      b.npc(6, 21, { name: 'Ysolde Coalhand', role: 'smith', race: 'durn', shop: 'smith', weapon: 'hammer', lines: ['Obsidian takes an edge steel only dreams of.', 'I make their bells. I leave one a quarter-tone flat so it cannot call anything properly.', 'The winter fort lies west. They think the danger is coming from the north. Sweet.'] });
-      b.npc(19, -18, { name: 'Doubting Perpetua', role: 'scribe', lines: ['I have measured the tremors. It is not asleep. It is deciding.', 'I leave on the next cart. I have said that for a year.', 'If it must be killed, someone has to go down the gullet. Someone with boots.'], quest: 'Learn whether the thing under the mountain can die.' });
+      b.npc(3, -15, { name: 'Mother Calcine', role: 'priest', color: 0x8a1a14, lines: ['We do not offer blood to the crater. We keep vigil at the bells until its long slumber reaches an end.', 'The royal circlet in Vael Auren fractured the very night the mountain shifted in its sleep. Ask the capital why their clerks struck the date from the rolls.', 'You carry the dust of distant roads. The waking fire turns toward strangers last of all.'], quest: 'Carry an unlit censer to the altar on the Cinder Crown.' });
+      b.npc(-6, 18, { name: 'Sexton Bram Ash', role: 'innkeeper', race: 'ashen', shop: 'general', lines: ['Clean pallet, barley broth, and the midnight bell rung outside your shutter. Coin up front, no rebates if the bells wake you.', 'The northeast switchback belongs to the pilgrim processions. Carts climb up in one direction and rarely come back down.'] });
+      b.npc(6, 21, { name: 'Ysolde Coalhand', role: 'smith', race: 'durn', shop: 'smith', weapon: 'hammer', lines: ['Volcanic glass holds a keener edge than any river steel, if your hammer knows where to tap.', 'I cast the temple bells myself, and I leave the smallest one a quarter tone flat so the triad never rings true enough to wake anything below.', 'The northern garrison at the fort stacks pikes toward the ice pass while the ground heats beneath their boots.'] });
+      b.npc(19, -18, { name: 'Doubting Perpetua', role: 'scribe', lines: ['I have logged every tremor on my plumb line for three seasons. The mass beneath us is not resting; it is shifting its weight.', 'Every month I pack my ink chest to take the next southbound cart, yet I stay to record one more reading.', 'If that creature can be slain at all, someone in stout boots must descend the gullet and test it with iron.'], quest: 'Learn whether the thing under the mountain can die.' });
     });
     // ---------------- black teeth of old lava around the town
     for (const [x, z, h, l] of [[-34, -14, 9, 0.2], [-30, -24, 13, -0.1], [-24, -32, 7, 0.3], [30, 18, 10, -0.25], [24, 30, 7, 0.1], [34, -6, 8, 0.15], [37, 6, 5, -0.3], [-32, 22, 8, -0.2], [-20, 34, 5, 0.3], [6, 38, 4, -0.2], [32, -20, 11, 0.12]] as const) { spike(x, z, h, l); spike(x + 2.2, z + 1.4, h * 0.55, l * 2); }

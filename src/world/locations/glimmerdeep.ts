@@ -72,7 +72,7 @@ export default defineCave({
     b.light(0, 8, 2, ICE, 2, 34, { flicker: 0.04 });
     b.part('ring', 'rune', 0, 0.28, -0.5, 8.4, 1, 8.4, { glow: true, color: ICE, solid: false });
     for (let i = 0; i < 28; i++) { const a = i * 0.67, r = 3 + (i % 7) * 0.5; b.sphere('glow', Math.sin(a) * r, 1 + i * 0.26, -0.5 + Math.cos(a) * r, 0.09, { glow: true, color: ICE, solid: false, ghost: true }); }
-    b.spot('lore', 0, 3.4, { title: 'The Heart Crystal', text: 'It hums. Three notes, a rest, three notes. Somewhere very far above, a sleeping thing under a great tree hums them back.' }, 0.3);
+    b.spot('lore', 0, 3.4, { title: 'The Heart Crystal', text: 'The great prism vibrates in a slow rhythm of three clear tones, a pause, and three tones more. Far above the mountain roots, something sleeping beneath a wide oak answers on the same beat.' }, 0.3);
     // ways over the water: south from the stair, west, east, north
     for (let z = 29, i = 0; z >= 6; z -= 2.1, i++) pad(Math.sin(i * 0.9) * 1.6, z, 1.3, i);
     for (let x = -29, i = 0; x <= -6; x += 2.1, i++) pad(x, 20 * Math.max(0, (-x - 8) / 21) + Math.sin(i) * 0.6, 1.25, i);
@@ -95,7 +95,7 @@ export default defineCave({
     for (const [x, z, h] of [[-56, -24, 3], [-40, -37, 2.4], [-52, -18, 1.4], [-38, -18, 1], [-57, -34, 1.8]] as const) spray(x, z, h, LIME, h > 2);
     for (const [x, z, h] of [[-44, -35, 2], [-54, -37, 1.3], [-36, -33, 0.9], [-48, -20, 0.8]] as const) b.shroom(x, z, h, LIME);
     b.chest(-52, -38, 3);
-    b.lore(-42, -24, 'Glass jar with a note in it', 'To the hermit. I took one the size of my thumb. It sang in my pocket the whole way up and my teeth still hurt. I have put it back.');
+    b.lore(-42, -24, 'Glass jar with a note in it', 'To the hermit at the falls. I pocketed one crystal splinter no larger than a thumb, yet it hummed all the way up the cliff path until my teeth ached, so I carried it straight back down.');
     b.lair(-46, -26, 'crab', 3, { level: 10, radius: 7 });
 
     // ---------------------------------------------------------------- rose chamber
@@ -110,7 +110,7 @@ export default defineCave({
     b.cart(40, -36, 0.7, 'empty'); spray(40, -36, 0.7, AMBER, false, 0.7);
     b.crate(46, -27); b.barrel(48, -27.5);
     for (const [x, z, r] of [[50, -34, 0.4], [34, -37, 1.9]] as const) b.at(x, z, r, () => { b.beam('wood', [0, 0.05, 0], [1.2, 0.15, 0.2], 0.08); b.box('metal', 1.2, 0.05, 0.2, 0.12, 0.14, 0.6, { ghost: true }); b.sphere('bone', -0.5, 0.2, 0.3, 0.24, { solid: false }); b.box('cloth', -0.6, 0, -0.5, 0.6, 0.18, 1.2, { color: 0x4a3a30, ghost: true }); });
-    b.lore(43, -33, 'A claim marker', 'THIS SEAM PROPERTY OF THE DURN OF KORRHOLD. Under it: this seam is looking at me.');
+    b.lore(43, -33, 'A claim marker', 'This vein claimed by the miners of Korrhold. Scratched below in shaky charcoal: this seam keeps shifting to watch me work.');
     b.chest(55, -36, 4);
     b.lair(44, -36, 'golem', 2, { level: 12, radius: 6 });
 
@@ -118,7 +118,7 @@ export default defineCave({
     for (let i = 0; i < 7; i++) { const a = Math.PI + (i - 3) * 0.42; spray(Math.sin(a) * 10.5, -54 + Math.cos(a) * 10.5, 3 + (3 - Math.abs(i - 3)) * 1.4, i % 2 ? CYAN : ICE, i === 1 || i === 5); }
     spray(0, -63, 6, ICE, true);
     for (let i = 0; i < 9; i++) hang(-7 + i * 1.8, -56 + (i % 3) * 3, 1.5 + (i % 3), ICE);
-    b.boss(0, -55, { name: 'The Facet', body: 'golem', level: 16, scale: 2.2, color: 0xa8e8ff, drops: 'heart-shard', intro: 'A thousand small reflections of you turn their heads at once.' });
+    b.boss(0, -55, { name: 'The Facet', body: 'golem', level: 16, scale: 2.2, color: 0xa8e8ff, drops: 'heart-shard', intro: 'From the pale cathedral arch, a massive figure of interlocking crystal steps clear of the wall, and every polished face mirrors your lantern at once.' });
     b.chest(-4, -61, 5); b.chest(4, -61, 4);
 
     // ---------------------------------------------------------------- the secret: mason Orm's room
@@ -126,7 +126,7 @@ export default defineCave({
     b.statue(45, 47, 2.4, 'whitestone', 2.2, 'robed');
     spray(55, 48, 1.8, CYAN, true); spray(47, 55, 1.2, ROSE); spray(54, 55, 0.9, LIME);
     b.chest(44.5, 52, 4, { hidden: true });
-    b.npc(49, 50, { name: 'Orm the Mason', role: 'mason', race: 'durn', lines: ['Shut your lamp. You do not need it and it is rude.', 'Fifty years I carved the King\'s face. This lot carved itself. I came down to feel small.', 'The island one is not a stone. Stones do not breathe in.', 'Tell them at the hold I am dead. It is easier than telling them I am happy.'], quest: 'Carry his chisel back to Korrhold and say what you like about him.' });
-    b.lore(52, 45.5, 'Orm\'s sketch', 'A careful drawing of the Heart Crystal. Beneath it, the same crystal drawn a year later. It is turned a little, as if to watch the north passage.');
+    b.npc(49, 50, { name: 'Orm the Mason', role: 'mason', race: 'durn', lines: ['Cover that brass lantern; you don\'t need oil down here and the glare spoils the blue glow.', 'Fifty winters I spent chiseling kings\' faces into Korrhold granite. Down here the cavern grew itself, and I came to learn from stone that needs no mallet.', 'That central spire on the island isn\'t dead quartz. True stone doesn\'t draw breath inward at dawn.', 'Tell the stone ward at Korrhold I died beneath a rockfall. Easier for everyone than explaining I stayed down here by choice.'], quest: 'Carry his chisel back to Korrhold and say what you like about him.' });
+    b.lore(52, 45.5, 'Orm\'s sketch', 'A measured ink study of the Heart Crystal, paired with a second sketch drawn twelve months later showing the prism rotated slightly toward the northern tunnel.');
   },
 });

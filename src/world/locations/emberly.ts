@@ -4,7 +4,7 @@ import { lanes } from '../../wilds/mouth';
 // A village that burned. Two families still argue about whose it is, from two tents that face away from each other.
 export default defineLocation({
   id: 'emberly',
-  tagline: 'Seven chimneys. Nobody agrees who any of them belonged to.',
+  tagline: 'Seven blackened chimneys rising out of ash, disputed from two tents pitched back to back.',
   terrain(t) {
     t.flatten(0, 0, 24, 0, 8);
     lanes(t, 'emberly', ['old-vael'], 3);
@@ -22,11 +22,11 @@ export default defineLocation({
     b.fence([[-1, 2.5], [-2, 10], [-1, 22]], 1); b.fence([[1, -2.5], [3, -9], [9, -19]], 1);
     b.tent(-10, 19, 2.4, 0x6a3a30); b.campfire(-9, 15); b.sacks(-13, 17); b.banner(-7, 21, 0x8a2f2a, 3.6);
     b.tent(19, -15, -0.7, 0x2f5878); b.campfire(16, -12); b.crate(21, -12); b.banner(15, -17, 0x2f5878, 3.6);
-    b.npc(-8, 17, { name: 'Hesta Brannock', role: 'farmer', faction: 'free', lines: ['The well is ours. My grandmother dropped a ladle down it.', 'Fenwick will tell you the fire started on our side. Fenwick was not there. Fenwick was at a fair.', 'I am not waiting for him to die. I am waiting for him to go home, which he has not got.'] });
-    b.npc(16, -10, { name: 'Fenwick Oru', role: 'artisan', faction: 'free', lines: ['We had the chimney with the blue brick. Find me the blue brick and I am proved.', 'She moves that fence at night. Not far. A hand, perhaps.', 'Somebody will build here one day and I intend for it to be somebody I am related to.'] });
+    b.npc(-8, 17, { name: 'Hesta Brannock', role: 'farmer', faction: 'free', lines: ['That stone well belongs to our holding. My grandmother dropped her copper ladle straight down it sixty years ago.', 'Fenwick likes to claim the roof sparks blew from our chimney. Fenwick wasn\'t even home that night; he was drinking cider at the cattle fair.', 'I\'m staying right here on my threshold until Fenwick packs his tent and leaves for whatever parish will take him.'] });
+    b.npc(16, -10, { name: 'Fenwick Oru', role: 'artisan', faction: 'free', lines: ['Our hearth carried the glazed blue brick on the chimney breast. Dig that brick out of the rubble and the whole survey swings to my side.', 'Hesta shifts her boundary rails six inches east whenever the moon is dark.', 'Someone with timber and mortar will rebuild this crossroad before autumn, and I mean for my own kin to hold the deed.'] });
     b.spot('sit', -10, 15); b.spot('sit', 15, -13);
-    b.chest(2.6, -13.4, 3, { hidden: true }); b.lore(3.6, -14, 'In the tall chimney, behind a loose brick', 'A blue brick, wrapped in an apron. Under it a list of who owed whom a hen. It is not helpful to either side.');
-    b.lore(-14, -9.6, 'Scorched doorpost', 'It came from the fields on a dry night with the wind going two ways. That is what she said, and then she said it again the other way round.');
+    b.chest(2.6, -13.4, 3, { hidden: true }); b.lore(3.6, -14, 'In the tall chimney, behind a loose brick', 'A glazed blue brick wrapped inside a charred apron, hiding a tally of who owed whom a laying hen. Neither family gains an acre from it.');
+    b.lore(-14, -9.6, 'Scorched doorpost', 'Wind carried sparks from the wheat stubble while gusts shifted twice before midnight. One survivor swore it started north, then reversed her tale when the bailiff asked again.');
     for (let i = 0; i < 6; i++) b.grave(-20 + i * 1.8, -18 + (i % 2), 0.1 * i - 0.2);
     for (let i = 0; i < 14; i++) b.tree('dead', Math.cos(i * 2.4) * (19 + (i % 4) * 3), Math.sin(i * 2.4) * (19 + (i % 4) * 3), 0.7 + (i % 3) * 0.2);
     b.grove('bush', 6, 3, 7, 6, 0.4, 0.8); b.grove(['birch', 'bush'], 24, 18, 6, 7, 0.6, 1);

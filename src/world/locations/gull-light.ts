@@ -9,7 +9,7 @@ const TX = 6, TZ = -10;
 
 export default defineLocation({
   id: 'gull-light',
-  tagline: 'It warns ships off. It is not the rocks it is warning them about.',
+  tagline: 'A striped stone beacon on a jagged reef whose warning lantern burns through every squall.',
 
   terrain(t) {
     t.sculpt(0, 0, 62, (x, z, h, d) => {
@@ -43,7 +43,7 @@ export default defineLocation({
       b.light(0, top + 1.6, 0, 0xffe090, 2.6, 46, { night: true, part: lamp });
       b.cone('slate', 0, top + 3, 0, 2.6, 2.8, { color: 0x6a2420, solid: false });
       b.sphere('gold', 0, top + 5.7, 0, 0.4, { solid: false });
-      b.lore(1.2, 4.9, 'The door of the light', 'Painted and repainted. Under the newest coat you can still read: "DO NOT ANSWER IF IT KNOCKS FROM THE SEA SIDE."');
+      b.lore(1.2, 4.9, 'The door of the light', 'Thick whitewash layered over older paint, though deep letters still show through: never unbar the oak door if knuckles tap from the sea side.');
     }, G);
     // the outside stair, winding up round the tower: climb it
     const steps = 44;
@@ -54,7 +54,7 @@ export default defineLocation({
       if (i % 3 === 0) b.box('wood', TX + Math.sin(a) * (r + 0.75), y, TZ + Math.cos(a) * (r + 0.75), 0.12, 0.9, 0.12, { solid: false });
     }
     b.chest(TX - 2.4, TZ - 0.4, 4, { hidden: true, y: G + 21.3 });
-    b.spot('lore', TX + 2.2, TZ + 1, { title: 'The lamp room', text: 'There is no oil. The lamp is a jar of light with something moving in it, slowly, like a sleeper turning over. The log by it is in one hand for forty years. The last line: "Relief still not come. Very tired. Cannot stop."' }, G + 21.3);
+    b.spot('lore', TX + 2.2, TZ + 1, { title: 'The lamp room', text: 'No oil tank feeds the burner; inside the glass lens, a pale flame turns slowly like a sleeper under linen. Beside it lies forty years of logbook entries in a single hand, ending with one line: relief still overdue, eyes heavy, dare not bank the wick.' }, G + 21.3);
 
     // ---------------- the keeper's cottage, garden and grave
     b.house({ x: -10, z: -8, yaw: 0.7, w: 7, d: 6, use: 'home', wall: 'cobble', roof: 'gable', roofMat: 'slate', roofColor: 0x3a4a5a, roofH: 3, lit: 0xffb050 });
@@ -62,9 +62,9 @@ export default defineLocation({
     b.fence([[-20, -14], [-14, -19], [-6, -20], [-4, -18]], 0.9, 'rail');
     b.crops(-12, -16.5, 6, 3.4, 0.4, 'cabbage');
     b.grave(-18, -5, 1);
-    b.lore(-17, -4, 'The grave behind the cottage', '"ELIAS MARROWAY, KEEPER. HE KEPT IT." The earth is freshly disturbed, from underneath.');
+    b.lore(-17, -4, 'The grave behind the cottage', 'Elias Marroway, Keeper, faithful to his watch. The sod above the headstone has been heaved upward from below.');
     b.spot('work', -12, -13, { job: 'herder' });
-    b.npc(-5, -3, { name: 'Elias Marroway, the Keeper', role: 'keeper', color: 0x4a6a6a, shop: 'general', lines: ['Supper? I have been meaning to have some since spring. Which spring.', 'You came by boat. Did anything follow the boat? Think carefully.', 'A lady asked me once to keep a light so he could find his way back. I am not sure she meant this long.', 'Under the lantern room is my hoard. I cannot climb past the sixth ring of rust any more. Knees.'], quest: 'Relieve the keeper: find what he is keeping watch against.' });
+    b.npc(-5, -3, { name: 'Elias Marroway, the Keeper', role: 'keeper', color: 0x4a6a6a, shop: 'general', lines: ['I meant to boil turnip broth for supper back in the spring, yet the tide keeps shifting my count of the weeks.', 'You moored a skiff on the shingle. Look back toward the stern and make certain nothing swam behind your oars.', 'A pale lady paid me in silver years ago to keep this glass burning so a lost sailor could steer home. I doubt she foresaw forty winters of watch.', 'My strongbox rests under the lantern floor, though my knees stiffen whenever I try to climb past the sixth iron landing.'], quest: 'Relieve the keeper: find what he is keeping watch against.' });
     b.shrine(-2, 4, 'Gull Light');
 
     // ---------------- the landing, and the ships that did not heed
@@ -91,7 +91,7 @@ export default defineLocation({
     // the sea cave under the north cliff: a sand shelf and one knock-worn door leading nowhere
     b.box('stone', 6, -5.6, -31, 7, 1.4, 4, { walk: true, color: 0x6a6a66 });
     b.box('darkwood', 6, -4.2, -29.4, 1.8, 2.8, 0.25, { color: 0x2a1c12 });
-    b.lore(8, -31.4, 'The sea-side door', 'A door set in the bare cliff, barnacled, barred from this side. It is wet on the hinge side. Something has knocked until the paint came off.');
+    b.lore(8, -31.4, 'The sea side door', 'A heavy plank door wedged into the cliff face and crusted with barnacles, barred tightly from this dry shelf. Fresh seawater drips along the hinges where something has battered the lower panels raw.');
     b.sphere('glow', 6, -3, -29.2, 0.14, { night: true, color: 0x50ffb0, solid: false });
     b.light(6, -3, -30.4, 0x40e0a0, 0.9, 9, { night: true, flicker: 0.6 });
     b.lair(24, -16, 'wisp', 2, { level: 9 });

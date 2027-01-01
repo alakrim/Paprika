@@ -10,7 +10,7 @@ const STONE = 0x8a9088, DARK = 0x545a58, MOSS = 0x4a6440, ROOF = 0x3a5458, GREEN
 
 export default defineLocation({
   id: 'sunken-choir',
-  tagline: 'They were still singing when the water reached the altar.',
+  tagline: 'A flooded stone cathedral in the Drown whose apse windows glow at dusk without a keeper.',
 
   terrain(t) {
     t.lake(0, -1, 40, 4.5, W, 0.12);
@@ -77,7 +77,7 @@ export default defineLocation({
     for (let i = 0; i < 12; i++) { const top = Y + (i + 1) * 0.55, x = 9.4 + Math.max(0, i - 3) * 0.62, z = 16.6 + Math.min(i, 3) * 1.05; b.box('stone', x, top - 0.6, z, 1.5, 0.6, 1.3, { walk: true, solid: false, color: stone(i), yaw: i * 0.3 }); }
     b.box('darkwood', 14, 6, 23.8, 4.8, 0.2, 7.2, { walk: true, solid: false });
     b.chest(15, 25, 4, { y: 6.2 });
-    b.spot('lore', 13, 23, { title: 'Bell-ringer\'s slate', text: 'They took the low bell away by night to the fen folk, and hung it where the water could not have it. Its sister stayed. The water has her and she is not quiet.' }, 6.2);
+    b.spot('lore', 13, 23, { title: 'Bell ringer\'s slate', text: 'They hauled the low bell away by night to keep it dry among the fen folk. Her sister stayed behind in the belfry under the water, and still hums at slack tide.' }, 6.2);
 
     // ---------------------------------------------------------------- transepts: drowned roofs
     for (const s of [-1, 1]) {
@@ -127,18 +127,18 @@ export default defineLocation({
     for (const s of [-1, 1]) for (let k = 1; k <= 5; k++) drum(s * (k * 1.7), s < 0 ? 22 : -5, 0.95);
     // the other drowned columns, not for standing on
     for (const x of [-5.5, 5.5]) for (let i = 0; i < 7; i++) { const z = 17 - i * 4.6, h = ((i * 3 + (x > 0 ? 2 : 0)) % 5) * 1.3; b.cyl('marble', x, -6, z, 0.75, 6 + Y + h, { color: 0x98a096 }); if (h > 3) b.box('marble', x, Y + h, z, 2, 0.4, 2, { color: 0xb0b8ac, solid: false }); }
-    // north-west causeway: where the fen path arrives
+    // northwest causeway: where the fen path arrives
     for (let i = 0; i <= 11; i++) { const u = i / 11, x = -27 + u * 18 + Math.sin(i * 2) * 0.4, z = -39 + u * 12; drum(x, z, 1.25); }
     b.shrine(5, 46, 'The Sunken Choir');
     b.campfire(-1, 46);
-    b.npc(-2.5, 44.5, { name: 'Diver Maud Osprey', role: 'porter', race: 'human', lines: ['Gold leaf on everything down there. I brought up a saint\'s hand. It was warm, so I put it back.', 'The apse lights itself at dusk. Pretty. Do not wave.', 'Walk the fallen column. It holds. Mostly.', 'The fen grandmother says her bell hums. So does the floor.'] });
+    b.npc(-2.5, 44.5, { name: 'Diver Maud Osprey', role: 'porter', race: 'human', lines: ['There\'s gold leaf still clinging to the choir stalls down there. Brought up a saint\'s bronze hand once, felt it warm in my palm, and dropped it straight back.', 'Those stained glass panes in the apse light themselves every dusk, though nobody\'s wading out to trim oil lamps.', 'Cross over on the fallen nave column, and mind the slick moss on the stone.', 'The fen grandmother swears her dry bell hums at night, and you can feel the choir flags humming under your boots too.'] });
 
     // ---------------------------------------------------------------- secrets, wraiths, reeds
     // behind the apse, a ledge only visible from the far side
     b.box('stone', 0, -4, -35.5, 5, 4 + Y, 3, { walk: true, color: DARK });
     for (const [x, z] of [[9.5, -32.5], [7, -34.8], [4.4, -35.8]] as const) drum(x, z, 1.1);
     b.chest(-1, -36, 3, { hidden: true, y: Y });
-    b.spot('lore', 1.2, -35.5, { title: 'Scratched on the outer wall', text: 'The Precentor locked the thing in the reliquary and then opened the river sluice. God did not send the water. He did.' }, Y);
+    b.spot('lore', 1.2, -35.5, { title: 'Scratched on the outer wall', text: 'The Precentor bolted something inside the reliquary and opened the river sluice himself. The flood did not come from the sky.' }, Y);
     // the half-sunk confessional on the west transept
     b.box('plank', -16, -2, -6, 3, 2 + Y, 3, { walk: true, color: 0x4a3828 });
     for (const [x, z, s] of [[-17.4, -6, 0], [-16, -7.4, 1]] as const) b.box('darkwood', x, Y, z, s ? 3 : 0.2, 2.2, s ? 0.2 : 3);

@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit",
     "shot": "node tools/shot.mjs",
     "check": "tsx tools/check.ts",
+    "noslop": "tsx tools/no-slop.ts",
     "bench": "npm run build && node tools/bench.mjs"
   },
   "dependencies": {

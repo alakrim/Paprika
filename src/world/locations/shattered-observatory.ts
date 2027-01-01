@@ -10,7 +10,7 @@ const BRASS = 0xc89038, ROBE = 0x3a3450, PALE = 0xb8b0b8;
 
 export default defineLocation({
   id: 'shattered-observatory',
-  tagline: 'The astronomers left in a hurry. Upward, by one account.',
+  tagline: 'Half a marble dome perched on a mesa, with brass rings turning above a bridge into thin air.',
 
   terrain(t) {
     t.plateau(4, -2, 23, MESA, 3.5, 0.08);
@@ -29,7 +29,7 @@ export default defineLocation({
     b.at(6, -4, 0, () => {
       const R = 11;
       b.cyl('marble', 0, -0.4, 0, R + 1.4, 0.8, { walk: true, color: stone(0.85) });
-      // wall segments, broken open to the west and the south-east
+      // wall segments, broken open to the west and the southeast
       for (let i = 0; i < 32; i++) {
         const a = (i / 32) * Math.PI * 2, deg = (a * 180) / Math.PI;
         if (Math.abs(deg - 270) < 24) continue;
@@ -60,14 +60,14 @@ export default defineLocation({
       const sun = b.sphere('glow', 0, 6.2, 0, 1.1, { glow: true, color: 0xffd070, solid: false });
       b.light(0, 7.4, 0, 0xffc860, 2, 24, { part: sun, flicker: 0.04 });
       for (const [r, y, a, s, c] of [[3.4, 7.4, 0.4, 0.5, 0x60a0ff], [4.6, 5.6, 2.8, 0.7, 0xff7050], [5.6, 8.2, 4.6, 0.4, 0xa0ffc0]] as const) { b.sphere('glow', Math.sin(a) * r, y, Math.cos(a) * r, s, { glow: true, color: c, solid: false }); b.beam('gold', [0, 7.3, 0], [Math.sin(a) * r, y + s, Math.cos(a) * r], 0.1); }
-      // the great lens, aimed up and south-east along the bridge
+      // the great lens, aimed up and southeast along the bridge
       b.beam('metal', [-4, 1, -5], [1, 9.5, -0.5], 1.7, { thick2: 2.3, color: 0x6a5830 });
       b.beam('glass', [1, 9.5, -0.5], [1.35, 10.1, -0.2], 2.2, { color: 0x90c8ff });
       b.box('wood', -3.6, 0.3, -4.6, 1.6, 2, 1.6, { color: 0x4a3020 });
       // the star-reader's desk and shelves
       b.shelf(-3, 9.6, Math.PI); b.shelf(3, 9.6, Math.PI); b.shelf(8.6, 4.6, -2.05);
       b.table(4, 6); b.spot('work', 4, 5, { job: 'scribe' });
-      b.lore(3.2, 6.4, 'The last page of the star log', '"Ninth night. The red one is not a star. It has moved against all the others. It is getting nearer the mountain, or the mountain is calling it. Tenth night: Falling."');
+      b.lore(3.2, 6.4, 'The last page of the star log', '"Ninth night. The red point is no fixed star; it shifts against the constellations toward the mountain. Tenth night: It is falling."');
       // floor star-map
       for (let i = 0; i < 24; i++) { const a = i * 2.4, r = 3.4 + (i * 0.29) % 6.6; b.box('glow', Math.sin(a) * r, 0.41, Math.cos(a) * r, 0.22, 0.03, 0.22, { night: true, color: i % 5 ? 0x8098ff : 0xffe0a0, ghost: true }); }
       // a hatch under the orrery's plinth
@@ -90,7 +90,7 @@ export default defineLocation({
       for (const [x, y, z, s] of [[1.8, -2, 27, 1.2], [-2.2, 1.6, 30, 0.8], [0.6, 3.4, 33, 0.6], [2.8, 0, 35, 0.4]] as const) b.part('rock', 'marble', x, y, z, s, s * 0.7, s, { color: stone(0.9), solid: false, fixed: true, roll: z });
       const star = b.part('crystal', 'glow', 0, 8, 38, 0.9, 1.8, 0.9, { glow: true, color: 0xff3828, solid: false, fixed: true, spin: true });
       b.light(0, 6, 34, 0xff3020, 1.4, 16, { night: true, part: star });
-      b.lore(0, 26.6, 'At the end of the bridge', 'There is nothing ahead but one red point, low in the sky. Someone has nailed a child\'s slipper to the last stone.');
+      b.lore(0, 26.6, 'At the end of the bridge', 'The bridge ends above empty air facing a low red light in the sky, with a child\'s leather slipper nailed to the final flagstone.');
       b.chest(0.8, 26.2, 3, { y: 1 });
     }, G);
 
@@ -106,8 +106,8 @@ export default defineLocation({
 
     // ---------------- who is still here
     b.tent(-33, -9, 1.4, ROBE); b.campfire(-30, -12);
-    b.npc(-30, -9.5, { name: 'Lector Osk', role: 'scribe', color: ROBE, lines: ['I was sent by the Athenaeum at Vael to fetch one book. Eleven years ago.', 'It hums at night. The brass is listening to something and answering.', 'The sun in the middle is real. Very small. Do not tell the crown, they will want it.', 'There is a hatch under the orrery. I cannot lift it. My back, you understand, and my nerves.'], quest: 'Read the last page of the star log.' });
-    b.at(0, 0, 0, () => b.npc(4, -6, { name: 'The Unwinding Clerk', role: 'artisan', race: 'sylfen', lines: ['I wind the rings. If I stop, the day after will not know to arrive. Probably.', 'They all walked out on the bridge. I counted. Forty. I heard no one fall.'] }), G);
+    b.npc(-30, -9.5, { name: 'Lector Osk', role: 'scribe', color: ROBE, lines: ['The Athenaeum at Vael sent me up this mesa to retrieve one star chart eleven years ago, and I am still waiting for the wind to drop.', 'Every midnight the brass rings begin to hum, as though answering a signal from across the canyon.', 'That glowing globe in the orrery burns with real fire. Keep word of it from the Crown, or they will send wagons to pry it loose.', 'A trapdoor sits beneath the central plinth, though my back and nerves keep me from lifting the bronze ring myself.'], quest: 'Read the last page of the star log.' });
+    b.at(0, 0, 0, () => b.npc(4, -6, { name: 'The Unwinding Clerk', role: 'artisan', race: 'sylfen', lines: ['I oil the teeth and rewind the brass rings each morning so the hours stay true.', 'I counted forty scholars walking out along that broken bridge on the last night, and never heard a single body hit the rocks below.'] }), G);
     b.lair(14, -18, 'wisp', 3, { level: 14 }); b.lair(18, 24, 'golem', 1, { level: 16 });
     b.chest(32, 17.5, 2, { hidden: true });
     b.grove(['dead', 'pine'], -26, -28, 10, 8); b.grove(['dead', 'bush'], 30, -30, 8, 6); b.grove(['pine', 'birch'], -26, 28, 9, 7);

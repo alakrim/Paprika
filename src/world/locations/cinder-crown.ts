@@ -10,7 +10,7 @@ const FLOOR = -9;
 
 export default defineLocation({
   id: 'cinder-crown',
-  tagline: 'The mountain wears it. Do not try it on.',
+  tagline: 'Black basalt spires ringed around a lava bowl where the mountain breathes beneath an empty altar.',
 
   terrain(t) {
     const smooth = (a: number, b: number, v: number) => { const u = Math.max(0, Math.min(1, (v - a) / (b - a))); return u * u * (3 - 2 * u); };

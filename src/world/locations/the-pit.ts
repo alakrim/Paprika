@@ -10,7 +10,7 @@ const TIMBER = [0x5a3c28, 0x4c3424, 0x66462e];
 
 export default defineCave({
   id: 'the-pit',
-  tagline: 'When the crane stops, listen. Everyone else is.',
+  tagline: 'Deep mine drifts beneath Redgallow where chained crews listen for the treadwheel crane to stop.',
   size: 160,
   wallH: 6,
   mood: { ambient: 0x503a34, ambientPower: 1, fog: 0x100806, fogDensity: 0.015, music: 'cave' },
@@ -72,8 +72,8 @@ export default defineCave({
     for (const [x, z] of [[-16, -2], [-14, -5], [15, 7], [9, -15], [6, 17]] as const) { b.rock(x, z, b.rng.range(0.7, 1.3), 'stone', shade(ROCK, 0.9)); b.spot('work', x + 1.2, z + 0.6, { job: 'miner' }); }
     for (const [x, z] of [[-10, 14], [17, -2], [-6, -17]] as const) frame(x, z, x * 0.2, 3.4);
     b.spot('guard', -3, 16); b.spot('patrol', 12, 8); b.spot('patrol', -13, -8);
-    b.npc(-12, 2, { name: 'Wheel-walker Tansy', role: 'thrall', color: 0x6a5a4a, lines: ['Eighteen thousand steps a shift. Goes nowhere. Do not stop, he listens.', 'If the wheel stops with no order, every cage will know what it means. We agreed.', 'The key is on Vark. Vark does not sleep. Vark does enjoy being admired.'], quest: 'Take Vark\'s key, then stop the crane.' });
-    b.lore(-3.5, -9.5, 'Cut into the treadwheel', 'Tally marks, then, smaller: "when it stops / count twenty / then everything"');
+    b.npc(-12, 2, { name: 'Wheel Walker Tansy', role: 'thrall', color: 0x6a5a4a, lines: ['Eighteen thousand steps a shift going nowhere inside this wheel. Keep moving, because the overseers listen for the creak.', 'If the wheel stops without a whistle from above, every cage crew knows to rush the bars.', 'Vark keeps the cage key on a leather cord under his shirt, and he never drops his guard unless you flatter him.'], quest: 'Take Vark\'s key, then stop the crane.' });
+    b.lore(-3.5, -9.5, 'Cut into the treadwheel', 'Notches cut along the timber rim, followed by scratched letters: when the wheel halts, count twenty breaths, then break.');
 
     // ---------------- the cage hall
     const cages: [number, number, number][] = [[-52, 24, 0.3], [-46, 27, -0.05], [-40, 26, -0.4], [-54, 14, 1.5], [-47, 11, 3.2], [-39, 11, 3.6]];
@@ -88,8 +88,8 @@ export default defineCave({
     b.campfire(-46, 18.6); lamp(-53, 20, 2.3, 0.6); lamp(-40, 18, 2.6, 0.7);
     b.lamp(-35, 22, 0xffa850);
     for (const [x, z] of [[-49, 18], [-43, 16]] as const) b.bench(x, z, x < -46 ? Math.PI / 2 : -Math.PI / 2 + 0.3);
-    b.npc(-47, 24, { name: 'Old Sedge', role: 'thrall', color: 0x5a4a3c, lines: ['Six cages, one key. They never imagined we would be friends.', 'North of the red galleries the picks stop. Nobody screams. That is the bad part.', 'My daughter is in Saltmere. If you meet a ropemaker with my ears, say I am stubborn.'], quest: 'Free the thralls of the pit.' });
-    b.npc(-41, 24.4, { name: 'Bren No-Longer-Smith', role: 'thrall', race: 'durn', color: 0x4a4038, lines: ['I have been sharpening a spoon for a month. It is a very good spoon.', 'Get the cages open. We will handle the guards with whatever we have.'] });
+    b.npc(-47, 24, { name: 'Old Sedge', role: 'thrall', color: 0x5a4a3c, lines: ['Six iron cages and one master key. The wardens never counted on us sharing the same signal.', 'North past the red ore seams, the pickaxes go quiet without anyone calling out. Stay clear of those drifts.', 'My daughter works the ropewalks down in Saltmere. If you pass her, tell her Old Sedge hasn\'t given in.'], quest: 'Free the thralls of the pit.' });
+    b.npc(-41, 24.4, { name: 'Bren Once a Smith', role: 'thrall', race: 'durn', color: 0x4a4038, lines: ['I\'ve been grinding an iron wedge down on a whetstone for a month, hidden under my straw.', 'Pop the padlocks on these six cages and we\'ll rush the watch with pick handles and chain links.'] });
     b.chest(-57, 19, 2, { hidden: true });
     frame(-42, -8, 0.3, 4); frame(-46, -18, -0.3, 4); lamp(-45, -12);
 
@@ -105,9 +105,9 @@ export default defineCave({
     b.shelf(53, 7, -0.1); b.shelf(55, 16, -Math.PI / 2 + 0.08, true); b.bed(52, 18, 1.65); b.bed(44, 18.4, 1.55);
     b.brazier(43, 7, 0.9, 0xff8028); lamp(50, 12, 2.6, 1.2, 0xffc878);
     b.chest(55, 11, 3); b.barrel(42, 17); b.crate(54, 19, 1);
-    b.boss(47, 9, { name: 'Vark Sane, Keeper of the Key', body: 'slaver', level: 12, scale: 1.35, color: 0x5a1a14, drops: 'pit-key', intro: 'He lifts the cord from his shirt so you can see it, and smiles. "Come for this? They always send someone with nice boots."' });
+    b.boss(47, 9, { name: 'Vark Sane, Keeper of the Key', body: 'slaver', level: 12, scale: 1.35, color: 0x5a1a14, drops: 'pit-key', intro: 'He hooks a thumb under the leather cord around his neck and grins. "Come for the brass key? They always send somebody in clean boots."' });
     b.spot('guard', 41, 13); b.spot('sit', 48, 13);
-    b.lore(49.5, 12.6, 'Vark\'s list', '"Tansy, wheel. Sedge, carry. No. 31, lost in the quiet. No. 32, lost in the quiet. Ask the Master for more. Do not say why."');
+    b.lore(49.5, 12.6, 'Vark\'s list', 'Tansy on the wheel. Sedge on ore carts. Thirty one and thirty two missing in the quiet drifts. Requisition two replacements from the Master without stating why.');
 
     // ---------------- the quiet galleries
     frame(30, -16, -0.9, 4); frame(36, -26, -0.3, 4); lamp(33, -21, 2, 0.6);
@@ -125,7 +125,7 @@ export default defineCave({
     const st = b.part('crystal', 'glow', -27, 0.9, -56, 0.8, 1.5, 0.8, { glow: true, color: 0xffd060, solid: false, spin: true });
     b.light(-27, 2.4, -56, 0xffd070, 1.8, 14, { part: st, flicker: 0.02 });
     b.chest(-30.6, -57, 4, { hidden: true });
-    b.lore(-25, -53.6, 'The circled gallery', 'A little sun is painted over the arch, the sort a child draws. Below: "Warm yourself. Take the stone to them. It is what we dug for before we dug for anyone else."');
+    b.lore(-25, -53.6, 'The circled gallery', 'A crude yellow sun painted above the arch, with letters chipped beneath: Warm yourself here, and carry the sunstone back to the camps as the first miners did.');
 
     for (const [x, z, r, n] of [[0, 60, 9, 10], [0, 2, 22, 46], [-46, 18, 13, 16], [-44, -32, 11, 16], [40, -38, 11, 14], [-2, -54, 10, 10]] as const) rubble(x, z, r, n);
   },

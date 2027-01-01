@@ -9,7 +9,7 @@ const STONE = 0x6c6e78, DARK = 0x46484f, TIMBER = 0x5a4430, CROWN = 0x8a2a2e, SN
 
 export default defineLocation({
   id: 'winterwatch',
-  tagline: 'The wall faces north. Every window in the town faces south. Ask them why.',
+  tagline: 'Every shutter in town opens toward the southern hills while the north parapet keeps its watch.',
   settlement: { faction: 'crown', pop: 16, races: { human: 7, durn: 2, gorrak: 1 }, wealth: 2, yields: { food: 1, ore: 2, wood: 2 } },
 
   terrain(t) {
@@ -111,8 +111,8 @@ export default defineLocation({
     flight(BX - 5.8, BZ - 4.4, 16.5, BX - 5.8, BZ + 4, 22.05, 1.6);
     b.box('plank', BX - 5.4, 21.85, BZ + 4.6, 1.8, 0.2, 1.8, { walk: true, solid: false });
     b.chest(BX + 3.8, BZ - 3.8, 3, { y: 22.05 });
-    b.spot('lore', BX - 3.6, BZ + 3.6, { title: 'Beacon-keeper\'s tally', text: 'Standing shapes, by morning count: 31. 31. 31. 34. 34. 40. I have asked to be relieved. 41.' }, 22.05);
-    npc(BX + 3.6, BZ + 3.4, 22.05, { name: 'Keeper Aldous Venn', role: 'guard', race: 'human', lines: ['The fire does not go out. That is the whole order. Nobody has ever told me what happens if it does.', 'From here you can see the Spire. Some nights a light in it looks back.', 'They only move when nobody is counting. So somebody is always counting.'] });
+    b.spot('lore', BX - 3.6, BZ + 3.6, { title: 'Beacon keeper\'s tally', text: 'Standing shapes counted along the ridge at first light: thirty one for three days running, then thirty four, then forty by the end of the week. My relief is overdue, and this morning I counted forty one.' }, 22.05);
+    npc(BX + 3.6, BZ + 3.4, 22.05, { name: 'Keeper Aldous Venn', role: 'guard', race: 'human', lines: ['Keep the oil kettle full and the fire high, because that is the single order we are given. None of the captains have ever told me what crosses the moat if the light fails.', 'From the top platform you can pick out the spire on clear nights, and now and then an amber spark answers us from its high window.', 'Those figures out in the snow never shift while a lantern is trained on them, so we double the night watch and keep our eyes open.'] });
     spot('work', BX + 1, BZ + 3.6, 22.05, { job: 'guard' });
 
     // ================================================================ the town, south of the wall
@@ -122,14 +122,14 @@ export default defineLocation({
     // drill yard
     for (const x of [-29, -26, -23]) { b.box('wood', x, 0, 0.5, 0.25, 1.8, 0.25); b.box('wood', x, 1.25, 0.5, 1.1, 0.18, 0.18, { solid: false }); b.sphere('thatch', x, 2.05, 0.5, 0.3, { solid: false }); spot('work', x, 1.9, 0, { job: 'guard' }); }
     for (const [x, z] of [[-33, 1.5], [-19, -1]] as const) b.brazier(x, z, 0.9);
-    npc(-21, -3, 0, { name: 'Captain Bertrade Ashgrove', role: 'ruler', race: 'human', weapon: 'sword', lines: ['Warmth is rationed. Courage is not, and we are still short.', 'The Crown sends inspectors in summer. It is always summer when they write and never when they arrive.', 'If the durn send word, I hear it first. If the snow sends word, I want to hear it sooner.', 'Do not go past the moat after dusk. That is not advice.'], quest: 'Walk the white beyond the moat at dawn and count the standing shapes. Return with the number. Return.' });
+    npc(-21, -3, 0, { name: 'Captain Bertrade Ashgrove', role: 'ruler', race: 'human', weapon: 'sword', lines: ['Coal and peat are strictly rationed by the garrison ledger, yet the wall still stands short of half its complement.', 'Crown inspectors always sign their dispatches during high summer and never travel north once the passes seal with frost.', 'If the durn send a runner from the mines I am first to hear it, and when the ridge stirs beneath the drift I expect word sooner still.', 'Remain inside the moat wall once dusk settles over the snow.'], quest: 'Cross the frozen moat at dawn to count the standing figures along the white ridge, then bring the exact tally back to me alive.' });
     // the Last Warm Thing
     b.house({ x: -20, z: 17, yaw: Math.PI / 2 + 0.2, w: 11, d: 9, floors: 2, wall: 'wood', wallColor: 0x6e4a30, roof: 'gable', roofMat: 'tile', roofColor: 0x7a2e26, use: 'tavern', chimney: true, sign: 0xd88830, lit: 0xffa040 });
     b.at(-13, 17, 0, () => { b.barrel(0, -4); b.barrel(0.8, -3.4); b.bench(0, 4, -Math.PI / 2); b.torch(0.5, 1.8, 2.2); });
-    npc(-12.5, 14, 0, { name: 'Mother Hulda', role: 'innkeeper', race: 'durn', lines: ['Close the door. CLOSE the door.', 'Hot stew, hot wine, hot stones for your bed. Cold anything costs extra, out of spite.', 'My nephew deserted. Good lad. Look behind my woodpile some time and tell me you saw nothing.', 'The alchemist at Korrhold swears the slag smoke keeps them off. We have no slag.'], shop: 'general' });
+    npc(-12.5, 14, 0, { name: 'Mother Hulda', role: 'innkeeper', race: 'durn', lines: ['Latch that heavy oak door behind you before the draft freezes my broth pots solid.', 'Barley stew, mulled wine, and hot hearth stones for your bedroll all run cheap, though anybody tracking snow onto my rushes pays double out of spite.', 'My nephew walked off the watch last week, smart lad that he is, so if you pass behind my woodpile kindly forget whatever boots you see there.', 'The alchemist down at Korrhold swears smelter slag smoke keeps the pale walkers off, which helps us none since we burn peat up here.'], shop: 'general' });
     // smithy and stores
     b.house({ x: 27, z: 6, yaw: -0.25, w: 8, d: 6.5, wall: 'stone', wallColor: 0x585a62, roof: 'hip', roofMat: 'slate', use: 'smith', chimney: true, sign: 0x60646c });
-    npc(24, 12.5, 0, { name: 'Oksa Frosthand', role: 'smith', race: 'gorrak', lines: ['Steel goes brittle past the moat. Bring a spare.', 'My horns ache before a storm. They have ached for a year.', 'There is old iron in the ice out there. Very old. Still sharp. Why is it still sharp?'], shop: 'smith' });
+    npc(24, 12.5, 0, { name: 'Oksa Frosthand', role: 'smith', race: 'gorrak', lines: ['Ordinary tempered steel turns brittle in the frost past our moat, so pack a spare blade if you mean to cross the ice.', 'My horns always ache a day before a blizzard rolls off the ridge, and they haven\'t stopped throbbing for a twelvemonth.', 'Folks drag up ancient iron spears from the snowdrifts out there that haven\'t taken a speck of rust, and I can\'t guess what foundry forged them.'], shop: 'smith' });
     b.house({ x: 33, z: -6, yaw: -Math.PI / 2, w: 8, d: 7, wall: 'wood', wallColor: 0x544030, roof: 'gable', roofMat: 'snow', roofColor: SNOW, use: 'store' });
     // homes
     b.house({ x: 10, z: 23, yaw: Math.PI - 0.25, w: 7, d: 6, wall: 'wood', wallColor: 0x6a4c34, roof: 'gable', roofMat: 'snow', roofColor: SNOW, use: 'home', chimney: true });
@@ -138,16 +138,16 @@ export default defineLocation({
     b.house({ x: -19, z: 34, yaw: 2.4, w: 7, d: 6, wall: 'plaster', wallColor: 0x8a8478, roof: 'gable', roofMat: 'snow', roofColor: SNOW, use: 'home', chimney: true });
     b.well(6, 14);
     b.stall(-6, 0, 0.3, 0x7a2a2a, 'food'); b.stall(9, 1, -0.3, 0x2a4a6a, 'metal'); b.stall(-8, 12, 1.7, 0x6a5a30, 'cloth');
-    npc(-5, 2.8, 0, { name: 'Dunmore the Sutler', role: 'merchant', race: 'human', lines: ['Socks. Best thing I sell. Ask any veteran.', 'Cinderfast ash is grand on ice. Stinks. Grand.', 'I deliver to the wizard\'s tower. Used to. Left the last crate at the foot of the path and ran.'], shop: 'general' });
+    npc(-5, 2.8, 0, { name: 'Dunmore the Sutler', role: 'merchant', race: 'human', lines: ['Heavy lambskin socks are the finest bargain on my wagon, and any veteran off the wall will tell you the same.', 'Cinderfast grate ash throws twice the bite of river gravel on black ice, even if the sulphur stink lingers in your boots.', 'I used to haul tallow crates up to the wizard\'s spire, until last month when I dropped the load at the stair and bolted back down.'], shop: 'general' });
     b.campfire(1, 22);
-    npc(3, 23, 0, { name: 'Pim the Drummer', role: 'guard', race: 'human', lines: ['I drum at dawn. If I ever drum at night, run to the wall.', 'Saw one of them raise its hand. Waved back before I thought about it.'] });
+    npc(3, 23, 0, { name: 'Pim the Drummer', role: 'guard', race: 'human', lines: ['My drum sounds the morning change at daybreak, so if you ever hear this snare roll after midnight get straight to the ramparts.', 'Yesterday morning one of those pale shapes out on the drift raised a gloved arm, and I caught myself waving back before my wits returned.'] });
     for (const [x, z] of [[-10, 5], [12, 12], [30, 17], [-32, 0], [-2, 30]] as const) b.lamp(x, z, 0xffb060, 3.2);
     // woodpiles (the one behind the inn hides a crawl space)
     const woodpile = (x: number, z: number, yaw: number, n: number) => b.at(x, z, yaw, () => { for (let j = 0; j < 3; j++) for (let i = 0; i < n - j; i++) b.beam('bark', [(i - (n - j - 1) / 2) * 0.5, 0.25 + j * 0.42, -0.8], [(i - (n - j - 1) / 2) * 0.5, 0.25 + j * 0.42, 0.8], 0.46, { shape: 'cyl', color: shade(0x7a5434, 0.85 + ((i + j) % 3) * 0.12), solid: j === 0 }); snowcap(0, 1.4, 0, n * 0.3, 1.7); });
     woodpile(-28.5, 13, 0.2, 8); woodpile(-29.6, 17, Math.PI / 2 + 0.2, 7); woodpile(34, 4, 0.1, 6); woodpile(1, -14, Math.PI / 2, 6);
     b.chest(-31, 14.5, 3, { hidden: true });
     b.bed(-32, 16.5, 0.6);
-    b.lore(-30.6, 15.8, 'A deserter\'s note', 'I am not a coward. I saw my own face on the thirtieth one. Aunt, the soup is good. Do not tell the captain.');
+    b.lore(-30.6, 15.8, 'A deserter\'s note', 'I did not run out of cowardice, Aunt Hulda, for when I held my lantern over the ridge at dawn the thirtieth frozen shape wore my own face. Keep my watch cloak hidden beneath the kindling and do not tell Captain Bertrade.');
     // sled and dogs' run, cart
     b.cart(30, 20, 1.1, 'crates'); b.cart(-36, -1, 1.7, 'hay');
     b.shrine(-7, 30, 'Winterwatch, under the Beacon');
@@ -182,7 +182,7 @@ export default defineLocation({
       b.cloth(-0.1, -0.1, -0.5, 0.9, 1.2, CROWN);
     });
     b.chest(25.6, -39, 4, { hidden: true });
-    b.lore(28.3, -38.8, 'Frozen into a gauntlet', 'Captain: there is a king among them. He does not stand in the rank. He is still in his tomb beneath the Spire and they are waiting for him to get up.');
+    b.lore(28.3, -38.8, 'Frozen into a gauntlet', 'Captain Bertrade: a crowned king waits among the ranks beyond the drift, though he has not yet risen into the line. He still sits inside his stone tomb beneath the Spire while the forty one wait for him to stand.');
     b.rocks(-34, -40, 6, 7, 0.8, 2.4); b.rocks(36, -46, 6, 7, 0.8, 2.2); b.rocks(-46, 10, 5, 6, 0.8, 2);
     for (const [x, z] of [[-46, -44], [-36, -52], [40, -38], [48, -42], [52, 2], [50, 34], [36, 44], [16, 50], [-38, 42], [-50, 20], [-52, 36], [-18, 52]] as const) b.grove('pine', x, z, 6, 6, 0.8, 1.3);
     for (const [x, z] of [[-24, -40], [22, -34], [-10, -35]] as const) b.tree('dead', x, z, 0.8);

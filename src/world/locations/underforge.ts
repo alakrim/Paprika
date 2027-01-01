@@ -66,7 +66,7 @@ export default defineCave({
     b.arrive(0, 61.5, 'korrhold', Math.PI);
     b.box('void', 0, 0, 68.6, 4, 4, 0.4);
     for (const s of [-1, 1]) { b.statue(s * 5, 65, 4.2, 'stone', Math.PI, 'sword'); b.brazier(s * 4.5, 57, 0.8); }
-    b.lore(4.5, 61, 'Cut over the stair, then chiselled at', 'LAST SHIFT OUT, BANK THE FIRES, SAY THE WORD TO THE HANDS. Below, scratched: who was meant to say the word?');
+    b.lore(4.5, 61, 'Cut over the stair, then chiselled at', 'Last shift out, bank the furnaces and speak the dismissal to the iron hands. Scratched below in chalk: who stayed behind to speak the word.');
     for (let z = 52; z >= 38; z -= 7) for (const s of [-1, 1]) { b.box('stone', s * 3.6, 0, z, 1, 5.2, 1.4, { color: STONE }); b.box('rune', s * 3.05, 1.4, z, 0.08, 1.8, 0.5, { glow: true, color: HOT, ghost: true }); b.box('stone', 0, 5.2, z, 8.2, 0.8, 1.4, { color: STONE, solid: false }); }
 
     // ---------------------------------------------------------------- the hall of the Great Anvil (set piece)
@@ -97,14 +97,14 @@ export default defineCave({
       chain(0, -1.8, open + 0.5, 6);
     });
     b.brazier(-37, 26, 1.1); b.torch(-35, 10, 1.8);
-    b.lore(-40, 27, 'Chalked on the bellows frame', 'Do not let the Heart go cold. Do not let it get hungry. These are different things. — H.');
+    b.lore(-40, 27, 'Chalked on the bellows frame', 'Keep the Heart Furnace fed, and never let the coals cool or the crucible crack. Signed, H.');
 
     // ---------------------------------------------------------------- the collapsed seam: three who did not come up
     b.rocks(52, 30, 5, 22, 0.8, 2.6, 'darkstone'); b.rocks(50, 17, 3, 8, 0.6, 1.6);
     for (const [x, z, r] of [[40, 31, 0.4], [44, 33, -0.2], [38, 26, 1.1]] as const) b.at(x, z, r, () => { b.box('cloth', 0, 0, 0, 0.7, 0.18, 1.6, { color: 0x4a4038, ghost: true }); b.sphere('bone', 0, 0.2, -0.95, 0.24, { solid: false }); b.beam('wood', [0.6, 0.1, -0.4], [0.9, 0.15, 0.7], 0.08); b.box('metal', 0.6, 0.06, -0.55, 0.6, 0.1, 0.1, { ghost: true }); });
     b.crystal(54, 24, 1.6, HOT); b.crystal(38, 16, 1, HOT, false);
     b.torch(36, 27.5, 1.6);
-    b.lore(42, 30, 'A miner\'s slate', 'We knock three and three so they know which side we are on. Day four. Something knocks back three and three. It is not the side they are on.');
+    b.lore(42, 30, 'A miner\'s slate', 'We strike the seam three and three so the rescue crew knows our heading. Fourth day now. Something beyond the rock strikes three and three back from the dark side.');
     b.chest(52, 20, 3, { hidden: true });
     b.lair(46, 24, 'spider', 4, { level: 9, radius: 6 });
 
@@ -116,7 +116,7 @@ export default defineCave({
     b.chest(68, -10, 5, { hidden: true, yaw: -Math.PI / 2 });
     for (let i = 0; i < 22; i++) b.box('gold', 65 + (i % 4) * 0.9, (i % 3) * 0.12, -12.8 + (i % 7) * 0.2, 0.5, 0.12, 0.28, { ghost: true, color: 0xd8a838, yaw: i });
     b.torch(63.5, -7.2, 1.6, undefined, GOLDHOT);
-    b.lore(64, -8.5, 'Ledger, last page', 'Wages owed to the hands: none, they are hands. Wages owed to the masons for the dome at Vael: unpaid, ask the King. The King is not answering.');
+    b.lore(64, -8.5, 'Ledger, last page', 'Wages owed to the forge hands: none, for stone asks no coin. Wages owed to the Durn masons for Vael\'s dome: unpaid, apply to the Crown.');
     b.lair(46, -8, 'golem', 2, { level: 11, radius: 5 });
 
     // ---------------------------------------------------------------- the sleepers' barracks
@@ -138,9 +138,9 @@ export default defineCave({
     });
     for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU + 0.39; b.box('darkstone', Math.sin(a) * 17, 0, -50 + Math.cos(a) * 17, 1.6, 6.5, 1.6, { color: STONE, yaw: a }); chain(Math.sin(a) * 13, -50 + Math.cos(a) * 13, 3.4 + (i % 3), 9); }
     b.brazier(-9, -40, 1); b.brazier(9, -40, 1);
-    b.boss(0, -52, { name: 'The Foreman', body: 'golem', level: 15, scale: 2.4, color: 0xb86a40, drops: 'heart-ore', intro: 'SHIFT. NOT. ENDED.' });
+    b.boss(0, -52, { name: 'The Foreman', body: 'golem', level: 15, scale: 2.4, color: 0xb86a40, drops: 'heart-ore', intro: 'Shift not ended.' });
     b.chest(-5, -62, 4); b.chest(5, -62, 3);
-    b.lore(7, -40, 'A tally board, iron letters', 'HEART-ORE: one piece, the size of a head. It is warm in winter and it beats. Coalhand says it is only settling. Coalhand does not sleep down here.');
+    b.lore(7, -40, 'A tally board, iron letters', 'Heart ore: one lump the size of a mason\'s helmet, warm through midwinter and beating slow inside the grate. Coalhand says it is cooling, though Coalhand refuses to sleep down here.');
     b.lair(-10, -50, 'golem', 1, { level: 12, radius: 3 });
   },
 });

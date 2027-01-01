@@ -9,7 +9,7 @@ const RED = 0xa03018, OCHRE = 0xc08838, BLUE = 0x2a5a6a;
 
 export default defineLocation({
   id: 'horn-camp',
-  tagline: 'They tie a red knot for everyone the chain took. The poles are very red.',
+  tagline: 'Crescent yurts and towering war horns around the silent cradle of the Grandmother Drum.',
   settlement: { faction: 'horn', pop: 12, races: { gorrak: 10, fenling: 1, ashen: 1 }, wealth: 2, yields: { food: 3, cloth: 2, wood: 1 } },
 
   terrain(t) {
@@ -56,7 +56,7 @@ export default defineLocation({
       b.beam('wood', [3.2, 1.4, 6.6], [5.4, 4.8, 4.6], 0.35); b.sphere('leather', 5.5, 5, 4.5, 0.75, { color: 0x4a2814, solid: false });
       b.brazier(-6.6, 6, 1.3, 0xff6a20); b.brazier(6.6, 6, 1.3, 0xff6a20);
       b.spot('stage', 0, 5.6, {}, 1.2);
-      b.lore(-3, 6.4, 'Scratched into the cradle', '"Sound her once: come to feast. Twice: come to bury. Without stopping: bring everything you can kill with."');
+      b.lore(-3, 6.4, 'Scratched into the cradle', 'Strike the skin once to summon the clans to feast. Strike twice to gather for a funeral mound. Strike without pause to call every horn and spear to war.');
       // tucked inside the cradle, behind the barrel
       b.chest(0, -5.4, 4, { hidden: true });
     });
@@ -114,13 +114,13 @@ export default defineLocation({
     b.spot('work', -27, 21, { job: 'herder' }); b.spot('work', -34, 28, { job: 'herder' }); b.spot('work', 30, -28, { job: 'hunter' }); b.spot('work', 34, 4, { job: 'hunter' });
     // a broken chain-wagon, kept on show
     b.cart(27, 30, 2.1, 'cage'); b.part('ring', 'rust', 25.5, 0.02, 31, 0.9, 0.9, 1.5, { pitch: Math.PI / 2, solid: false }); totem(29, 33, 4, RED, 2);
-    b.lore(26, 28.5, 'The open wagon', 'An Ushkar slave wagon, its bars bent outward. Twelve red knots are tied to the door. None of them are for the drivers.');
+    b.lore(26, 28.5, 'The open wagon', 'An iron barred slave cart from Ushkar with its rear grate wrenched wide outward. Twelve red knots hang along the hinges for rescued kin, none for the drivers.');
 
-    b.npc(-4, -18, { name: 'Ghor Sunback, Drum-keeper', role: 'ruler', color: 0x8a2a14, weapon: 'hammer', lines: ['She sleeps. Waking her is not a thing one does for a stranger.', 'Sound her and the clans come. And then someone must be the enemy.', 'A thread? From the potter. ...So. There is someone inside the walls with patience.'], quest: 'Bring a red thread from Ushkar, and the Drum will be sounded.' });
-    b.npc(3, 6, { name: 'Ummet of the Long Table', role: 'innkeeper', shop: 'general', lines: ['Sit. Eat. Names after.', 'My son went to the chain. I still cut his portion. The dogs thank him.', 'The broken stone giant to the north-west was our teacher, says one story. Another says our meal.'] });
-    b.npc(13, -5, { name: 'Bruk Threehorn', role: 'smith', shop: 'smith', weapon: 'axe', lines: ['Third horn is bone I fixed on myself. Do not mention.', 'Ushkar iron, melted, makes a very satisfying spear.'] });
-    b.npc(21, 12, { name: 'Sessa Ninefights', role: 'guard', race: 'gorrak', weapon: 'spear', lines: ['In the ring. Now or later. I am patient.', 'Vasha was the best of us. If she is alive in that sand pit I will owe you a horn.'], quest: 'Defeat her in the stone ring.' });
-    b.npc(-28, 16, { name: 'Little Orm', role: 'herder', race: 'fenling', lines: ['I am adopted. I am the smallest gorrak.', 'The big one is called Pudding. Do not touch Pudding.'] });
+    b.npc(-4, -18, { name: 'Ghor Sunback, Drumkeeper', role: 'ruler', color: 0x8a2a14, weapon: 'hammer', lines: ['The Grandmother Drum rests beneath hide wraps, and no clan wakes her skin at a stranger\'s mere request.', 'Sound her hide once and every horned banner within three days\' ride marches into camp, demanding an enemy worthy of their spears.', 'You bring a dyed red thread from the potter inside Ushkar. Then someone loyal still keeps watch behind those sandstone walls.'], quest: 'Bring a red thread from Ushkar, and the Drum will be sounded.' });
+    b.npc(3, 6, { name: 'Ummet of the Long Table', role: 'innkeeper', shop: 'general', lines: ['Take a seat by the embers, fill a trencher with roast mutton, and give your name after you\'ve eaten.', 'My eldest son was taken by the chain riders years ago, yet I still lay out his meat portion every night before tossing it to the camp hounds.', 'Old elders say the broken stone colossus northwest of the sands once taught our smiths; younger hunters swear our ancestors brought it down.'] });
+    b.npc(13, -5, { name: 'Bruk Threehorn', role: 'smith', shop: 'smith', weapon: 'axe', lines: ['That third horn on my brow is carved elk bone pinned with brass rivets, so keep your questions to steel.', 'Captured Ushkar shackles melt down cleanly into broad spearheads that hold an edge through heavy hide.'] });
+    b.npc(21, 12, { name: 'Sessa Ninefights', role: 'guard', race: 'gorrak', weapon: 'spear', lines: ['Step inside the stone ring whenever you\'re ready to test your guard. I keep no hurry.', 'Vasha outfought every spear in the camp before the slavers netted her. Pull her alive out of that fighting pit in Ushkar and I owe you a sworn debt.'], quest: 'Defeat her in the stone ring.' });
+    b.npc(-28, 16, { name: 'Little Orm', role: 'herder', race: 'fenling', lines: ['My clan raised me from a hatchling, so I count as the smallest horned herder on the plains.', 'That big bull hillback by the fence is named Pudding, and he kicks anyone who reaches near his flanks.'] });
     b.spot('gate', 11, -38); b.spot('guard', 7, -36); b.spot('guard', -20, 33); b.spot('patrol', 0, 14); b.spot('patrol', -12, -14); b.spot('patrol', 18, -8);
     b.grove(['dead', 'cactus'], 36, -16, 6, 6); b.grove(['bush', 'dead'], -36, -12, 6, 7);
   },

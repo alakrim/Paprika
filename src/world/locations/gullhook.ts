@@ -12,7 +12,7 @@ const SKULL = { x: 31, z: 4 };
 
 export default defineLocation({
   id: 'gullhook',
-  tagline: 'Nobody here built a house. They only stopped sailing one.',
+  tagline: 'Overturned hulls braced into beach cottages along a smuggler cove watched over by the Grinning Rock.',
   settlement: { faction: 'gull', pop: 14, races: { human: 6, fenling: 3, sylfen: 2, gorrak: 1, durn: 1, ashen: 1 }, wealth: 3, yields: { fish: 3, gems: 1, cloth: 1 } },
 
   terrain(t) {
@@ -80,7 +80,7 @@ export default defineLocation({
         b.box('plank', -1.6, 19, 1.4, 4.5, 0.2, 2, { walk: true, solid: false });
       });
     });
-    b.npc(-15, 1.5, { name: 'Peg-Harbour Maud', role: 'innkeeper', shop: 'general', lines: ['The Upright. She hit the beach that way and we were too drunk to argue.', 'Saltmere pays for our heads and buys our cargo. Same clerk.', 'Gull Light is south and west of anywhere sensible. The keeper still waves.', 'Run your keel into the Grinning Rock at low water, you might find our Captain\'s cellar.'] });
+    b.npc(-15, 1.5, { name: 'Peg Harbour Maud', role: 'innkeeper', shop: 'general', lines: ['Welcome to the Upright. That galleon drove her stern straight into the shingle during an autumn gale, and we stayed too drunk to haul her back off.', 'Saltmere magistrates post bounties on our heads at dawn and buy our smuggled brandy by noon through the very same harbour clerk.', 'Gull Light stands southwest across open shoals, and that keeper still swings a lantern on the rail every dusk.', 'Row a skiff into the Grinning Rock at low tide if you dare, and you might find where our Captain hides his dry rum.'] });
     for (const [x, z] of [[-13, -2], [-14, 6]] as const) { b.table(x, z); b.barrel(x + 1.3, z + 0.4); b.spot('sit', x, z + 1); }
 
     // ================================================================ the Grinning Rock
@@ -108,7 +108,7 @@ export default defineLocation({
       b.door(0, 0.2, 'smugglers-run', "Descend into Smuggler's Run", Math.PI);
       b.arrive(0, 4.2, 'smugglers-run');
     }, -1.4);
-    b.lore(23, 9.5, 'Carved beside the mouth', '"SAY YOUR BUSINESS TO THE TEETH." Someone has added: "Business: none. Teeth: unimpressed."');
+    b.lore(23, 9.5, 'Carved beside the mouth', 'State your business to the teeth before crossing the bar. Scrawled beneath in charcoal: business none, tide rising.');
 
     // ================================================================ rope bridges, stilt huts and the wreck in the cove
     const span = (a: readonly [number, number, number], c: readonly [number, number, number], sag = 0.5) => {
@@ -170,7 +170,7 @@ export default defineLocation({
       b.box('darkwood', 0, 0, -1.6, 1.6, 1, 0.8); b.part('cyl', 'metal', 2, 0.6, 1, 0.55, 2.2, 0.55, { pitch: 1.4, color: 0x30343a, solid: false });
     }, 5.6);
     b.chest(-37, 33, 3, { y: 5.6 });
-    b.npc(-33.5, 30, { name: 'Captain Vantry Sleet', role: 'ruler', faction: 'gull', color: 0x1a3a5a, weapon: 'sabre', lines: ['Free crew. You keep your own skin and a share.', 'We take from the salt fleet. We do not take chained cargo. We take the ships that do.', 'My map says an isle with a light. My map also says do not.'], quest: 'Sink the night boat that carries thralls out of Saltmere.' });
+    b.npc(-33.5, 30, { name: 'Captain Vantry Sleet', role: 'ruler', faction: 'gull', color: 0x1a3a5a, weapon: 'sabre', lines: ['Every sailor under my flag walks free, keeps his own hide, and draws an equal share of the prize chest.', 'We raid the Saltmere merchant fleet for silk and silver, never for chained folk. Any slaver brig we catch loses its cargo to the shore and its hull to the reef.', 'My old charts mark a southern rock with a warning light, along with three red crosses ink stamped across the channel.'], quest: 'Sink the night boat that carries thralls out of Saltmere.' });
 
     // ================================================================ the beach: black market, fires, loot
     b.well(-2, -18);
@@ -180,15 +180,15 @@ export default defineLocation({
     for (let i = 0; i < 5; i++) { const a = i * 1.26; b.box('wood', -7 + Math.sin(a) * 2.2, -1.4, -14.5 + Math.cos(a) * 2.2, 1.4, 0.4, 0.45, { yaw: a }); }
     for (let i = 0; i < 20; i++) { const x = b.rng.range(8, 20), z = b.rng.range(-4, 3); if (i % 3 === 0) b.barrel(x, z); else if (i % 3 === 1) b.crate(x, z, b.rng.range(0.6, 1.1)); else b.sacks(x, z); }
     b.cage(17, 6, 1.8, 1.8);
-    b.npc(16, 4.5, { name: 'Squint', role: 'merchant', race: 'fenling', shop: 'black', lines: ['Fell off a ship. Ship fell off a rock. Everything is very fallen.', 'The parrot knows where. The parrot died. Complicated.', 'Never open the thing with the wax seal. I will sell it to you, though.'] });
-    b.npc(-7, -12, { name: 'Old Barnacle Ivo', role: 'fisher', lines: ['Tide goes out, the Rock opens wider.', 'Horned folk up the north path trade us meat for iron. No questions, no links.', 'Somewhere under this sand is Sleet\'s first chest. He forgot where. I did not. I did.'] });
+    b.npc(16, 4.5, { name: 'Squint', role: 'merchant', race: 'fenling', shop: 'black', lines: ['Good dry salvage washed right off a merchant deck before the hull split on the outer shoal.', 'The captain\'s parrot knew which cove holds the amber chest, though that bird died two winters back without leaving a map.', 'Leave that wax seal unbroken if you buy the locked tube, or pay double if you want me to crack it here.'] });
+    b.npc(-7, -12, { name: 'Old Barnacle Ivo', role: 'fisher', lines: ['Wait till ebb tide and the Grinning Rock opens wide enough to row a dory straight inside.', 'The horned folk up the north trail trade salt beef for scrap iron. Fair weight, no shackles, no talk.', 'Sleet\'s first sea chest sits buried somewhere under this shingle. He\'s forgotten which boulder marks it, and truth be told my knees forgot too.'] });
     // drying nets, a whale-rib arch over the north path
     for (const [x, z] of [[-18, -6], [-14, -4]] as const) b.box('wood', x, -1.4, z, 0.18, 2.6, 0.18);
     b.cloth(-16, -0.9, -5, 4.6, 2, 0x4a5448, { mat: 'rope', yaw: -0.46 });
     b.at(15, -31, -0.62, () => { for (const s of [-1, 1]) { b.beam('bone', [s * 3.2, -0.3, 0], [s * 2.4, 4.6, 0], 0.55, { shape: 'taper', solid: true }); b.beam('bone', [s * 2.4, 4.6, 0], [s * 0.3, 6.4, 0], 0.4, { shape: 'taper' }); } b.box('plank', 0, 4.8, 0, 4.2, 0.9, 0.15, { solid: false }); b.cloth(0, 3.3, 0.1, 1.3, 1.5, 0x101014); b.spot('gate', 0, 2); b.spot('guard', -2, 2); });
     b.spot('guard', 22, 2); b.spot('patrol', -6, -10); b.spot('patrol', -26, 14); b.spot('patrol', 14, -16);
     b.chest(-27, -27, 1, { hidden: true });
-    b.lore(-27, -25.6, "Sleet's first chest", '"If found, it was never mine." Inside the lid, a child\'s drawing of a lighthouse with a man in it.');
+    b.lore(-27, -25.6, "Sleet's first chest", 'If dug up by strangers, this chest never belonged to me. Pinned inside the oak lid hangs a child\'s charcoal sketch of a striped lighthouse with a tiny figure waving from the rail.');
     for (const [k, x, z, s] of [['palm', -28, -26, 1.1], ['palm', 16, -33, 1], ['palm', -42, -6, 1.2], ['palm', 32, -22, 1.1], ['palm', -40, 16, 0.9], ['palm', 2, -38, 0.9], ['palm', 38, -8, 1], ['bush', 27, -28, 1], ['bush', -44, 4, 1]] as const) b.tree(k, x, z, s);
     b.grove(['palm', 'bush'], -18, -40, 9, 8, 0.8, 1.1);
   },

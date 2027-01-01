@@ -10,7 +10,7 @@ const MOUTHS: Pt[] = [[-48, -15], [45, 21], [28, -39], [5, 48], [-13, -48]];
 
 export default defineLocation({
   id: 'tollens-rest',
-  tagline: 'Seven floors, none of them level. All roads stop here for one more.',
+  tagline: 'A seven storey crossroads inn built out of plumb, blocked on the east road by angry drovers.',
   settlement: { faction: 'free', pop: 14, races: { human: 6, durn: 2, fenling: 2, gorrak: 1, sylfen: 1 }, wealth: 3, yields: { food: 2, cloth: 1, wood: 1 } },
 
   terrain(t) {
@@ -79,9 +79,9 @@ export default defineLocation({
       b.box('plank', 6, 20.75, -3, 8, 0.25, 2.2, { walk: true, solid: false });
       b.chest(3, -3, 4, { hidden: true, y: 21 });
       b.box('paper', 4.4, 21.05, -2.6, 0.5, 0.05, 0.35, { ghost: true });
-      b.spot('lore', 4.4, -2.6, { title: "Tollen's first ledger", text: '"Day one. Built a room. A man asked was there another. Built another. God help me." Last page: "Saw the giant fall from the upper window. He was already broken at the wrist."' }, 21);
+      b.spot('lore', 4.4, -2.6, { title: "Tollen's first ledger", text: '"Day one. Built a timber taproom. A carter asked if there were beds upstairs, so I raised a second storey." Last page: "Watched the giant drop from the high ridge, though his wrist was already snapped."' }, 21);
     });
-    b.npc(IX, IZ + 2.5, { name: 'Bette Tollen', role: 'innkeeper', shop: 'general', lines: ['Fifth Tollen to run it. Nobody has seen the sixth floor sober.', 'Crown man wants two coins a wheel. Drovers want him in the horse trough. I sell to both.', 'Up the back stair if you dare. Mind the fourth flight.', 'A star-reader stayed a month once, then walked east to her broken dome. Never settled her bill.'] });
+    b.npc(IX, IZ + 2.5, { name: 'Bette Tollen', role: 'innkeeper', shop: 'general', lines: ['Fifth Tollen to keep the bar, and nobody has climbed to the sixth storey sober since spring.', 'The Crown assessor wants two coppers a wheel, while the drovers threaten to dunk him in the horse trough. Both sides still buy ale at my counter.', 'Use the outside back stairs if you fancy the upper rooms, and test the fourth landing before you put your weight on it.', 'A star reader lodged here for a month before marching east to her broken dome, leaving her whole slate unpaid.'] });
     b.spot('tavern', IX + 4, IZ + 2); b.spot('sit', IX - 4, IZ + 7.5);
     // porch
     b.box('plank', IX, 3.2, IZ + D / 2 + 1.5, W - 1, 0.18, 3, { solid: false, color: 0x5a3c24 });
@@ -96,7 +96,7 @@ export default defineLocation({
     // the crossroads post
     b.box('wood', 3, 0, 5, 0.3, 4.2, 0.3);
     for (const [y, a] of [[3.8, -1.9], [3.3, 1.15], [2.8, 2.5], [2.3, 0.1], [1.8, -2.9]] as const) b.box('plank', 3 + Math.sin(a) * 0.8, y, 5 + Math.cos(a) * 0.8, 0.12, 0.34, 1.6, { yaw: a, solid: false });
-    b.lore(3, 6.4, 'The five-armed post', '"CAPITAL west. USHKAR south-east, go armed. REDGALLOW, do not. THE FALLEN MAN south, take flowers. ORCHARD north, by daylight."');
+    b.lore(3, 6.4, 'The five armed post', '"Capital west. Ushkar southeast, go armed. Redgallow, turn back. The Fallen Man south, bring flowers. Orchards north by daylight."');
 
     // ================================================================ stables and smithy
     b.house({ x: -21, z: -6, yaw: Math.PI / 2 + 0.15, w: 11, d: 7, use: 'stable', wall: 'plank', roof: 'gable', roofMat: 'thatch', windows: false });
@@ -109,7 +109,7 @@ export default defineLocation({
     });
     beast(-30, -8, 0.6, 0x7a5a3a, false); beast(-30.5, -2.5, 2.4, 0x4a3a30, false);
     b.house({ x: -16, z: -23, yaw: 0.3, w: 7, d: 6, use: 'smith', wall: 'stone', roof: 'gable', roofMat: 'slate', sign: 0x8b9099 });
-    b.npc(-15, -18, { name: 'Gorm Halfshoe', role: 'smith', race: 'durn', shop: 'smith', weapon: 'hammer', lines: ['Horseshoes, wheel rims, and lately a great many cudgels.', 'The canyon to the north-east sends red ore. The men who dig it do not get paid. I stopped buying.', 'Toll man asked me to make a barrier. I made it out of very soft wood.'] });
+    b.npc(-15, -18, { name: 'Gorm Halfshoe', role: 'smith', race: 'durn', shop: 'smith', weapon: 'hammer', lines: ['Horseshoes, iron wheel rims, and lately a run on ashwood cudgels for the drovers.', 'Carters haul red ore down from the northeast canyon, though the folk digging it never see a penny. I quit buying from that pit.', 'The toll collector paid me to forge a road barrier, so I braced it with soft pine that snaps at a kick.'] });
     b.chest(-36, -9, 2, { hidden: true });
     b.box('plank', -36, 0.02, -9, 1.8, 0.1, 1.8, { yaw: 0.3, solid: false, color: 0x3a2a1a });
 
@@ -125,14 +125,14 @@ export default defineLocation({
     b.banner(31, 9, 0x8a2430, 6, -0.4); b.banner(23.5, 18.5, 0x8a2430, 5, -0.4);
     b.spot('guard', 29, 12); b.spot('guard', 25, 17);
     b.chest(29.5, 3, 3, { hidden: true });
-    b.npc(29, 14.5, { name: 'Assessor Quimby', role: 'guard', faction: 'crown', color: 0x34456a, lines: ['Two coins a wheel. It is written.', 'I have not been paid since spring. If you tell them that I will deny it.', 'One of those wagons has a false floor. I am fairly sure. I am not going to look alone.'], quest: 'Search the drovers\' wagons, or talk them into paying.' });
+    b.npc(29, 14.5, { name: 'Assessor Quimby', role: 'guard', faction: 'crown', color: 0x34456a, lines: ['Two coppers a wheel by royal writ, payable before any axle clears the pole.', 'Treasury clerks haven\'t sent my back pay since spring. Repeat that to the drovers and I\'ll fine you for interference.', 'At least one of those parked wagons has a false floor smuggling untaxed cargo, though I\'m not poking under their tarps without backup.'], quest: 'Search the drovers\' wagons, or talk them into paying.' });
     // the drovers' blockade: wagons across the road, a cook fire, a red rag on a pole
     b.cart(17, 11, 0.2, 'crates'); b.cart(18.5, 16.5, 2.9, 'hay'); b.cart(13.5, 21, -0.4, 'crates');
     b.at(16.5, 5.5, 0.7, () => { b.box('plank', 0, 0.2, 0, 0.2, 1.5, 2.6, { roll: 0.35 }); b.part('cyl', 'wood', 0.7, 1.1, -0.6, 1.1, 0.14, 1.1, { roll: Math.PI / 2, solid: false }); });
     b.sacks(14.5, 6); b.crate(15, 8, 0.8); b.barrel(14, 8.6);
     b.campfire(13, 16);
     b.banner(19.5, 19.5, 0xc8962c, 5.5, 2.3);
-    b.npc(14.5, 14.5, { name: 'Mags Ironwheel', role: 'merchant', race: 'gorrak', lines: ['My grandmother filled these ruts with her own back.', 'Crown can have a toll when the crown fixes a bridge.', 'Saltmere pays for quiet. Vael pays for loud. We have not decided.'], quest: 'Get the assessor to tear up his writ.' });
+    b.npc(14.5, 14.5, { name: 'Mags Ironwheel', role: 'merchant', race: 'gorrak', lines: ['My grandmother hauled gravel to fill these ruts with her own back before the Crown ever drew a map here.', 'Let the Crown collect a road toll once royal masons repair a single washed out culvert.', 'Saltmere pays coin to keep the lanes quiet, and Vael pays to clear them by force. Our wagon train hasn\'t chosen who to back yet.'], quest: 'Get the assessor to tear up his writ.' });
     b.tent(20, 27, -2.6, 0x8a5a3a); b.tent(11, 31, 3, 0x6a6a48); b.tent(27, 24, -2.2, 0x7a3a30);
     beast(9, 25, -1.8, 0x8a6a44, true); beast(23, 31, 2.2, 0x5a4a3c, true);
 
@@ -144,7 +144,7 @@ export default defineLocation({
     b.crops(-30, 24, 15, 11, 0.35, 'cabbage'); b.crops(-30, -30, 12, 12, -0.4, 'pumpkin');
     b.windmill(-38, 12, 1.9, 0.8);
     b.fence([[-40, 33], [-22, 39], [-18, 34]], 1.0);
-    b.npc(-23, 22, { name: 'Little Fen', role: 'child', race: 'fenling', lines: ['There is a box on the very top roof. I am not allowed.', 'The toll man cries at night.', 'A gold thing winks in the north sky when the orchard is restless.'] });
+    b.npc(-23, 22, { name: 'Little Fen', role: 'child', race: 'fenling', lines: ['There\'s a locked strongbox on the very top roof, and Bette won\'t let me climb up to look inside.', 'The toll man sits behind his hut and cries when nobody\'s watching.', 'Something bright gold winks in the northern sky whenever the wind blows off the orchards.'] });
     for (const [x, z] of [[-6, 17], [12, -4], [-18, -14], [-34, -16]] as const) b.lamp(x, z);
     for (const [k, x, z, s] of [['oak', -40, -2, 1.2], ['oak', 38, -30, 1.1], ['maple', -6, -38, 1], ['birch', 12, -38, 1], ['maple', 38, 34, 1], ['oak', -6, 42, 1.1], ['willow', -40, -22, 1], ['birch', 42, -2, 0.9], ['oak', 8, -28, 1]] as const) b.tree(k, x, z, s);
     b.grove(['bush'], -12, -36, 4, 5, 0.6, 0.9);

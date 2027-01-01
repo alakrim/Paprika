@@ -91,8 +91,8 @@ export class Wilds implements Part {
       if (E.hungry(r) && this.rng.chance(0.22)) {
         const s = E.prey(r); if (!s) continue; const took = Math.min(s.store.food, 4 + r.w * 2); s.store.food -= took; r.g += 1.5; r.bit = g.day;
         const P = this.folk.residents(s); for (const a of this.rng.shuffle(P).slice(0, 3)) soc.life.scare(a, 'beasts', 0.45, 'Wolves in the yard at night.');
-        soc.record('raid', `Wolves came down on ${s.name} and took ${this.rng.pick(['two sheep and a goat', 'the best ewe', 'every hen', 'a calf, and the dog that argued', 'what was hanging in the smokehouse'])}.`, { loc: s.id });
-      } else if (E.cap(r) > 20 && r.g < E.cap(r) * 0.15 && g.day - r.hush > 8) { const s = E.prey(r); if (s) { r.hush = g.day; soc.record('life', `The hunters of ${s.name} say the woods have gone quiet. They say it over very thin soup.`, { loc: s.id }); } }
+        soc.record('raid', `Wolves raided ${s.name} and carried off livestock.`, { loc: s.id });
+      } else if (E.cap(r) > 20 && r.g < E.cap(r) * 0.15 && g.day - r.hush > 8) { const s = E.prey(r); if (s) { r.hush = g.day; soc.record('life', `Hunters around ${s.name} report empty trails and scarce game.`, { loc: s.id }); } }
     }
     // an army coming through leaves the ground black for a while
     for (const e of soc.log) if (e.day === g.day - 1 && (e.kind === 'war' || e.kind === 'raid') && e.x !== undefined && e.z !== undefined && e.big) E.scorch(e.x, e.z, 0.2);
@@ -113,7 +113,7 @@ export class Wilds implements Part {
       else if (q.who && !q.done && !who?.alive) { q.done = true; q.goal = `Take ${q.giver} the bad news`; q.reward.gold = Math.round(q.reward.gold / 2); }
     }
   }
-  turned(q: Quest, giver: Actor) { if (q.id.startsWith('cull-')) { const s = this.g.soc.home(giver); if (s) s.unrest = clamp(s.unrest - 4, 0, 100); this.g.soc.record('player', `The wolves that troubled ${s?.name ?? 'the valley'} have been thinned by a person in a red coat.`, { loc: s?.id }); } }
+  turned(q: Quest, giver: Actor) { if (q.id.startsWith('cull-')) { const s = this.g.soc.home(giver); if (s) s.unrest = clamp(s.unrest - 4, 0, 100); this.g.soc.record('player', `The wolf pack troubling ${s?.name ?? 'the valley'} has been thinned out.`, { loc: s?.id }); } }
 
   // ------------------------------------------------------------------ talking
   talk(a: Actor): Option[] {
@@ -132,26 +132,26 @@ export class Wilds implements Part {
       // somebody at home with a trouble that came in off the road
       const s = g.soc.home(a); if (s && a.mind.at === null && a.mind.job !== 'child' && a.mind.opinion > -15) {
         const r = this.eco.at(s.x, s.z), id = `cull-${s.id}-${r.bit}`;
-        if (r.bit && g.day - r.bit < 5 && (s.ruler === a.id || a.id % 4 === 0) && !g.hero.quests.some((q) => q.id === id)) out.push({ text: 'Trouble with the stock?', act: () => { g.accept({ id, giver: a.name, giverId: a.id, from: s.id, text: `Wolves have been at ${s.name}. Thin them out in the country round about. Three would be a start.`, kind: 'part', part: 'wilds', goal: `Kill three wolves in the country round ${s.name}`, at: { x: r.x, z: r.z }, target: s.id, need: 3, have: 0, done: false, turned: false, reward: { gold: Math.round(15 + Math.min(40, s.gold * 0.1)), xp: 130, tier: 2 } }); return 'Three. They come at night and they are not embarrassed about it.'; } });
+        if (r.bit && g.day - r.bit < 5 && (s.ruler === a.id || a.id % 4 === 0) && !g.hero.quests.some((q) => q.id === id)) out.push({ text: 'Trouble with the stock?', act: () => { g.accept({ id, giver: a.name, giverId: a.id, from: s.id, text: `Wolves have been at ${s.name}. Thin them out in the country round about. Three would be a start.`, kind: 'part', part: 'wilds', goal: `Kill three wolves in the country round ${s.name}`, at: { x: r.x, z: r.z }, target: s.id, need: 3, have: 0, done: false, turned: false, reward: { gold: Math.round(15 + Math.min(40, s.gold * 0.1)), xp: 130, tier: 2 } }); return 'Kill three of them. They keep coming right up to the pens after dark.'; } });
         const run = this.folk.parties(false).find((q) => (q.data as Trip).k === 'lovers'), who = run ? (run.data as Trip).who! : []; const child = who.map((i) => g.byId(i)).find((c) => c?.mind && a.mind!.kids.includes(c.id));
-        if (run && child?.mind && !g.hero.quests.some((q) => q.id === `elope-${child.id}`)) out.push({ text: 'You look worried.', act: () => { g.accept({ id: `elope-${child.id}`, giver: a.name, giverId: a.id, from: s.id, text: `${shortName(child.name)} has gone, on the ${ATLAS_BY_ID[run.to]?.name ?? 'long'} road, with somebody. Find them. Just tell me they are alive.`, kind: 'part', part: 'wilds', goal: `Find ${child.name} on the road to ${g.soc.nm(run.to)}`, at: { x: run.x, z: run.z }, who: child.id, target: run.to, need: 1, have: 0, done: false, turned: false, reward: { gold: Math.round(10 + a.mind!.gold * 0.5), xp: 110, tier: 1.8 } }); return 'Do not drag them back. I am not asking that. I am not asking that yet.'; } });
+        if (run && child?.mind && !g.hero.quests.some((q) => q.id === `elope-${child.id}`)) out.push({ text: 'You look worried.', act: () => { g.accept({ id: `elope-${child.id}`, giver: a.name, giverId: a.id, from: s.id, text: `${shortName(child.name)} has gone, on the ${ATLAS_BY_ID[run.to]?.name ?? 'long'} road, with somebody. Find them. Just tell me they are alive.`, kind: 'part', part: 'wilds', goal: `Find ${child.name} on the road to ${g.soc.nm(run.to)}`, at: { x: run.x, z: run.z }, who: child.id, target: run.to, need: 1, have: 0, done: false, turned: false, reward: { gold: Math.round(10 + a.mind!.gold * 0.5), xp: 110, tier: 1.8 } }); return 'Do not force them back home. Just find them and bring word they are safe.'; } });
       }
     }
     return out;
   }
   private rob(p: Party, a: Actor): string {
     const g = this.g, d = p.data as Trip, M = g.soc.alive(p), guard = M.find((q) => q !== a && ['guard', 'warrior'].includes(q.mind!.job));
-    if (guard && g.player.level < guard.level + 2 && this.rng.chance(0.6)) { guard.target = g.player; guard.alert = 8; guard.provoked.add(g.player.id); d.robbed = 1; return 'That is what he is for.'; }
+    if (guard && g.player.level < guard.level + 2 && this.rng.chance(0.6)) { guard.target = g.player; guard.alert = 8; guard.provoked.add(g.player.id); d.robbed = 1; return 'Get back! Guards, drive this thief off!'; }
     let took = p.gold; p.gold = 0; for (const q of M) { took += q.mind!.gold * 0.7; q.mind!.gold *= 0.3; q.mind!.opinion = clamp(q.mind!.opinion - 60, -100, 100); g.soc.life.scare(q, 'road', 0.7, 'Robbed on the road by somebody in a red coat.'); }
     d.robbed = 1; g.hero.gold += Math.round(took); g.soc.repute.did('theft', `robbed ${p.name.replace(/^The /, 'the ')} on the road`, { who: a, x: p.x, z: p.z }); if (d.k === 'taxman') { const s = g.soc.settlements.get(d.at!); if (s) s.unrest += 5; }
-    return `... ${Math.round(took)} coin. There. I will remember the coat.`;
+    return `Here is ${Math.round(took)} coin. I will remember that red scarf.`;
   }
   met(a: Actor): string | null {
     const g = this.g; if (!a.mind) return null;
     for (const q of g.hero.quests) {
       if (q.part !== 'wilds' || q.done || q.turned || q.who !== a.id) continue;
-      if (q.id.startsWith('post-')) { q.done = q.turned = true; q.have = 1; g.hero.gold += q.reward.gold; g.xp(q.reward.xp); a.mind.joy = clamp(a.mind.joy + 14, -100, 100); a.mind.opinion = clamp(a.mind.opinion + 20, -100, 100); g.soc.remember(a, `A stranger brought me a letter from ${q.giver}.`); const gv = g.byId(q.giverId); if (gv) g.soc.life.bind(a, gv, 12); g.audio.sfx('discover'); return `For me? From ${shortName(q.giver)}? ... Here, the carrier's fee, I would only have paid him. Excuse me. I am going to read it somewhere with a door.`; }
-      if (q.id.startsWith('elope-')) { q.done = true; q.goal = `Tell ${q.giver} that ${shortName(a.name)} is alive`; const gv = g.byId(q.giverId); if (gv) q.at = { x: gv.x, z: gv.z }; return `${shortName(q.giver)} sent you. Of course. Say I am alive. Say I am fed. Do not say which way we went, they will have guessed.`; }
+      if (q.id.startsWith('post-')) { q.done = q.turned = true; q.have = 1; g.hero.gold += q.reward.gold; g.xp(q.reward.xp); a.mind.joy = clamp(a.mind.joy + 14, -100, 100); a.mind.opinion = clamp(a.mind.opinion + 20, -100, 100); g.soc.remember(a, `A stranger brought me a letter from ${q.giver}.`); const gv = g.byId(q.giverId); if (gv) g.soc.life.bind(a, gv, 12); g.audio.sfx('discover'); return `A letter from ${shortName(q.giver)}? Here is the carrier fee. Excuse me while I read it indoors.`; }
+      if (q.id.startsWith('elope-')) { q.done = true; q.goal = `Tell ${q.giver} that ${shortName(a.name)} is alive`; const gv = g.byId(q.giverId); if (gv) q.at = { x: gv.x, z: gv.z }; return `${shortName(q.giver)} sent you? Tell them I am safe and well, and keep quiet about where we settled.`; }
     }
     return null;
   }
@@ -183,13 +183,13 @@ export class Wilds implements Part {
   prompts(put: (x: number, y: number, z: number, d: number, label: string, act: () => void, sub?: string) => void) {
     const g = this.g, P = g.player; if (g.realm.id !== 'over') return;
     const at = (id: string, lx: number, lz: number) => { const a = ATLAS_BY_ID[id]; return { x: a.x + lx, z: a.z + lz }; }, close = (q: { x: number; z: number }, d = 3) => Math.abs(q.x - P.x) < d && Math.abs(q.z - P.z) < d;
-    for (const [lx, to] of [[-11, 14], [14, -11]] as const) { const q = at('slow-ferry', lx, 0); if (close(q)) put(q.x, P.y + 1, q.z, 3, 'Ring for the ferry', () => { if (this.works?.ferryOut?.()) { g.toast('The rope is down. Nobody is crossing on that.'); return; } const t = at('slow-ferry', to, 0); g.place(P, t.x, t.z); g.toast('It goes when he goes. Presently, he goes.'); g.audio.sfx('discover'); }, 'the barge'); }
-    const box = at('toll-bridge', 7.4, 3.6); if (close(box)) put(box.x, P.y + 1, box.z, 2.4, 'Pay the toll', () => { if (g.hero.gold < 1) { g.toast('You owe the box. The box has been owed before.'); return; } g.hero.gold--; const s = g.soc.settlements.get('ysmere'); if (s) s.gold += 1; g.toast('One coin, into the dark. Somewhere, somebody is marginally better off.'); }, '1 coin');
+    for (const [lx, to] of [[-11, 14], [14, -11]] as const) { const q = at('slow-ferry', lx, 0); if (close(q)) put(q.x, P.y + 1, q.z, 3, 'Ring for the ferry', () => { if (this.works?.ferryOut?.()) { g.toast('The flood took the ferry rope. No crossing until it is spliced.'); return; } const t = at('slow-ferry', to, 0); g.place(P, t.x, t.z); g.toast('You cross slowly on the barge.'); g.audio.sfx('discover'); }, 'the barge'); }
+    const box = at('toll-bridge', 7.4, 3.6); if (close(box)) put(box.x, P.y + 1, box.z, 2.4, 'Pay the toll', () => { if (g.hero.gold < 1) { g.toast('You need one coin for the bridge toll.'); return; } g.hero.gold--; const s = g.soc.settlements.get('ysmere'); if (s) s.gold += 1; g.toast('You drop one coin into the toll box.'); }, '1 coin');
     const oak = at('post-oak', 0, -0.2); if (close(oak, 3.5)) put(oak.x, P.y + 1, oak.z, 3.5, 'Read a letter', () => g.toast(this.letter()), 'nailed to the oak');
   }
   private letter(): string {
-    const F = this.folk, r = this.rng, T = F.towns(); if (!T.length) return 'Only the nail.'; for (let i = 0; i < 8; i++) { const a = this.rng.pick(this.rng.pick(T).people), p = this.g.byId(a); if (!p?.mind) continue; const q = p.mind.kin.map((k) => this.g.byId(k)).find((k) => k?.mind && k.mind.home !== p.mind!.home); if (!q?.mind) continue; const n = p.mind.memory[p.mind.memory.length - 1]?.text; return `"${shortName(q.name)}. ${n ? n + ' ' : ''}${r.pick(['Write back.', 'Do not write back.', 'The offer stands, leaning.', 'Keep the boots.'])} ${shortName(p.name)}, of ${this.g.soc.nm(p.mind.home)}."`; }
-    return `"To whoever: the key is under the other stone. ${firstName(r, 'human')}."`;
+    const F = this.folk, r = this.rng, T = F.towns(); if (!T.length) return 'Only a bent iron nail.'; for (let i = 0; i < 8; i++) { const a = this.rng.pick(this.rng.pick(T).people), p = this.g.byId(a); if (!p?.mind) continue; const q = p.mind.kin.map((k) => this.g.byId(k)).find((k) => k?.mind && k.mind.home !== p.mind!.home); if (!q?.mind) continue; const n = p.mind.memory[p.mind.memory.length - 1]?.text; return `"${shortName(q.name)}. ${n ? n + ' ' : ''}${r.pick(['Write when the road clears.', 'Hope winter treated you kindly.', 'Send word by the next carrier.', 'Store the tools before frost.'])} ${shortName(p.name)}, of ${this.g.soc.nm(p.mind.home)}."`; }
+    return `"To whoever reads this: the gate key sits under the flat stone. ${firstName(r, 'human')}."`;
   }
   marks(): Mark[] {
     const g = this.g, out: Mark[] = []; if (!this.eco) return out;

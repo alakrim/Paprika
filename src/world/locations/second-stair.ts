@@ -9,7 +9,7 @@ const SAND = 0xb09a74, DUSK = 0x8a7458, RED = 0xa83a2a, IRON = 0x45454c, MOSS = 
 
 export default defineLocation({
   id: 'second-stair',
-  tagline: 'Somebody has been about to drop that for two hundred years.',
+  tagline: 'A boulder swung on iron chains between twin sandstone piers, and seven open lintels climbing to a shrine.',
   settlement: { faction: 'free', pop: 6, races: { human: 3, gorrak: 3, durn: 2 }, wealth: 2, yields: { food: 1.1, ore: 0.4 } },
 
   terrain(t) {
@@ -67,7 +67,7 @@ export default defineLocation({
     b.house({ x: 0, z: -25, yaw: 0, w: 8, d: 5.5, use: 'temple', wall: 'wood', wallColor: 0x6a4a34, roof: 'hip', roofMat: 'slate', roofColor: 0x3a4050, floors: 1 });
     for (const s of [-1, 1]) { b.brazier(s * 6, -19, 0.8, LIT); b.statue(s * 7, -24, 3, 'sandstone', 0, 'robed'); }
     b.spot('sit', 3.5, -18); b.spot('sit', -3.5, -18);
-    b.lore(5.4, -20.5, 'Cut over the last doorway', 'AFTER YOU.');
+    b.lore(5.4, -20.5, 'Cut over the last doorway', 'After you.');
 
     // ------------------------------------------------------------- living
     b.house({ x: -20, z: -6, yaw: Math.PI / 2, w: 9, d: 6, use: 'barracks', beds: 5, wall: 'sandstone', wallColor: SAND, roofMat: 'tile', floors: 1, chimney: false });
@@ -86,8 +86,8 @@ export default defineLocation({
     b.spot('gate', -30, 18); b.spot('guard', -27, 15); b.spot('guard', -27, 20); b.lamp(-27, 13, LIT, 2.6); b.lamp(28, 17, LIT, 2.6);
     b.bench(-8, 9, 0.6); b.bench(8, 9, -0.6); b.campfire(12, 3);
 
-    b.npc(1.5, -18, { name: 'Haldis Stonesong', role: 'priest', race: 'durn', color: 0x8a3a2a, weapon: 'none', level: 11, lines: ['After you.', 'We do not strike first. People hear that and think we do not strike.', 'The stone has not fallen. That is not because it cannot.', 'The hardest thing I teach is the space between seeing it coming and it arriving. Most people fill it.', 'Tallow Ford. You will hear about it. I would rather you heard about it from me, and I would rather not tell you.'] });
-    b.npc(-7, 11, { name: 'Murkh Longload', role: 'porter', race: 'gorrak', color: 0x8a7a5a, level: 8, lines: ['Go on. Hit me. No? Good. That was the lesson. Free, that one.', 'I carried water up that stair for a year before she spoke to me. She said: you are spilling.', 'A man came to fight the stone once. The stone won.', 'The paper people at the Palimpsest say they never had our book. They would say that. They would believe it, too.'] });
+    b.npc(1.5, -18, { name: 'Haldis Stonesong', role: 'priest', race: 'durn', color: 0x8a3a2a, weapon: 'none', level: 11, lines: ['Step through after me, traveler.', 'Our discipline forbids striking the first blow, which strangers mistake for an unwillingness to fight.', 'Those iron chains have held that boulder aloft for two centuries, yet the rock remains ready to fall at a word.', 'The hardest lesson here is holding steady in the heartbeat between seeing a blow start and feeling it land.', 'You will hear travelers speak of Tallow Ford. Ask me about it when you have time to hear a bitter tale.'] });
+    b.npc(-7, 11, { name: 'Murkh Longload', role: 'porter', race: 'gorrak', color: 0x8a7a5a, level: 8, lines: ['Go ahead and swing if you want, or keep your fists down and call it your first lesson.', 'I hauled water buckets up those seven thresholds for a whole year before Haldis even told me I was sloshing half of it.', 'One champion climbed up here to test his strength against the hanging boulder. The boulder didn\'t budge.', 'The clerks over at the Palimpsest swear they never logged our order\'s charter. Likely they inked right over it.'] });
     b.chest(12.5, -5, 3, { hidden: true });
     b.chest(-8, -27, 2, { hidden: true }); b.rocks(-11, -28, 3.5, 6, 0.6, 2.2); b.rocks(13, -28, 5, 7, 0.6, 2.4);
     for (const [x, z] of [[-29, -26], [30, -26], [-24, 28], [26, 28]] as const) b.grove('pine', x, z, 4, 4, 0.7, 1.2);

@@ -15,7 +15,7 @@ const STONE = 0xb8905a;
 
 export default defineLocation({
   id: 'ushkar',
-  tagline: 'Count the links. Then count again, from the other end.',
+  tagline: 'A sandstone ziggurat towering over slave pens, spice bazaars, and the Sar\'s walled gardens.',
   settlement: { faction: 'chain', pop: 44, slavery: true, races: { human: 8, gorrak: 3, ashen: 3, fenling: 3, durn: 1, sylfen: 1 }, wealth: 5, yields: { gems: 2, cloth: 2, food: 1, ore: 1 } },
 
   terrain(t) {
@@ -86,8 +86,8 @@ export default defineLocation({
       for (const s of [-1, 1]) { fire(s * 3.8, top, -3, 1.2); b.beam('rust', [s * 0.8, top + 9.8, -6.3], [s * 5.8, top + 1, -1.5], 0.2); }
     });
     b.chest(Z.x - 2.5, Z.z - 7.2, 4, { y: top });
-    b.lore(Z.x + 2.6, Z.z - 1.6, 'Cut into the altar, very deep', 'The chain-priests\' script, and under it something far older, half chiselled away: "RAISED SO THAT THE SLEEPER BENEATH WOULD HAVE A LID."');
-    b.npc(Z.x, Z.z + 1, { name: 'Hierarch Sethek', role: 'priest', faction: 'chain', color: 0x6a1410, lines: ['All things are held. The star by the dark, the child by the mother, the servant by the ring.', 'The lower stair is sealed. What is down there does not concern the unchained. For now.', 'You climbed without being whipped up. Interesting.'] });
+    b.lore(Z.x + 2.6, Z.z - 1.6, 'Cut into the altar, very deep', 'Inscribed in chain priests\' script above an older chisel line nearly worn away: "Raised so that the sleeper beneath would have a heavy lid."');
+    b.npc(Z.x, Z.z + 1, { name: 'Hierarch Sethek', role: 'priest', faction: 'chain', color: 0x6a1410, lines: ['All things remain bound in order: the stars by night, the child by blood, the servant by iron links.', 'The lower vault stays sealed by decree of the Sar, and what sleeps beneath does not concern unchained visitors.', 'You climbed five tiers of sandstone without a lash at your heels, which earns you one brief audience.'] });
     b.spot('pray', Z.x, Z.z - 1, {}, top); b.spot('guard', Z.x - 6, Z.z + 30); b.spot('guard', Z.x + 6, Z.z + 30);
     // a forgotten niche on the north face of the second terrace
     b.box('darkstone', Z.x + 8, TH, Z.z - 21.3, 2.4, 2.8, 0.4, { color: 0x1a100c, ghost: true });
@@ -108,7 +108,7 @@ export default defineLocation({
       }
       b.door(0, 2.2, 'ziggurat', 'Descend beneath the Ziggurat', Math.PI);
       b.arrive(0, 6.2, 'ziggurat');
-      b.lore(4.4, 5, 'A warning on the step', '"Sixty diggers went down on the Sar\'s order. Feed the sand, it says on the door. We did not know it was asking."');
+      b.lore(4.4, 5, 'A warning on the step', '"Sixty diggers marched down under the Sar\'s seal. Feed the sand, reads the lintel above the gate, though none knew it meant the crew."');
     });
 
     // ================================================================ THE ARENA - "the Sand Court"
@@ -140,12 +140,12 @@ export default defineLocation({
       b.spot('arena', 0, 0, { name: 'The Sand Court' });
       b.spot('work', -3, -16, { job: 'ruler' });
       b.lair(0, -2, 'scorpion', 2, { level: 8 });
-      b.lore(-11, 8, 'Scratched on a post', '"Fight twelve and they strike your chain off. I have seen two men reach eleven." Twelve strokes are cut here. The last is deeper than the others.');
+      b.lore(-11, 8, 'Scratched on a post', '"Win twelve bouts in the sand and they strike your iron collar off, yet I have watched two men reach eleven and wait forever." Twelve tallies are notched here, the twelfth cut deeper than the rest.');
       b.chest(0, -18.4, 3, { hidden: true, y: 0 });
     });
     b.cage(34, 15, 2.6, 2.6); b.cage(34, 37, 2.6, 2.6);
-    b.npc(34, 26, { name: 'Vasha Eleven', role: 'gladiator', race: 'gorrak', weapon: 'axe', lines: ['Eleven wins. My twelfth is never scheduled. You see the joke.', 'When the drum sounds from the clan camp south of here, stand away from my bars.', 'The potter in the south-west alley sells very ugly pots. Buy one. Say the red one.'], quest: 'Get Vasha a twelfth fight, or a key.' });
-    b.npc(52, 48, { name: 'Wager-man Pim', role: 'merchant', race: 'fenling', shop: 'general', lines: ['Odds! Odds on the horned one! Odds on you, if you like!', 'Nobody ever bets on the scorpions losing.', 'My brother runs a stall at the oasis. No chains there. No money either.'] });
+    b.npc(34, 26, { name: 'Vasha Eleven', role: 'gladiator', race: 'gorrak', weapon: 'axe', lines: ['Eleven straight bouts won in the ring, and my twelfth match stays off the slate week after week.', 'When the war horn and drum sound from our clan camp to the south, stand clear of these iron bars.', 'Visit the old potter in the southwest alley and buy her ugliest jar. Tell her you asked for the red glaze.'], quest: 'Get Vasha a twelfth fight, or a key.' });
+    b.npc(52, 48, { name: 'Bookie Pim', role: 'merchant', race: 'fenling', shop: 'general', lines: ['Lay your silver! Fair odds on the horned fighter, or odds on your own hide if you step onto the sand!', 'Nobody in Ushkar ever lays coin on the giant scorpions losing.', 'My brother tends a tea stall down at the oasis. No chain gangs there, though precious little silver changes hands either.'] });
 
     // ================================================================ THE PENS and the block
     // the auction block, its awning, and the tally board
@@ -156,7 +156,7 @@ export default defineLocation({
     b.box('cloth', -52, 4.6, 13, 11.4, 0.1, 5, { pitch: 0.14, color: 0x8a1c18, solid: false });
     b.table(-44.5, 17, 0.3); b.box('paper', -44.5, 0.81, 17, 0.7, 0.06, 0.5, { ghost: true });
     for (const [x, z] of [[-58, 20], [-45, 9]] as const) fire(x, 0, z, 0.8);
-    b.npc(-49, 20, { name: 'Factor Ulm', role: 'slaver', faction: 'chain', color: 0x5a3a10, lines: ['Sound teeth, sound back. You are looking, or you are stock?', 'The salt folk pretend they only sell us rope.', 'Somebody has been cutting bars. When I learn who, I will have a very fine new item.'] });
+    b.npc(-49, 20, { name: 'Factor Ulm', role: 'slaver', faction: 'chain', color: 0x5a3a10, lines: ['Sound teeth, straight backs, stout ankles. Are you bidding on stock today, or standing in line?', 'Saltmere merchants like to pretend their ships carry only hemp rope to Ushkar.', 'Someone has been filing through cage bars in the south pen. Once I catch the culprit, I\'ll have prime new stock for the block.'] });
     b.spot('work', -55, 19, { job: 'slaver' }); b.spot('work', -47, 8, { job: 'slaver' }); b.spot('guard', -40, 12); b.spot('guard', -64, 6);
     // rows of cages
     for (const [x, z] of [[-70, -6], [-65, -6], [-60, -6], [-70, 2], [-65, 2], [-70, 24], [-65, 24], [-60, 24]] as const) b.cage(x, z, 3.2, 2.4);
@@ -166,9 +166,9 @@ export default defineLocation({
     for (const [x, z] of [[-71, 11], [-67, 17], [-72, 17]] as const) { b.box('thatch', x, 0, z, 2.2, 0.18, 1.5, { solid: false, color: 0x8a7038 }); b.spot('pen', x, z, { cap: 2 }); b.spot('home', x, z, { beds: 2, use: 'pen' }); }
     b.box('wood', -64.5, 0, 10, 2.4, 0.6, 0.8); b.box('water', -64.5, 0.5, 10, 2.1, 0.08, 0.55, { ghost: true, color: 0x2a3a30 });
     for (let i = 0; i < 5; i++) b.part('ring', 'rust', b.rng.range(-72, -60), 0.02, b.rng.range(9, 19), 0.6, 0.6, 1, { pitch: Math.PI / 2, solid: false });
-    b.lore(-67, 9.6, 'Under the trough', 'A rag doll with a red thread tied twice round its wrist. Inside the thread, a paper: "The third bar from the gate turns. Not yet. When the drum."');
+    b.lore(-67, 9.6, 'Under the trough', 'A rag doll bound at the wrist with red thread, holding a folded scrap: "The third gate bar turns loose, so wait until the clan drum beats."');
     b.chest(-73, 19, 2, { hidden: true });
-    b.npc(-68, 13, { name: 'Nine', role: 'thrall', race: 'ashen', color: 0x7a6a5a, lines: ['They wrote nine on me. I had another word once.', 'Not so close. The one with the keys is counting.', 'If you meet a spinner in Saltmere, tell her that her sister is alive.'], quest: 'Break the pens open and lead them past the west gate.' });
+    b.npc(-68, 13, { name: 'Nine', role: 'thrall', race: 'ashen', color: 0x7a6a5a, lines: ['They branded nine on my wrist, though I had another name before the caravan.', 'Keep your voice down and step back from the fence. The keeper with the ring of keys is counting heads.', 'If you pass a ropemaker in Saltmere, tell her that her sister is still breathing inside the pens.'], quest: 'Break the pens open and lead them past the west gate.' });
     for (const [x, z] of [[-41, 2], [-75, -12]] as const) b.banner(x, z, 0x8a1c18, 6, Math.PI / 2);
 
     // ================================================================ THE SAR'S GARDEN - stolen water
@@ -190,10 +190,10 @@ export default defineLocation({
     b.fountain(54, -52, 0.8);
     b.grove(['cypress'], 72, -66, 5, 5, 0.8, 1);
     b.grove(['palm', 'bush'], 37, -66, 5, 7, 0.8, 1.2);
-    b.npc(54, -59, { name: 'Sar Amenhet the Ninefold', role: 'ruler', faction: 'chain', color: 0x5a1a6a, lines: ['Water flows to whoever can lift it. I have a great many lifters.', 'Vael Auren sends stern letters and then sends for loans.', 'My diggers opened something under the mountain of steps. Nobody has come back to collect their wages. Economical.'], quest: 'Bring up whatever the diggers found beneath the ziggurat.' });
+    b.npc(54, -59, { name: 'Sar Amenhet the Ninefold', role: 'ruler', faction: 'chain', color: 0x5a1a6a, lines: ['Water flows toward whichever lord commands enough hands to lift it, and my households do not lack for lifters.', 'Vael Auren dispatches stern charters one week and begs our treasury for silver loans the next.', 'My diggers broke through into an older chamber beneath the ziggurat steps, and none returned to draw their rations. That saves the palace treasury a month of grain.'], quest: 'Bring up whatever the diggers found beneath the ziggurat.' });
     b.chest(72, -44, 4);
     b.lair(68, -47, 'slaver', 2, { level: 10 });
-    b.lore(36, -44, 'The gardener\'s count', '"The pools take what two hundred families drink. I have stopped telling the Sar. He likes the number."');
+    b.lore(36, -44, 'The gardener\'s count', '"These palace basins drink as much water each morning as two hundred families in the lower town. I have stopped bringing the tallies to the Sar, because he enjoys high numbers."');
     // the water comes in from outside on stolen arches, turned by hands on a wheel
     for (let i = 0; i < 6; i++) { const x = 66 + i * 7.2, z = -72 - i * 3.4; b.part('arch', 'sandstone', x, -0.4, z, 8, 7 - i * 0.2, 1.6, { yaw: 0.44, color: sand(1.0) }); b.box('sandstone', x, 6.4 - i * 0.2, z, 8, 0.5, 1.8, { yaw: 0.44, color: sand(1.15), solid: false }); b.box('water', x, 6.9 - i * 0.2, z, 8, 0.1, 0.8, { yaw: 0.44, ghost: true, color: 0x3a8a90 }); }
     b.waterfall(63.5, -70, -Math.PI / 2, 1.2, 6.4, 0.2);
@@ -251,7 +251,7 @@ export default defineLocation({
     dome(-58, 66, 0.9, 7, 6, 1, 0xa88860, 0xd8c8a8);
     dome(-72, 44, Math.PI / 2 - 0.3, 8, 7, 1, 0xc0a070, 0x8a3a2a, 'barracks');
     cube(-48, 76, 0.5, 6, 6, 3, 0xa88456); cube(-64, 55, 1.2, 6, 5, 4.8, 0xb89466); cube(-44, 46, 0.15, 5, 5, 2.8, 0x9c7a50); cube(-26, 46, -0.5, 6, 5, 3.4, 0xc8a672); cube(-77, 30, 1.45, 5, 6, 3.2, 0xa4804e);
-    // north-west: granaries, barracks and kitchens
+    // northwest: granaries, barracks and kitchens
     dome(-52, -48, 0.6, 11, 9, 1, 0xb89464, 0xd8c8a8, 'barracks');
     dome(-68, -34, 1.1, 8, 7, 1, 0xa88858, 0xa8402c, 'store');
     dome(-48, -68, 0.2, 8, 7, 1, 0xc8a874, 0x2a5a8a);
@@ -260,16 +260,16 @@ export default defineLocation({
     cube(-66, -54, 0.8, 6, 6, 3.6, 0xac8a5a); cube(-30, -78, 0.1, 6, 5, 3, 0xbc9a68, false); cube(20, -66, -0.2, 6, 6, 4.2, 0xa88456); cube(72, -24, -1.3, 6, 6, 3.4, 0xc4a272);
     dome(48, -10, -0.3, 8, 7, 1, 0xc4a26e, 0xa8402c, 'tavern');
     dome(74, -4, -Math.PI / 2, 7, 6, 1, 0xb89666, 0xd8c8a8, 'workshop');
-    b.npc(21, 52, { name: 'Ebo Sweetwater', role: 'innkeeper', shop: 'general', lines: ['Water by the cup. Wine is cheaper. Ask yourself why.', 'The Sar\'s garden drinks first, the arena second, you third.', 'Travellers say the broken giant out west still has shrines in his palm. I would leave something.'] });
-    b.npc(32, 42, { name: 'Karru the Ironwright', role: 'smith', shop: 'smith', weapon: 'hammer', lines: ['Blades, buckles, links. I do not choose what the order says.', 'Red canyon ore comes up with blood on it. Washes off. Mostly.'] });
+    b.npc(21, 52, { name: 'Ebo Sweetwater', role: 'innkeeper', shop: 'general', lines: ['Cool well water by the cup, or sour desert wine for half the price if your silver is short.', 'The Sar\'s garden aqueduct drinks first, the sand arena second, and the bazaar cistern takes whatever trickles through.', 'Caravan guards say the broken giant statue out west still shelters shrines inside its palm, so carry a small offering if you ride that way.'] });
+    b.npc(32, 42, { name: 'Karru the Ironwright', role: 'smith', shop: 'smith', weapon: 'hammer', lines: ['Curved blades, harness buckles, and heavy iron links. I forge whatever the guild order specifies.', 'Red ore hauled from the canyon mines stains the quench trough dark, though it scrubs clean off the steel after forging.'] });
 
     // the potter and the thread
     b.house({ x: -38, z: 62.5, yaw: Math.PI + 0.25, w: 7, d: 6, use: 'workshop', wall: 'sandstone', wallColor: 0xa07c50, frame: null, roof: 'flat', roofMat: 'sandstone' });
     for (let i = 0; i < 9; i++) b.part('sphere', 'brick', -43 + b.rng.range(-1.5, 1.5), 0, 58.5 + b.rng.range(-2, 2), 0.8, b.rng.range(0.7, 1.1), 0.8, { color: i === 4 ? 0xc0281c : 0x8a5a38, solid: false });
-    b.npc(-39, 57, { name: 'Ama the Potter', role: 'artisan', lines: ['The pots are ugly on purpose. Nobody searches ugly.', '...the red one? Sit. Lower your voice.', 'There is a turning bar in the long pen, and a drum at the horned camp, and between them there is only timing.', 'Not all of us will get out. Enough of us.'], quest: 'Carry a red thread to the war-drum at the Horn Camp.' });
+    b.npc(-39, 57, { name: 'Ama the Potter', role: 'artisan', lines: ['I throw coarse ugly jugs on purpose, because the watch never bothers smashing ugly clay.', 'You asked for the red glaze? Sit by the kiln and keep your voice under the crackle.', 'One iron bar in the long pen turns loose in its socket, and a war drum waits at the Horn Camp, so everything hangs on timing.', 'We won\'t get every soul clear of the wall before the watch rallies, yet enough of us will make the desert.'], quest: 'Carry a red thread to the war drum at the Horn Camp.' });
     b.box('plank', -37, 0.05, 68, 1.6, 0.12, 1.6, { yaw: 0.25, solid: false, color: 0x6a4a2a });
     b.chest(-37, 68, 3, { hidden: true });
-    b.lore(-35.4, 68.4, 'Behind the kiln', 'A wall of red threads, each knotted to a name. Some names have a small drawing of an open door beside them. Fewer than there should be.');
+    b.lore(-35.4, 68.4, 'Behind the kiln', 'A wall hung with knotted red threads, each bearing a name. Beside several names is charcoal sketching an open door, though far too few.');
     // a rooftop way: stair, roof, plank, and somebody's hoard
     b.stairs(10.2, 62, Math.PI / 2, 2, 4.4, 3.1, 'sandstone', 0);
     cube(15, 60, 0, 5, 4.6, 3, 0xb48e5e, false);
@@ -284,7 +284,7 @@ export default defineLocation({
     b.fence([[-46, 112], [-66, 104], [-78, 92]], 1.2, 'rail'); b.spot('work', -66, 98, { job: 'herder' });
     for (const [x, z] of [[-62, 100], [-70, 96], [-60, 108]] as const) { b.part('rock', 'fur', x, 0.5, z, 1.3, 1, 2, { color: 0x9a7a50, solid: false }); b.sphere('fur', x, 1.6, z + 1.1, 0.35, { color: 0x8a6a44, solid: false }); }
     b.spot('work', 40, 108, { job: 'miner' }); b.spot('work', -20, 104, { job: 'merchant' });
-    b.npc(36, 108, { name: 'Dry Jessa', role: 'porter', lines: ['Outside the wall you are only poor. Inside you might be bought.', 'South-east there is an oasis where nobody asks who owned you.', 'The horned folk will not trade with anyone who wears a link. Take it off.'] });
+    b.npc(36, 108, { name: 'Dry Jessa', role: 'porter', lines: ['Outside the mud wall you\'re only hungry; walk inside that gate without papers and you might be sold.', 'Southeast down the dry wash lies an oasis where nobody asks whose brand you carry.', 'The horned folk won\'t barter a single skin with anyone wearing an iron link, so file yours off before you approach their tents.'] });
     for (const [x, z, s] of [[-24, 106, 1.1], [14, 108, 1], [-98, 46, 1], [100, 34, 0.9]] as const) b.tree('palm', x, z, s);
     b.grove(['cactus', 'dead'], 104, -30, 8, 8, 0.8, 1.2);
     b.grove(['cactus', 'dead'], -96, -62, 9, 9, 0.8, 1.2);

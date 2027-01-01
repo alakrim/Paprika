@@ -5,7 +5,7 @@ import { shade } from '../builder';
 // A bell as big as a house, lying on its side in a field. It came from somewhere with a very tall tower, and there is no such tower.
 export default defineLocation({
   id: 'fallen-bell',
-  tagline: 'The wind goes into it and thinks for a while.',
+  tagline: 'A bronze church bell large as a barn half buried in turf, humming low whenever the wind rises.',
   terrain(t) { t.flatten(0, 0, 28, 0, 8); t.hill(2, 0, 10, -1.6); lanes(t, 'fallen-bell', ['hollowmere'], 2.6, [-6, 8]); t.paint(2, 0, 10, 'dirt', 0.5); },
   build(b) {
     const BR = 0x8a6a34, GR = 0x4a7a68;
@@ -20,11 +20,11 @@ export default defineLocation({
     });
     b.light(1, 2, -1, 0x78e8c0, 0.7, 12, { flicker: 0.04 });
     b.box('wood', -10, 0, 9, 0.2, 2, 0.2); b.box('plank', -10, 1.6, 9, 1.8, 0.8, 0.1, { color: 0xc8b898, solid: false });
-    b.lore(-9.6, 9.8, 'A board put up by somebody hopeful', 'QUOTES INVITED FOR REMOVAL. Below, in several hands: forty oxen. No. Sixty oxen and a hill. No. Leave it, it is company.');
-    b.lore(-1, 0, 'Lettering round the lip', 'I WAS CAST FOR THE TOWER AT. The rest of the line is underneath, in the mud.');
-    b.chest(-2.4, -4.6, 3, { hidden: true }); b.lore(-3.4, -5.4, 'Scratched inside, where the echo is', 'Do not shout in here. It keeps them and gives them back on still nights.');
+    b.lore(-9.6, 9.8, 'A board put up by somebody hopeful', 'Bids invited for haulage and removal. Written below in three chalk hands: forty oxen, crossed out for sixty oxen and a timber ramp, crossed out again for leave it alone as company.');
+    b.lore(-1, 0, 'Lettering round the lip', 'I was cast for the high tower at. The rest of the bronze inscription sinks beneath wet turf.');
+    b.chest(-2.4, -4.6, 3, { hidden: true }); b.lore(-3.4, -5.4, 'Scratched inside, where the echo is', 'Keep your voice down beneath the bronze rim. The dome holds every shout and gives fragments back on still nights.');
     b.tent(14, 12, -2.4, 0x6a5a78); b.campfire(11, 9); b.spot('sit', 11, 10.8); b.bench(11, 10.8, Math.PI); b.sacks(16, 9);
-    b.npc(10, 8, { name: 'Tancred Ume', role: 'scribe', race: 'sylfen', lines: ['I am listening for it. It has not been struck in my time, and my time is long.', 'A bell this size wants a tower of four hundred feet. Show me the hole where that stood.', 'On still nights it says a word. I have most of the word.', 'A man with a grounded ship says his cargo was bells. Plural. I try not to think about it.'] });
+    b.npc(10, 8, { name: 'Tancred Ume', role: 'scribe', race: 'sylfen', lines: ['I sit beside the mouth to catch any resonance. No striker has touched the lip during my years here, and my years are long.', 'A casting of this tonnage requires a belfry rising four hundred feet. Show me any foundation in the valley built to bear that weight.', 'On windless nights the rim vibrates with a single spoken syllable, and I have copied down most of its consonants.', 'A purser watching a grounded hull north of here claims his manifest listed bells in the plural. I prefer to verify one mystery at a time.'] });
     b.grove(['oak', 'bush'], -22, -16, 7, 8); b.grove(['birch', 'bush'], 22, -16, 7, 7); b.grove('bush', -20, 18, 7, 8, 0.5, 1); b.tree('willow', 24, 16, 1.3);
     b.lair(-24, 8, 'deer', 3, { radius: 6 });
   },

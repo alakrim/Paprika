@@ -27,7 +27,7 @@ const WALL = 0xc6c0b0;
 
 export default defineLocation({
   id: 'vael-auren',
-  tagline: 'The crown broke. The city pretends it did not notice.',
+  tagline: 'Three stone terraces rising round a shattered spire, where crown taxes still climb higher than the water.',
   settlement: { faction: 'crown', pop: 48, races: { human: 12, durn: 2, sylfen: 1, fenling: 2, gorrak: 1 }, wealth: 4, yields: { food: 2, cloth: 2, herbs: 1 } },
 
   terrain(t) {
@@ -207,7 +207,7 @@ export default defineLocation({
         b.spot('guard', -3.5, 9); b.spot('guard', 3.5, 9);
       });
     });
-    b.npc(0, CZ - 9.5, { name: 'Regent Ilsabet Vaun', role: 'ruler', color: 0x6a1a3a, lines: ['The throne is a chair. I sit on it so that nobody worse does.', 'Every terrace of this city believes the one above it is hoarding. They are all correct.', 'Saltmere lends us money. Ushkar offers to. Guess which letter I burned.', 'The crown broke the night my brother went below. He has not come back up.'], quest: 'Learn what her brother found beneath the catacombs.' });
+    b.npc(0, CZ - 9.5, { name: 'Regent Ilsabet Vaun', role: 'ruler', color: 0x6a1a3a, lines: ['The gilded seat is only stone and oak, yet I hold it so no sharper claimant puts the city to the torch.', 'Every terrace of Vael Auren suspects the tier above of hoarding grain and coin, and each terrace judges rightly.', 'Saltmere offers us silver at steep interest while Ushkar sends parchment offers of its own. I burned the slaver envoy\'s seal before the council.', 'The crown spire split the night my brother descended beneath the cathedral, and he has not returned to court.'], quest: 'Learn what her brother found beneath the catacombs.' });
     // summit garden
     for (const s of [-1, 1]) {
       b.statue(s * 14.5, CZ + 11, 5.5, 'marble', 0, s < 0 ? 'sword' : 'orb');
@@ -218,9 +218,9 @@ export default defineLocation({
     // the point that fell the night it happened, never moved
     b.part('pyramid', 'gold', -20, 16.9, CZ - 3.5, 2.6, 9, 1.4, { pitch: Math.PI / 2 - 0.1, yaw: -0.3, color: 0xb89440 });
     b.rocks(-19, CZ - 1, 2.5, 5, 0.4, 0.9, 'whitestone');
-    b.lore(-17.5, CZ + 0.5, 'The fallen point', 'No mason will touch it. Under its lip someone has chalked: "IT DID NOT BREAK. SOMETHING BENEATH PULLED."');
+    b.lore(-17.5, CZ + 0.5, 'The fallen point', 'No mason will lay a chisel to this gilded horn, and someone has chalked beneath its lip: "It did not snap from wind; something beneath the hill pulled it down."');
     b.chest(19.5, CZ - 9, 4, { hidden: true });
-    b.lore(17, CZ - 12, 'Graffiti behind the apse', '"Found the mason\'s stair. From the cistern side you can reach the king\'s own roses without bowing to a single guard."');
+    b.lore(17, CZ - 12, 'Graffiti behind the apse', '"Found the mason\'s narrow stair. From the cistern walk you can step straight into the royal rose beds without saluting a single watchman."');
 
     // ================================================================ processional: statues and lamps down to the market
     for (const [x, d, h] of [[6.5, 35, 4.5], [-6.5, 35, 4.5], [7.5, 58, 4], [-7.5, 58, 4], [9, 77, 5], [-9, 77, 5]] as const) b.statue(x, CZ + d, h, 'marble', x > 0 ? -Math.PI / 2 : Math.PI / 2, d === 58 ? 'sword' : 'robed');
@@ -239,14 +239,14 @@ export default defineLocation({
       const [x, z] = P(-1.0, 35); b.house({ x, z, yaw: -1.0 + Math.PI, w: 10, d: 7, floors: 2, use: 'library', wall: 'whitestone', frame: null, roof: 'hip', roofMat: 'tile', roofColor: 0x2e5478, lit: 0xa8d0ff });
       const [x2, z2] = P(-2.0, 34.5); b.house({ x: x2, z: z2, yaw: -2.0 + Math.PI, w: 7, d: 6, floors: 2, wall: 'whitestone', roof: 'gable', roofMat: 'slate', roofColor: 0x3a4a78, lit: 0xffc878 });
     }
-    b.npc(...P(-1.35, 28), { name: 'Archivist Pell', role: 'scribe', race: 'sylfen', shop: 'magic', lines: ['Quietly. The books are pretending to sleep.', 'There is a cracked observatory out past the red canyons. Its last note to us was one word: "Falling."', 'My people remember the crown being whole. They also remember who paid to have it made.', 'The catacombs are older than the city. The city is, if you like, their lid.'] });
+    b.npc(...P(-1.35, 28), { name: 'Archivist Pell', role: 'scribe', race: 'sylfen', shop: 'magic', lines: ['Step lightly among the stacks; the parchment bindings are older than the mortar around them.', 'A ruined observatory sits beyond the red canyons, and its final dispatch to our Athenaeum held a single word: Falling.', 'My elders remember when the great spire stood whole, and they also remember which treasury paid the Durn masons to raise it.', 'The catacombs beneath this hill predate the first royal charter. Vael Auren was built over them to keep them sealed.'] });
     // the Queen's garden and its great tree
     { const [x, z] = P(1.55, 34.5); b.tree('giant', x, z, 0.52); b.cyl('marble', x, 10 - 0.3, z, 3, 0.7, { walk: true, color: 0xcac4b4 }); for (let i = 0; i < 4; i++) { const a = i * 1.57 + 0.4; b.bench(x + Math.sin(a) * 4, z + Math.cos(a) * 4, a); } }
     { const [x, z] = P(1.12, 34); b.fountain(x, z, 0.7); }
     { const [x, z] = P(2.02, 34.5); b.fountain(x, z, 0.6); }
     for (const a of [0.86, 1.3, 1.82, 2.18]) { const [x, z] = P(a, 39); b.tree(a % 1 > 0.5 ? 'maple' : 'birch', x, z, 0.8); const [x2, z2] = P(a + 0.1, 33); b.grove('bush', x2, z2, 1.6, 3, 0.6, 0.8); }
     b.lamp(...P(1.34, 29), 0xffc878); b.lamp(...P(1.95, 29), 0xffc878);
-    b.npc(...P(1.7, 29.5), { name: 'Gardener Mott', role: 'farmer', lines: ['This tree was a sapling when the first king took off his hat to it.', 'Roses want bone meal. The catacombs have opinions about where I get it.', 'Up north among the orchard of bones the trees grow white. I took a cutting. It screamed.'] });
+    b.npc(...P(1.7, 29.5), { name: 'Gardener Mott', role: 'farmer', lines: ['This great tree was a waist high sapling when the first king tipped his crown to it.', 'Royal roses thrive on bone meal, though the priests down by the crypts complain whenever I ask where the sacks come from.', 'Up north in the bone orchard the bark grows chalk white. I took a green cutting once and swore the sap hissed like wet wood on coals.'] });
     // noble houses: white and gold
     for (const [a, w, d, roof, rc] of [[0.42, 6.5, 6.5, 'dome', 0x3a7a72], [-0.4, 7, 7, 'dome', 0xa8842c], [-0.68, 6, 6, 'hip', 0x8a2a3a], [0.66, 6, 6, 'flat', 0xd2ccbc]] as const) {
       const [x, z] = P(a, 34.5);
@@ -282,7 +282,7 @@ export default defineLocation({
     });
     for (const d of [26.8, 47.5]) { const lo = d < 40 ? 10 : 5, [x, z] = P(CASCADE, d); b.box('whitestone', x, lo, z, 5.6, 0.34, 2.6, { yaw: CASCADE, walk: true, color: 0xc8c2b2 }); }
     { const [x, z] = P(CASCADE - 0.008, T[0].r + 2.4); b.chest(x, z, 3, { hidden: true, y: 0.1 }); }
-    b.lore(...P(CASCADE + 0.1, 68), 'Washerwomen\'s song', '"Behind the falling water, where the rich throw their spoons."');
+    b.lore(...P(CASCADE + 0.1, 68), 'Washerwomen\'s song', '"Wash your linen behind the falling cascade, where the terrace folk drop their silver spoons."');
     // canal crossings in the Mire
     for (const d of [73, 92]) b.bridge(P(CASCADE - 6.5 / d, d), P(CASCADE + 6.5 / d, d), { w: 3.4, mat: d < 80 ? 'stone' : 'plank', hump: 0.8 });
 
@@ -326,14 +326,14 @@ export default defineLocation({
     b.part('pyramid', 'tile', -23, 26, 73, 7.4, 8, 7.4, { color: 0x8a2a30, solid: false });
     for (const [x, z, y] of [[0, 2.75, 0], [2.75, 0, Math.PI / 2]] as const) { b.part('cyl', 'glow', -23 + x, 18.4, 73 + z, 2.8, 0.2, 2.8, { pitch: Math.PI / 2, yaw: y, night: true, color: 0xffe0a8, solid: false }); }
     b.light(-23, 24, 73, 0xffc060, 1.2, 16, { night: true });
-    b.lore(-19.5, 75.5, 'The Bell of Hours', '"Rung for fire, flood and the death of kings." It has not rung since the spire broke, and nobody will say which of the three that was.');
-    b.npc(-4, 80, { name: 'Jory Tallow', role: 'merchant', shop: 'general', lines: ['Candles! Rope! Bread only slightly older than you!', 'Cheap goods from Saltmere, dear goods from Saltmere. Same goods, different day.', 'Don\'t buy off anyone in the Mire. Unless you want something I can\'t sell you.', 'A horned clan drummer was seen at the east gate. Drumming for work, he said.'] });
-    b.npc(10, 74, { name: 'Crier Ambrose', role: 'guard', lines: ['By order of the Seat: the war levy is doubled! I didn\'t write it!', 'Lost: one brother of the Regent. Reward offered. Answers to "Highness".', 'Travellers to Tollen\'s Rest: the toll is in dispute. Bring two coins and a cudgel.'] });
+    b.lore(-19.5, 75.5, 'The Bell of Hours', '"Cast to toll for fire, flood, and the death of kings." Its clapper has hung silent since the spire cracked, and no clerk will enter which of the three felled it.');
+    b.npc(-4, 80, { name: 'Jory Tallow', role: 'merchant', shop: 'general', lines: ['Tallow candles, hemp rope, and fresh loaves baked before dawn!', 'Cheap Saltmere cloth, dear Saltmere spice, all off the same river barges depending how busy the harbor watch was.', 'Stay clear of unlicensed peddlers down in the Mire unless you\'re shopping for goods with the stamps filed off.', 'A horned clan drummer passed through the east gate at noon asking the crowd for day work.'] });
+    b.npc(10, 74, { name: 'Crier Ambrose', role: 'guard', lines: ['By decree of the Seat, the war levy doubles at month end! Don\'t shoot the crier, I only read the parchment!', 'Missing: one brother of the Regent, last seen entering the east crypts. Reward posted in silver.', 'Travelers bound for Tollen\'s Rest: the road toll is under blockade, so carry copper coin and a stout staff.'] });
     b.spot('patrol', 0, 66); b.spot('patrol', 14, 92); b.spot('patrol', -14, 92); b.spot('patrol', 0, 16); b.spot('patrol', 70, 14); b.spot('patrol', -44, 44);
     // houses fronting the square
     b.house({ x: 26, z: 68, yaw: -Math.PI / 2 - 0.1, w: 8, d: 7, floors: 2, use: 'shop', wall: 'plaster', wallColor: 0xd6c4a0, roof: 'gable', roofMat: 'tile', sign: 0x8a2a5a });
     b.house({ x: -29, z: 85, yaw: Math.PI / 2, w: 12, d: 9, floors: 2, use: 'tavern', wall: 'plaster', wallColor: 0xc8ac80, roof: 'hip', roofMat: 'tile', roofColor: 0x7a3020, sign: 0xd8a838, lit: 0xffa848 });
-    b.npc(-20.5, 85, { name: 'Marget of the Crowned Goose', role: 'innkeeper', lines: ['Beds upstairs, regrets downstairs.', 'A man came in gilt with grave-dust. Paid in coins with no face on them.', 'My cousin keeps the big inn at the crossroads. Seven floors. She never stops climbing.'] });
+    b.npc(-20.5, 85, { name: 'Marget of the Crowned Goose', role: 'innkeeper', lines: ['Dry straw pallets upstairs, sour ale downstairs, and hot mutton stew until the pot scrapes clean.', 'A traveler walked in last night dusted in grave gold and paid his tab in worn coins stamped with no king\'s face.', 'My cousin runs the seven storey coaching inn out at the crossroads, and spends half her life climbing wooden stairs.'] });
     shell(-24, 96.5, Math.PI, 8, 6, 2, { wall: 'plaster', col: 0xc0a880, roof: 'gable', rm: 'tile', rc: 0x93402a, trim: 0x46301e });
     shell(-10, 97, Math.PI + 0.1, 6, 5, 2, { wall: 'plaster', col: 0xd0bc96, roof: 'gable', rm: 'thatch', rc: 0x9a7a3c, trim: 0x3a2818 });
 
@@ -356,12 +356,12 @@ export default defineLocation({
       });
       b.door(0, 2.2, 'catacombs', 'Descend into the Gilded Catacombs', Math.PI);
       b.arrive(0, 6.2, 'catacombs');
-      b.lore(4.8, 4.5, 'Over the lintel', '"GIVE YOUR DEAD TO THE DEEP AND THE DEEP WILL KEEP THEM." Lower, fresher: "It is not keeping them."');
+      b.lore(4.8, 4.5, 'Over the lintel', '"Give your dead to the deep stone and the deep stone will keep them." Chalked fresher underneath: "It is not keeping them."');
     });
     for (let row = 0; row < 3; row++) for (let i = 0; i < 9; i++) { if ((row + i) % 7 === 3) continue; const a = 1.45 + i * 0.062 + (row % 2) * 0.03; if (Math.abs(a - 2.12) < 0.14 && row < 2) continue; const [x, z] = P(a, 78 + row * 7); b.grave(x, z, a + Math.PI); }
     for (const [a, d, s] of [[1.42, 96, 1], [1.7, 98, 0.8], [1.95, 96, 1.1], [2.35, 95, 0.9], [2.52, 82, 0.8], [1.37, 75, 0.7]] as const) b.tree(a > 2 ? 'willow' : 'cypress', ...P(a, d), s);
     outer(2.45, 90, 7, 6, 1, { wall: 'darkstone', col: 0x5e5a54, roof: 'gable', rm: 'slate', rc: 0x34384a });
-    b.npc(...P(2.0, 73), { name: 'Brother Ossian', role: 'priest', color: 0x3a3440, lines: ['We gild the dead so they will not mind the dark. Lately they mind.', 'The poor go in by this door. The rich have a door of their own, further down.', 'If you hear your own name down there, you did not.', 'A boy from the ford village, Tam, carried water here. I sent his body home. I kept his coin.'], quest: 'Still the restless gold in the ossuaries below.' });
+    b.npc(...P(2.0, 73), { name: 'Brother Ossian', role: 'priest', color: 0x3a3440, lines: ['We gild the skulls of the faithful so they do not resent the dark, yet of late they grow restless in their niches.', 'Common folk enter by this northern stair, while the gilded houses keep a private descent further down.', 'Should you hear your own name spoken in the lower vaults, keep walking and make no answer.', 'A water bearer named Tam from the ford village collapsed down here. I returned his body to his kin, though the burial tithe stayed with the order.'], quest: 'Still the restless gold in the ossuaries below.' });
     b.lamp(...P(1.95, 72.5), 0xffc050);
 
     // ================================================================ north: garrison by the north gate
@@ -399,8 +399,8 @@ export default defineLocation({
     { const [x, z] = P(-1.22, 93); b.house({ x, z, yaw: -1.22 + Math.PI, w: 8, d: 7, use: 'tavern', wall: 'plank', wallColor: 0x6a5238, roof: 'gable', roofMat: 'thatch', roofColor: 0x6a5830, sign: 0x3a5a4a, lit: 0xd8a050 }); }
     { const [x, z] = P(-2.33, 71.5); b.house({ x, z, yaw: -2.33 + Math.PI + 0.2, w: 6, d: 5, wall: 'plank', roof: 'gable', roofMat: 'thatch' }); }
     { const [x, z] = P(-1.57, 82); b.house({ x, z, yaw: -1.57 + Math.PI - 0.2, w: 6, d: 5.5, use: 'alchemist', wall: 'plank', wallColor: 0x4a4038, roof: 'gable', roofMat: 'thatch', lit: 0x68d8a0, sign: 0x78b848 }); }
-    b.npc(...P(-1.57, 77), { name: 'Vesper', role: 'alchemist', race: 'fenling', shop: 'black', lines: ['You did not find this door. I want that understood.', 'Grave gold spends like any other until it starts whispering.', 'There is a cove south-east where the ships are houses. Tell Captain nobody I sent you.', 'The washerwomen know what is behind the water.'] });
-    b.npc(...P(-1.3, 72.5), { name: 'Bram Onehand', role: 'porter', lines: ['Left the hand at the war. They kept it. Very thorough army.', 'White stone up top, brown mud down here. Water runs through both, mind which end you drink.', 'Ushkar men were in the Mire last month asking who would not be missed.'], quest: 'Find the children the chain-men took from the Mire.' });
+    b.npc(...P(-1.57, 77), { name: 'Vesper', role: 'alchemist', race: 'fenling', shop: 'black', lines: ['Keep my doorway out of your notes when you speak to the street watch.', 'Tomb gold spends cleanly in the market until the coins start humming inside your purse at night.', 'Out in a cove southeast of Saltmere the smugglers moor ships roofed like cottages. Mention my name to nobody if you wade in.', 'The Mire washerwomen know exactly what washes down behind the western cascade.'] });
+    b.npc(...P(-1.3, 72.5), { name: 'Bram Onehand', role: 'porter', lines: ['Lost my left hand at the border war, and the quartermaster kept it with the rest of the kit.', 'White marble terraces up top, ankle deep Mire mud down here, and the same drain water runs straight through both.', 'Ushkar agents were snooping round these alleys last month, marking down names of folk nobody would miss.'], quest: 'Find the children the chain men took from the Mire.' });
     b.lair(...P(-2.55, 92), 'rat', 3, { level: 2 });
     b.chest(...P(-2.56, 94), 1, { hidden: true });
     b.spot('patrol', ...P(-1.3, 70)); b.spot('patrol', ...P(-2.3, 75));
@@ -409,7 +409,7 @@ export default defineLocation({
     { const [x, z] = P(-0.55, 82); b.house({ x, z, yaw: -0.55 + Math.PI, w: 9, d: 7, use: 'smith', wall: 'stone', wallColor: 0x827a70, roof: 'gable', roofMat: 'slate', sign: 0x8b9099 }); b.brazier(...P(-0.62, 75.5), 0.9); b.barrel(...P(-0.5, 76)); }
     for (const [a, d, w, fl] of [[-0.42, 91, 6, 2], [-0.66, 92, 7, 1], [-0.72, 80, 5.5, 2], [-1.02, 85, 5, 2], [-0.46, 100, 5, 1], [-1.04, 74, 4.5, 2]] as const) outer(a, d, w, 6, fl, { wall: 'plaster', col: b.rng.pick([0xac9878, 0x9a8a6c, 0xb8a484]), roof: 'gable', rm: b.rng.pick(['thatch', 'slate'] as const), rc: b.rng.pick([0x8a6c38, 0x4a5466, 0x7a5030]), trim: 0x3e2a1c });
     b.stall(...P(-0.66, 72), -0.66 + Math.PI, 0x6a4a2a, 'metal');
-    b.npc(...P(-0.5, 74), { name: 'Dagna Coalbraid', role: 'smith', race: 'durn', shop: 'smith', weapon: 'hammer', lines: ['City steel. Folded twice, billed six times.', 'My home hold in the north mountains has a forge that has not gone out in nine hundred years.', 'The crown wants spears. Somebody else wants chains. I sell the first and break the second.'] });
+    b.npc(...P(-0.5, 74), { name: 'Dagna Coalbraid', role: 'smith', race: 'durn', shop: 'smith', weapon: 'hammer', lines: ['Capital steel, folded twice at the anvil and taxed six times at the gate.', 'My kin in the northern holds tend a great hearth fire that hasn\'t died in nine hundred years.', 'Crown clerks order halberds while slavers try ordering leg irons. I hammer out the spears and snap the chain links in two.'] });
 
     const Wc = (a: number): Pt => [Math.sin(a) * 102, -6 + Math.cos(a) * 102];
     // ================================================================ lanterns: hundreds of small lives, few real lights
@@ -456,7 +456,7 @@ export default defineLocation({
       const yaw = Math.atan2(x, z + 6);
       b.gate(x, z, yaw, { w: k === 's' ? 7 : 5.5, h: k === 's' ? 11 : 9, mat: 'whitestone', color: 0xd0cab8, banner: 0x8a2430, top: 'cone', roofMat: 'slate', roofColor: 0x34456a });
     }
-    b.npc(GATES.s[0] - 4, GATES.s[1] - 6, { name: 'Gate-Captain Harrow', role: 'guard', weapon: 'sword', lines: ['State your business. Now state the true one.', 'South road goes to the ford, then salt and sea.', 'At night the things from the bone orchard walk right up to the north gate and wait to be let in.'] });
+    b.npc(GATES.s[0] - 4, GATES.s[1] - 6, { name: 'Gate Captain Harrow', role: 'guard', weapon: 'sword', lines: ['State your business at the gate, then drop the cover story and give the true one.', 'The south road leads straight to the ford, then down to the salt flats and the sea.', 'After midnight those pale shapes from the bone orchard walk right up to the north portcullis and stand waiting for the bars to lift.'] });
     // water gate over the canal
     { const [x, z] = Wc(cascadeA); b.part('arch', 'whitestone', x, -2, z, 11, 10.5, 2.8, { yaw: cascadeA, color: WALL }); for (let i = -2; i <= 2; i++) b.box('rust', x + Math.cos(cascadeA) * i * 1.4, -1.8, z - Math.sin(cascadeA) * i * 1.4, 0.16, i === 1 ? 2 : 5, 0.16, { solid: false }); }
 

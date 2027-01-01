@@ -9,7 +9,7 @@ const PALE = 0xa8a498, DARK = 0x6a6a64, IVY = 0x3a5a30, GILT = 0xc8a048, WRAITH 
 
 export default defineLocation({
   id: 'old-vael',
-  tagline: 'Nobody has lived here for three hundred years. Somebody should tell the street.',
+  tagline: 'Three hundred years of ivy and broken marble, save for one swept lane with laundry on the line.',
 
   terrain(t) {
     t.flatten(0, 0, 58, 0, 12);
@@ -76,8 +76,8 @@ export default defineLocation({
     b.light(0, 6, DZ - 7, WRAITH, 1.5, 17, { flicker: 0.04 });
     for (let i = 0; i < 16; i++) { const a = i * 0.9; b.sphere('glow', Math.sin(a) * (2 + i * 0.4), 1.5 + i * 0.55, DZ + Math.cos(a) * (2 + i * 0.4), 0.09, { glow: true, color: WRAITH, solid: false, ghost: true }); }
     b.chest(0, DZ - 13, 5, { y: 0.7, hidden: true });
-    b.boss(0, DZ - 3, { name: 'The Last Chamberlain', body: 'wraith', level: 16, scale: 2, color: 0x9ac8ff, drops: 'seal-of-vael', intro: 'His Majesty is not receiving. His Majesty has not been receiving for some time.' });
-    b.spot('lore', -3, DZ - 9, { title: 'Steps of the empty throne', text: 'WHEN THE KING SAID HE WOULD NOT DIE, THE COURT APPLAUDED. WHEN HE SAID NEITHER WOULD THEY, SOME OF US LEFT FOR THE RIVER AND BUILT THE NEW CITY.' }, 1.5);
+    b.boss(0, DZ - 3, { name: 'The Last Chamberlain', body: 'wraith', level: 16, scale: 2, color: 0x9ac8ff, drops: 'seal-of-vael', intro: 'His Majesty grants no audiences today, and the hall has been closed since the dome fell.' });
+    b.spot('lore', -3, DZ - 9, { title: 'Steps of the empty throne', text: 'When the King declared he would outlive the frost, the court cheered. When he swore they would share his vigil, half of us fled south to build a new city by the river.' }, 1.5);
 
     // ---------------------------------------------------------------- the grand avenue
     for (let i = 0; i < 6; i++) {
@@ -97,7 +97,7 @@ export default defineLocation({
     b.box('gold', 0, 11.9, 57.85, 9, 0.7, 0.12, { color: GILT, ghost: true });
     b.part('taper', 'whitestone', -4, 13.2, 56, 2, 3, 1.4, { color: stone(2), solid: false });
     ivy(-6.6, 0, 57.6, 2.8, 9); ivy(5.8, 6, 57.6, 2, 6);
-    b.lore(5, 59, 'Carved on the arch', 'VAEL AUREN, FIRST OF CITIES. Scratched below: the new one stole the name and left the drains.');
+    b.lore(5, 59, 'Carved on the arch', 'Vael Auren, First of Cities. Scratched below in charcoal: the new city took our name and left us the flooded drains.');
 
     // ---------------------------------------------------------------- ruined quarters
     b.ruin(-17, -4, 0.1, 10, 8, 5, 'whitestone', PALE); b.ruin(-30, -10, -0.2, 9, 9, 4.2, 'stone', DARK); b.ruin(-44, -2, 0.3, 8, 7, 3.6, 'brick');
@@ -133,17 +133,17 @@ export default defineLocation({
     b.light(-42, 2, 30, WARM, 0.8, 7);
     b.beam('wood', [-11.4, 0, 27.6], [-11.1, 1.6, 27.1], 0.09); b.box('thatch', -11.45, 0, 27.65, 0.55, 0.45, 0.25, { solid: false });
     b.fountain(-7.5, 30, 0.5, 'marble');
-    b.npc(-12, 29, { name: 'The Sweeper', role: 'porter', race: 'human', lines: ['Wipe your feet, please.', 'They will be home for supper. I keep it swept so they find the door.', 'You have mud from the Drown on you. And something from under the church.', 'The pale gentleman in the dome does not care for visitors. He was always like that.', 'I sat by a round pool once. Very restful. No sweeping.'], quest: 'Bring her the Last Chamberlain\'s seal, so she may be told the court is adjourned.' });
+    b.npc(-12, 29, { name: 'The Sweeper', role: 'porter', race: 'human', lines: ['Wipe the mud off your boots before you step on the tiles.', 'My kin will be back before supper, so I keep the threshold swept and the lamps lit.', 'You\'ve got fen clay on your heels, and soot from the crypts under the sunken church.', 'The chamberlain up in the dome turns away every caller. He always hated muddy boots on his marble.', 'I rested by a round pool in the woods once. Peaceful water, and not a single cobble to sweep.'], quest: 'Bring her the Last Chamberlain\'s seal, so she may be told the court is adjourned.' });
     b.chest(-37, 39.5, 3, { hidden: true });
-    b.lore(-35, 26.8, 'A child\'s slate on a doorstep', 'DEAR WHOEVER. We went to the new city. Mother says you will keep the step clean. You do not have to.');
+    b.lore(-35, 26.8, 'A child\'s slate on a doorstep', 'Dear whoever reads this, we have walked south to the new city. Mother says you will keep the front step clean, though you do not have to.');
     b.shrine(10, 49, 'Old Vael, at the Arch');
 
     // ---------------------------------------------------------------- secrets and the forest
     // the royal well stair: behind the leaning tower
     b.well(-24, -44); b.chest(-35, -44, 4, { hidden: true });
-    b.grave(-33, -45, 0.2); b.lore(-37, -42, 'Astronomer\'s marker', 'I have gone to the mountain to watch him from a safe distance. If the Spire still stands, so does the danger.');
+    b.grave(-33, -45, 0.2); b.lore(-37, -42, 'Astronomer\'s marker', 'I have taken the glass up to the mountain ridge to watch him from afar. As long as my spire stands, the road below remains at risk.');
     b.chest(45.5, 19, 3, { hidden: true }); b.chest(-39, -27, 2, { hidden: true });
-    b.lore(19, 41, 'Guild ledger, mostly pulp', '...paid the durn masons in promises. They say promises keep well underground.');
+    b.lore(19, 41, 'Guild ledger, mostly pulp', 'Paid the Durn masons in royal promissory notes. Masons say stone outlasts paper.');
     for (const [x, z] of [[-10, 2], [12, -2], [-13, 16], [11, 26], [-32, 6], [34, -18], [-8, 46], [26, 24], [-22, -34], [20, -46], [50, -18], [-52, 30], [-12, -12]] as const) b.grove(['bush', 'bush', 'birch', 'oak'], x, z, 3.5, 4, 0.7, 1.2);
     for (const [x, z] of [[-55, -18], [-50, -42], [-30, -58], [0, -63], [26, -56], [50, -52], [64, -8], [62, 22], [58, 58], [30, 63], [-24, 62], [-56, 50], [-64, -2], [-42, 60], [44, 32], [-52, 2]] as const) b.grove(['oak', 'maple', 'oak', 'birch', 'bush'], x, z, 8, 9, 1, 1.6);
     b.tree('giant', 40, 30, 0.6);

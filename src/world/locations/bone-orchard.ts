@@ -9,7 +9,7 @@ const BONE = 0xe4dcc4;
 
 export default defineLocation({
   id: 'bone-orchard',
-  tagline: 'The swords were planted by the winners. Nothing else was.',
+  tagline: 'Rusting blades along the old battle line and white trees rooted in the dead.',
 
   terrain(t) {
     t.flatten(0, 0, 40, 0, 11);
@@ -85,7 +85,7 @@ export default defineLocation({
       const h = b.sphere('glow', 0, 0.3, 0.6, 0.55, { glow: true, color: 0x9a50ff, solid: false });
       b.light(0, 1.6, 0.8, 0x9050ff, 1.2, 10, { part: h, flicker: 0.1 });
       b.chest(0, -0.4, 4, { hidden: true });
-      b.lore(1.6, 2.2, 'In the mouth of the wyrm', 'A knight\'s gauntlet, still gripping the hilt of nothing. Etched on the wrist: "We were told it was the enemy. It was only going home."');
+      b.lore(1.6, 2.2, 'In the mouth of the wyrm', 'A knight\'s iron gauntlet still closed round an empty hilt. Etched along the wrist cuff: We were told it had come to burn us, when it was only flying home.');
     }, b.g(21, -16));
 
     // ================================================================ the swords and spears
@@ -121,7 +121,7 @@ export default defineLocation({
     for (let i = 0; i < 7; i++) b.sphere('glow', -35 + Math.sin(i * 2.3) * 3, b.g(-35, -16) + 7 + (i % 3), -16 + Math.cos(i * 2.3) * 3, 0.2, { glow: true, color: 0xff2838, solid: false });
     b.light(-35, 8, -16, 0xff3848, 1, 14, { night: true });
     b.chest(-36.4, -17.4, 3, { hidden: true });
-    b.lore(-33.5, -14, 'The Mother Tree', 'Names cut into the white bark, hundreds, healed over so they can only be read by touch. One is recent. The cut is still bleeding.');
+    b.lore(-33.5, -14, 'The Mother Tree', 'Hundreds of names carved into the pale bark, most grown shut so only your fingertips can trace them. One name is freshly cut, and red sap still beads along the letters.');
     for (const [x, z] of [[-13, 20], [20, 22], [-28, 26], [14, -28]] as const) b.grave(x, z, 3);
     for (let i = 0; i < 14; i++) { const x = b.rng.range(-30, 30), z = b.rng.range(8, 32); b.part('sphere', i % 3 ? 'rust' : 'bone', x, b.g(x, z) - 0.1, z, 0.55, 0.45, 0.55, { color: i % 3 ? 0x7a5038 : BONE, solid: false }); }
     // pale mist-lamps: wisps that never left the field
@@ -130,9 +130,9 @@ export default defineLocation({
     // ---------------- the living
     b.shrine(-30, 17, 'The Bone Orchard');
     b.tent(-35, 27, 2.2, 0x6a6458); b.campfire(-31, 25); b.cart(-39, 24, 0.7, 'crates');
-    b.npc(-29.5, 23.5, { name: 'Gleaner Wystan', role: 'hunter', weapon: 'bow', shop: 'general', lines: ['I take buttons. Buckles. Not swords. You take a sword, you sleep badly.', 'The winners wrote it as a victory. Count the trees on their side.', 'Something walks the ribs at dusk. Pale. It is looking for the other half of something.'] });
-    b.npc(-33, -11, { name: 'Sister Amaranth', role: 'priest', lines: ['I came to lay them to rest. There are rather a lot.', 'Do not take cuttings. The white wood screams on the fire.', 'Inside the jaws, something still shines. I have not had the courage.'], quest: 'Still the pale walker among the ribs.' });
-    b.boss(-3, 2, { name: 'The Pale Claimant', body: 'wraith', level: 17, scale: 1.8, color: 0xd8d8f0, drops: 'lance-of-the-orchard', intro: 'Between the ribs, something looks up. "Is it you? Did you bring the rest of me?"' });
+    b.npc(-29.5, 23.5, { name: 'Gleaner Wystan', role: 'hunter', weapon: 'bow', shop: 'general', lines: ['I gather brass buttons and belt buckles. Leave the swords in the turf unless you want bad dreams.', 'The Crown chronicles call this field a triumph. Walk the line and count how many white trees grow on their own flank.', 'Something pale paces the rib cage after sundown. Looks like half a soldier hunting for the rest of its armor.'] });
+    b.npc(-33, -11, { name: 'Sister Amaranth', role: 'priest', lines: ['I came north to say the burial prayers over these ranks, though the dead outnumber my breath.', 'Do not break branches from the white trees for your campfires. The pale timber shrieks when flame touches it.', 'Something gleams inside the wyrm\'s open jaws, yet I have not gathered the nerve to step past its teeth.'], quest: 'Put the pale walker inside the wyrm\'s ribs to rest.' });
+    b.boss(-3, 2, { name: 'The Pale Claimant', body: 'wraith', level: 17, scale: 1.8, color: 0xd8d8f0, drops: 'lance-of-the-orchard', intro: 'Between the towering ribs, a tall pale figure lifts its head and speaks in a dry rasp. "Have you brought the rest of my bones, or only more iron?"' });
     b.lair(28, 24, 'skeleton', 4, { level: 10 }); b.lair(-6, -34, 'skeleton', 3, { level: 11 });
     b.grove('dead', 36, -32, 9, 9); b.grove(['dead', 'bush'], -36, -34, 8, 6); b.grove(['dead', 'pine'], 38, 30, 8, 7);
   },

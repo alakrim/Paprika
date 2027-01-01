@@ -14,7 +14,7 @@ const RED = 0xa4522e;
 
 export default defineLocation({
   id: 'redgallow',
-  tagline: 'They hang the gallows high so it can be seen from the bottom.',
+  tagline: 'A red sandstone pit where the gallows stands high on the rim in plain sight of the chain gangs.',
   settlement: { faction: 'chain', pop: 16, slavery: true, races: { human: 6, durn: 4, gorrak: 2, fenling: 2, ashen: 2 }, wealth: 2, yields: { ore: 5, gems: 2 } },
 
   terrain(t) {
@@ -95,7 +95,7 @@ export default defineLocation({
       b.sphere('bone', 0, 13.5, 0, 0.55, { solid: false });
       b.torch(-6, 1.9, 1.5, 1.6); b.torch(6, 1.9, 1.5, 1.6);
     });
-    b.lore(...P(-0.42, 29), 'A board nailed to the gallows', '"THE QUOTA IS THE LAW." Below, scored with a nail, seven names, and under them: "they counted us. we counted them."');
+    b.lore(...P(-0.42, 29), 'A board nailed to the gallows', 'The quota is the law. Scored beneath with an iron nail are seven names and the line: they counted our days, and we counted theirs.');
 
     // ================================================================ the great treadwheel crane, over the east lip
     b.at(...P(1.45, 30), 1.45 + Math.PI, () => {
@@ -115,7 +115,7 @@ export default defineLocation({
     b.house({ x: -38, z: -39, yaw: 0.55, w: 9, d: 7, floors: 2, wall: 'sandstone', wallColor: 0xc08058, frame: 'darkwood', roof: 'hip', roofMat: 'slate', roofColor: 0x4a3440, lit: 0xffd080 });
     b.banner(-32, -34, 0x701410, 7, 0.6); b.spot('guard', -12, -36);
     b.chest(-41, -44, 3);
-    b.npc(-33.5, -37.5, { name: 'Overseer Grule', role: 'slaver', faction: 'chain', color: 0x4a1a10, weapon: 'whip', lines: ['Quota. It is a lovely word. It never gets tired.', 'The Hierarch wants sunstone for his ring. I want him to pay in coin and not in thralls.', 'Lower galleries keep going quiet. I send more down.'], quest: 'Put down the unrest in the lower gallery - or lead it.' });
+    b.npc(-33.5, -37.5, { name: 'Overseer Grule', role: 'slaver', faction: 'chain', color: 0x4a1a10, weapon: 'whip', lines: ['Hit the daily quota or eat cold gruel. The tally stone never tires.', 'The Hierarch demands sunstone for his signet. He can pay me in silver marks, not fresh thralls.', 'Two shifts went missing in the lower galleries this week. I sent another gang down to haul the carts back.'], quest: 'Put down the unrest in the lower gallery, or help lead it.' });
 
     // ================================================================ thrall row, fenced to the lip
     for (const [x, z, y] of [[-26, 24, 2.2], [-31, 17, 1.8], [-33, 9, 1.55]] as const) {
@@ -129,15 +129,15 @@ export default defineLocation({
     }
     b.fence([[-22, 30], [-38, 22], [-41, 2], [-30, -4]], 2.6, 'palisade');
     b.campfire(-24, 13);
-    b.npc(-25.5, 15.5, { name: 'Oru Flint-Eye', role: 'thrall', race: 'durn', color: 0x6a5a4a, lines: ['I was born under a mountain. I know when rock is about to give. So is this place.', 'The cages in the lower gallery share one key. It hangs where a proud man keeps it.', 'When the crane stops, that is the signal. Somebody has to stop the crane.'], quest: 'Jam the great crane and open the cages below.' });
+    b.npc(-25.5, 15.5, { name: 'Oru Flint Eye', role: 'thrall', race: 'durn', color: 0x6a5a4a, lines: ['Born under stone, and I know the sound of a seam about to slip. This whole pit is ready to go.', 'One brass key unlocks every cage in the lower gallery, and the keeper wears it inside his collar.', 'When the great treadwheel stops turning without an order, that is our signal to break the bars.'], quest: 'Jam the great crane and open the cages below.' });
     b.chest(-32, 6, 1, { hidden: true });
-    b.lore(-31.5, 11, 'Under a sleeping mat', 'A map of the workings drawn in ore-dust on sacking. One gallery is circled, with a little sun drawn inside it.');
+    b.lore(-31.5, 11, 'Under a sleeping mat', 'A map of the workings drawn in red ore dust on sacking. One deep gallery is circled with a small sun marked inside.');
 
     // ================================================================ the road side: saloon, smithy, store, barracks
     b.house({ x: -34, z: 34, yaw: 2.5, w: 10, d: 8, floors: 2, use: 'tavern', wall: 'plank', wallColor: 0x7a4a30, roof: 'gable', roofMat: 'slate', sign: 0xa83828 });
-    b.npc(-29, 30, { name: 'Widow Scree', role: 'innkeeper', shop: 'general', lines: ['The Noose and Bucket. Drink it quick, the dust settles in it.', 'I pour for guards. I leave bread out the back. Do not repeat the second part.', 'North road goes to the pilgrims. They pay for red cloth and ask for nothing. Unnerving.'] });
+    b.npc(-29, 30, { name: 'Widow Scree', role: 'innkeeper', shop: 'general', lines: ['Welcome to the Noose and Bucket. Drink your ale fast before the quarry grit settles in the bottom.', 'I draw pints for the watch at the bar and leave loaves by the back fence. Keep quiet about the bread.', 'The north road leads to the pilgrims. They pay silver for red cloth and never haggle over the yardage.'] });
     b.house({ x: 2, z: -37, yaw: 0.1, w: 8, d: 6, use: 'smith', wall: 'sandstone', frame: null, roof: 'flat', roofMat: 'sandstone' });
-    b.npc(2, -32, { name: 'Tamsk', role: 'smith', shop: 'smith', weapon: 'hammer', lines: ['Picks, shackles. Picks mostly break.', 'East of here there is a dome on a mesa that hums at night. Ore goes strange near it.'] });
+    b.npc(2, -32, { name: 'Tamsk', role: 'smith', shop: 'smith', weapon: 'hammer', lines: ['Mining picks, iron wedges, and leg shackles. Picks snap in this sandstone faster than I can temper them.', 'East over the ridge sits a ruined dome that hums after dark. Iron mined near that hill holds a strange temper.'] });
     b.house({ x: 13, z: -36, yaw: -0.2, w: 11, d: 7, use: 'barracks', beds: 8, wall: 'sandstone', wallColor: 0x9a6840, frame: 'darkwood', roof: 'hip', roofMat: 'slate', roofColor: 0x4a3440 });
     b.house({ x: -38, z: -12, yaw: Math.PI / 2, w: 7, d: 6, use: 'store', wall: 'sandstone', frame: null, roof: 'flat', roofMat: 'sandstone' });
     b.stall(-17, 30, -1.9, 0x8a3a1a, 'food'); b.stall(-14, 22, -1.5, 0x5a4a2a, 'metal'); b.stall(-28, -18, 1.3, 0x7a2a2a, 'cloth');
@@ -146,10 +146,10 @@ export default defineLocation({
     b.gate(-27.5, 40, 0.55, { w: 5, h: 6, mat: 'darkwood', banner: 0x701410 });
     for (const [x, z] of [[-12, -26], [-30, -6], [-19, 18], [4, -31]] as const) b.lamp(x, z, 0xff8a38);
     b.spot('guard', 18, -27); b.spot('guard', -18, -2); b.spot('patrol', -22, 4); b.spot('patrol', 4, -27); b.spot('patrol', -2, 33);
-    // behind a fallen slab in the north-east wall: someone's way out, unfinished
+    // behind a fallen slab in the northeast wall: someone's way out, unfinished
     b.part('box', 'sandstone', 35, 0, -26, 3.5, 4, 0.8, { yaw: -0.6, roll: 0.45, color: shade(RED, 0.9) });
     b.chest(37.5, -27.5, 3, { hidden: true });
-    b.lore(38.8, -26, 'A scraped-out hollow', 'Two years of spoon marks. It goes four paces into the cliff. A tally, and the words "nearly there" written and crossed out many times.');
+    b.lore(38.8, -26, 'A scraped hollow', 'Two years of gouge marks four paces deep into the cliff face, beside a tally and a half rubbed plea: nearly through.');
 
     for (let i = 0; i < 26; i++) { const x = b.rng.range(-50, 50), z = b.rng.range(-50, 50); if (Math.hypot(x - PIT.x, z - PIT.z) > 34 && Math.hypot(x, z) > 40) rock(x, z, b.rng.range(0.6, 2)); }
     b.grove(['dead', 'cactus'], 40, 2, 8, 6); b.grove(['dead', 'bush'], -8, 48, 8, 5);

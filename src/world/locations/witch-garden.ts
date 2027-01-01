@@ -9,7 +9,7 @@ const TEAL = 0x58e8c0, VIOLET = 0xb070ff, PINK = 0xff70b0, SICK = 0xb8f060, CAPR
 
 export default defineLocation({
   id: 'witch-garden',
-  tagline: 'Everything here is edible once.',
+  tagline: 'Sweet caps and bitter stems grow side by side in the black mulch, and only Auntie Morwen knows which is which.',
 
   terrain(t) {
     t.flatten(0, 0, 28, 0, 6);
@@ -48,7 +48,7 @@ export default defineLocation({
     ([[17.6, 14.6, 0.35, 0xc88a30, SICK], [20.6, 13, 1.0, CAPRED, PINK], [21.9, 10, 1.65, 0x8a2a5a, VIOLET], [20.7, 7, 2.3, 0x3a7a8a, TEAL], [18.2, 4.9, 2.95, 0xc88a30, SICK], [16.2, 2.5, 3.6, CAPRED, PINK]] as const).forEach(([x, z, h, c, g]) => giant(x, z, h, 1.7, c, g, { walk: true, spots: false }));
     giant(15.4, -0.4, 4.2, 2.1, 0x6a3a9a, VIOLET, { walk: true, lit: true });
     b.chest(15.6, -1.2, 4, { y: 4.5 });
-    b.spot('lore', 14.4, 0, { title: 'A label on a jar, left on the cap', text: 'SPORES FROM UNDER YSMERE. Same mushroom. It goes all the way down and all the way across. Do not tell my niece she is standing on it.' }, 4.5);
+    b.spot('lore', 14.4, 0, { title: 'A label on a jar, left on the cap', text: 'Spores gathered beneath Ysmere. They belong to the same deep mycelium, spreading under the hills from the wood to this bog. Do not mention this to my niece.' }, 4.5);
 
     // ---------------------------------------------------------------- the crooked cottage
     b.at(-7, -6, 0.55, () => {
@@ -76,7 +76,7 @@ export default defineLocation({
       b.light(4.4, 2, 3.4, SICK, 1.1, 9, { flicker: 0.4 });
       b.spot('work', 4.4, 5, { job: 'alchemist' });
     });
-    b.npc(-1, -1, { name: 'Auntie Morwen Quietanvil', role: 'alchemist', race: 'sylfen', lines: ['Tea? Do sit. Not on that one, she is sleeping.', 'My nephew pours drinks in Ysmere and pretends I am a rumour.', 'The big cap? That is only the top of it. Like the mother tree. Exactly like the mother tree.', 'The fenling child brings me myrtle. I pay in things that are nearly safe.', 'My scarecrow? Darling, I would never. I asked him his business once. He is waiting for someone.'], quest: 'Gather a glowing cap from the Rootwarren so she can compare it with her own.', shop: 'alchemist' });
+    b.npc(-1, -1, { name: 'Auntie Morwen Quietanvil', role: 'alchemist', race: 'sylfen', lines: ['Would you care for chamomile tea? Take the low stool, please, because the spotted cushion belongs to a sleeping badger.', 'My nephew pours elderberry wine at the taproom in Ysmere and insists to strangers that I am merely a village rumour.', 'That broad purple cap outside is only the fruiting crown of a mycelium older than the Mother Tree itself.', 'The fenling boy brings me fresh bog myrtle every third day, and I pay him in salves that are mostly harmless when applied sparingly.', 'Ask the scarecrow his business if you like, though he has been waiting patiently on this path since before I built the cottage.'], quest: 'Bring her a glowing fungal cap from the Rootwarren so she can compare its gills with the specimen growing beside her cottage.', shop: 'alchemist' });
 
     // ---------------------------------------------------------------- the wrong plants
     // eye-blooms that all face the gate
@@ -104,7 +104,7 @@ export default defineLocation({
       for (const s of [-1, 1]) { b.beam('bark', [s * 2.2, -0.3, 0], [s * 1.7, 2.8, 0], 0.4, { solid: true }); b.beam('bark', [s * 1.7, 2.8, 0], [-s * 0.3, 4.1, 0], 0.24); for (let i = 0; i < 4; i++) b.sphere('leaf', s * (2 - i * 0.4), 1.4 + i * 0.7, 0.1, 0.4, { color: i % 2 ? 0x2a4a30 : 0x5a2a4a, solid: false }); }
       b.sphere('bone', 0, 4.3, 0, 0.32, { solid: false });
     });
-    b.lore(7.6, 25.5, 'A sign, hand painted', 'PLEASE DO NOT PICK THE VISITORS.');
+    b.lore(7.6, 25.5, 'A sign, hand painted', 'Kindly leave the rootling visitors where they stand.');
     b.shrine(16, 27, "The Witch's Garden");
     // who did not heed it
     b.statue(-24, -15, 2.2, 'moss', 0.9, 'sword'); b.chest(-23, -16.5, 3, { hidden: true }); b.shroom(-24.4, -14, 1, SICK);

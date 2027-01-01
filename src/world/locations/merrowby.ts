@@ -9,7 +9,7 @@ const APPLE = 0xc83a28, HAY = 0xd8b048, BLOSSOM = 0xe8c8c0;
 
 export default defineLocation({
   id: 'merrowby',
-  tagline: 'The best cider in the Marches, and a question it is rude to ask.',
+  tagline: 'Apple orchards, a working windmill, and a scarecrow that nobody remembers building.',
   settlement: { faction: 'crown', pop: 14, races: { human: 9, fenling: 1 }, wealth: 3, yields: { food: 5, cloth: 1, herbs: 1 } },
 
   terrain(t) {
@@ -69,7 +69,7 @@ export default defineLocation({
       });
     }
     void y0;
-    b.lore(8.4, 4.8, 'Card on the empty chair', 'Please do not sit. It is not reserved for anyone. That is the point. — The Harvest Committee');
+    b.lore(8.4, 4.8, 'Card on the empty seat', 'Please leave this seat unclaimed for the autumn tally, by order of the Harvest Committee.');
     // lantern strings over the table
     for (const [x, z] of [[-7, 1.5], [-6, 8], [8.5, 0.5], [8, 9]] as const) b.box('wood', x, 0, z, 0.18, 4, 0.18);
     const string = (a: Pt, c: Pt) => { for (let i = 1; i < 7; i++) { const u = i / 7, x = a[0] + (c[0] - a[0]) * u, z = a[1] + (c[1] - a[1]) * u, y = 4 - Math.sin(u * Math.PI) * 0.8; b.sphere('glow', x, y, z, 0.16, { glow: true, color: [0xffb040, 0xff7048, 0xffe080][i % 3], solid: false, ghost: true }); } b.beam('rope', [a[0], 4, a[1]], [(a[0] + c[0]) / 2, 3.2, (a[1] + c[1]) / 2], 0.04); b.beam('rope', [(a[0] + c[0]) / 2, 3.2, (a[1] + c[1]) / 2], [c[0], 4, c[1]], 0.04); };
@@ -81,17 +81,17 @@ export default defineLocation({
     // the Core and Pip (tavern)
     b.house({ x: 14, z: 19, yaw: Math.PI + 0.35, w: 11, d: 8, floors: 2, wall: 'plaster', wallColor: 0xd8c49a, roof: 'gable', roofMat: 'thatch', roofColor: 0xb8903c, use: 'tavern', sign: 0xb83828, frame: 'darkwood' });
     b.at(9, 14, 0, () => { b.barrel(0, 0); b.barrel(0.8, 0.3); b.barrel(0.4, 0.15, 0.95); });
-    npc(8, 13, { name: 'Jory Applebeck', role: 'innkeeper', race: 'human', lines: ['Cider, perry, or the strong one we do not name. I recommend sitting first.', 'Nobody built the scarecrow. I want that on the record. Nobody.', 'Caravan men say there is a fort of thieves east of the old capital with a stolen chair in it. A very nice chair.', 'The old capital is south. Good plums. Nobody picks them.'], shop: 'general' });
+    npc(8, 13, { name: 'Jory Applebeck', role: 'innkeeper', race: 'human', lines: ['Sweet cider, dry perry, or the strong applejack. Take a bench before you ask for the third one.', 'Nobody in Merrowby stitched that scarecrow together, and I mean to keep saying so.', 'Caravan drivers tell me bandits took a fort east of Old Vael and hauled a carved seat inside it.', 'Old Vael lies south along the road. Plenty of wild plums on the walls, if you fancy dodging wraiths.'], shop: 'general' });
     b.house({ x: -11, z: 13, yaw: Math.PI / 2 + 0.2, w: 7.5, d: 6.5, wall: 'plaster', wallColor: 0xe0d8c8, roof: 'hip', roofMat: 'thatch', roofColor: 0xc8a048, use: 'home', chimney: true });
     b.house({ x: -13, z: 26, yaw: Math.PI / 2 - 0.15, w: 8, d: 6, wall: 'plaster', wallColor: 0xc8a888, roof: 'gable', roofMat: 'tile', roofColor: 0x9a4a30, use: 'home', chimney: true });
     b.house({ x: 8, z: 33, yaw: -Math.PI / 2 - 0.2, w: 7, d: 6, floors: 2, wall: 'brick', wallColor: 0x9a5a44, roof: 'gable', roofMat: 'thatch', use: 'home' });
     b.house({ x: 21, z: 0, yaw: -0.25, w: 7, d: 6, wall: 'plaster', wallColor: 0xd0bc90, roof: 'gable', roofMat: 'thatch', roofColor: 0xa88a40, use: 'home', chimney: true });
     b.house({ x: -13, z: -9, yaw: 0.7, w: 9, d: 7, wall: 'plank', wallColor: 0x8a4a34, roof: 'gable', roofMat: 'slate', use: 'store' });
     b.house({ x: 4, z: -15, yaw: 0.15, w: 7, d: 6, wall: 'stone', wallColor: 0x7a746a, roof: 'hip', roofMat: 'slate', use: 'smith', chimney: true, sign: 0x5a5a64 });
-    npc(5, -10, { name: 'Bettany Crowther', role: 'smith', race: 'human', lines: ['Ploughshares mostly. A sickle if you are feeling dramatic.', 'Sharpened the scarecrow\'s scythe once. I did not offer. It was on my bench in the morning.', 'For real steel you want the durn, up past the big table.'], shop: 'smith' });
+    npc(5, -10, { name: 'Bettany Crowther', role: 'smith', race: 'human', lines: ['Ploughshares and coulters mostly, though I can forge a billhook if your purse is heavy.', 'I found the scarecrow blade sitting on my anvil at dawn, already nicked. Put a keen edge on it and set it outside again.', 'For heavy war steel you want the Durn smiths up past the big table.'], shop: 'smith' });
     b.house({ x: 27, z: 17, yaw: Math.PI + 0.7, w: 7, d: 5.5, wall: 'wood', wallColor: 0x7a5434, roof: 'gable', roofMat: 'thatch', use: 'stable' });
     b.stall(14, 4.5, -0.4, 0x9a3a2a, 'food'); b.stall(-4, 19, 1.5, 0x6a7a2a, 'food'); b.stall(11.5, 10.5, 2.6, 0x3a5a8a, 'cloth');
-    npc(13, 6.5, { name: 'Widow Posy Alder', role: 'merchant', race: 'human', lines: ['Apples, apple butter, apple leather, and one turnip for variety.', 'Old Margery grinds at night when there is no wind. Good flour, mind.', 'The sylfen buy our honey and pretend they found it.', 'Count your scythes before bed.'], shop: 'general' });
+    npc(13, 6.5, { name: 'Widow Posy Alder', role: 'merchant', race: 'human', lines: ['Russet apples, spiced apple butter, dried rings, and a sack of winter turnips.', 'Old Margery grinds through dead calm nights. Makes fine white flour all the same.', 'The Sylfen buy half my honey jars at dusk and claim they gathered them wild.', 'Latch your tool shed before dark, or you will wake up a scythe short.'], shop: 'general' });
     // cider press
     b.at(-19, 20, 0.3, () => {
       b.cyl('wood', 0, 0, 0, 1.4, 0.9); b.cyl('plank', 0, 0.9, 0, 1.1, 0.5, { solid: false });
@@ -101,7 +101,7 @@ export default defineLocation({
       b.spot('work', 0, 2, { job: 'artisan' });
       b.barrel(2.6, 0.4); b.barrel(2.5, -0.6); b.crate(-2.4, 0.5);
     });
-    npc(-18, 23, { name: 'Old Fennick', role: 'farmer', race: 'human', lines: ['I planted these rows. The crooked one is where my wife laughed.', 'Under the fourth tree from the well there is something of mine. You did not hear it, you are not to dig it, and if you do, put the letter back.', 'Scarecrow faced the house for forty years. This spring it faces Ysmere. What do the tall folk know?'], quest: 'Find out who the scarecrow is waiting for.' });
+    npc(-18, 23, { name: 'Old Fennick', role: 'farmer', race: 'human', lines: ['I planted these rows with my wife forty summers back. That crooked row is where she tripped me laughing.', 'Under the fourth tree past the well lies something of mine. Don\'t go digging it up, and if you do, put the oilcloth back.', 'The scarecrow faced the house for forty years, and this spring it turned toward Ysmere. Something\'s stirring in the deep woods.'], quest: 'Find out who the scarecrow is waiting for.' });
 
     // ================================================================ orchards in rows
     const appleTree = (x: number, z: number, s: number) => {
@@ -116,7 +116,7 @@ export default defineLocation({
     // ladder left in a tree
     b.beam('wood', [-27, b.g(-27, 32), 32], [-26.4, b.g(-27, 32) + 3.2, 30.6], 0.12); b.beam('wood', [-26.4, b.g(-27, 32), 32], [-25.8, b.g(-27, 32) + 3.2, 30.6], 0.12);
     b.chest(-15.4, 36.5, 2, { hidden: true });
-    b.lore(-15, 37.4, 'A letter in an oilcloth, under the roots', 'Fennick, if the water ever rises to the chapel in the Drown, I was in it. If it does not, I ran off with a salt trader. Believe the second one.');
+    b.lore(-15, 37.4, 'A letter in an oilcloth, under the roots', 'Fennick, if the floodwaters reach the chapel in the Drown, I was inside it. If they stay dry, I ran south with a salt carter down the coast.');
     // bee skeps
     for (let i = 0; i < 5; i++) { const x = -34 + i * 1.9, z = 17.5 - i * 0.5; b.box('plank', x, b.g(x, z), z, 1, 0.4, 0.8); b.dome('thatch', x, b.g(x, z) + 0.4, z, 0.45, 0.75, { color: HAY }); }
     b.spot('work', -31, 15.5, { job: 'herder' });
@@ -147,7 +147,7 @@ export default defineLocation({
     for (const [x, z, c] of [[-30.8, 3.5, APPLE], [-30.5, 2.8, APPLE], [-31.2, 4.2, 0xc8a030]] as const) b.sphere('leaf', x, b.g(x, z) + 0.15, z, 0.15, { color: c, solid: false });
     b.cyl('bone', -30.2, b.g(-30.2, 3.8), 3.8, 0.25, 0.06, { color: 0xe0d8c0, ghost: true });
     b.light(SX + 1, 1.6, SZ + 1, 0x9a80ff, 0.5, 6, { night: true });
-    b.lore(SX + 1.4, SZ + 2, 'Chalked on a flat stone', 'WHO BUILT YOU. Underneath, in careful straw-bent letters: WHO BUILT YOU.');
+    b.lore(SX + 1.4, SZ + 2, 'Chalked on a flat stone', 'Who built you. Underneath, in bent stalks of wheat: Who built you.');
     b.chest(SX - 2, SZ - 1.2, 3, { hidden: true });
 
     // ================================================================ millpond, hollow under the windmill, gates
@@ -161,7 +161,7 @@ export default defineLocation({
       b.box('darkwood', 0.95, 0, 1.0, 0.14, 2.3, 1.1, { yaw: -0.5 });
       b.barrel(-0.5, -0.3); b.torch(1.6, 1, 1.5);
       b.chest(0.2, -0.2, 2, { hidden: true });
-      b.lore(-1.6, 1.4, 'Cellar tally, scratched on the lintel', 'Barrels in: 40. Barrels out: 40. Barrels found full again: 3. We do not sell those.');
+      b.lore(-1.6, 1.4, 'Cellar tally, scratched on the lintel', 'Barrels rolled in: 40. Barrels rolled out: 40. Barrels found full again next morning: 3. Left untouched by agreement.');
     });
     b.shrine(-4, 40, 'Merrowby, among the Orchards');
     const gatepost = (x: number, z: number, yaw: number) => b.at(x, z, yaw, () => {
@@ -172,7 +172,7 @@ export default defineLocation({
       b.spot('gate', 0, 2); b.spot('guard', -1.8, -1);
     });
     gatepost(42, -0.5, 2.2); gatepost(-36, -23.5, -2.05); gatepost(-7.5, 45, -0.15);
-    npc(38, 0, { name: 'Reeve Orrin', role: 'ruler', race: 'human', lines: ['Tithe is a tenth. Collector takes a fifth and calls it a tenth twice.', 'We do not have a wall. We have never needed one. I have stopped saying why.', 'Greywick wants our bread on credit. Greywick wants a lot of things.'] });
+    npc(38, 0, { name: 'Reeve Orrin', role: 'ruler', race: 'human', lines: ['The Crown charter sets our tithe at a tenth, yet the collector demands a fifth and enters two tenths on his roll.', 'Merrowby has never raised a palisade, because a wall invites an army to test it.', 'Greywick asks for our grain on credit every autumn, while their carts arrive empty.'] });
     for (const [x, z] of [[5, 16], [-6, -6], [26, 8], [-6, 33]] as const) b.lamp(x, z, 0xffa850, 2.8);
     b.campfire(-2, 26);
     // hedgerows and lone trees framing the fields

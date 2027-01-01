@@ -11,7 +11,7 @@ const PLANK = 0x6a5238, REED = 0x8a7c44, WITCH = 0x6affb0, COLD = 0x78d8ff, WARM
 
 export default defineLocation({
   id: 'hollowmere',
-  tagline: 'Count the lights on the water. If there is one more than last night, stay indoors.',
+  tagline: 'Fenling thatch huts perched on stilts above a dark mere threaded by lantern boardwalks.',
   settlement: { faction: 'fen', pop: 14, races: { fenling: 9, human: 1 }, wealth: 1, yields: { fish: 5, herbs: 3 } },
 
   terrain(t) {
@@ -123,9 +123,9 @@ export default defineLocation({
     // the Sunk Lantern: the long house
     hut(-20, 15.5, 2.35, 9, 6, { use: 'tavern', beds: 6, roof: 0x94803c, wall: 0x6a5434, sign: 0xc88030 });
     lantern(-17.5, D + 3, 9, WARM, 1.2);
-    npc(-17, 11, D, { name: 'Mudge Ninetoes', role: 'innkeeper', race: 'fenling', lines: ['Eel pie, eel broth, eel on a stick, and for the fancy, eel.', 'The Choir rang last night. Not our bell. The one under the big church.', 'A tall lady in the mushroom garden north of here pays good coin for bog-myrtle. Do not eat what she offers back.', 'Sit by the door. Easier to leave.'], shop: 'general' });
-    npc(-25, -12.5, D, { name: 'Wenna Sallowmoss', role: 'alchemist', race: 'fenling', lines: ['Witch-light in a jar lasts three days. Then the jar is empty and something is cross.', 'Black water keeps what it takes. Keeps it very fresh.', 'Old Vael\'s drains still empty into our mere. Some mornings it comes out clean. Too clean.'], shop: 'alchemist' });
-    npc(12, 4.2, D, { name: 'Pog Reedwhistle', role: 'merchant', race: 'fenling', lines: ['Rope! Hooks! Slightly used boots!', 'Boots came up in an eel trap. Both of them. Laced.', 'You want to go to the Choir, take the west walk and keep your feet dry as long as you can.'], shop: 'general' });
+    npc(-17, 11, D, { name: 'Mudge Ninetoes', role: 'innkeeper', race: 'fenling', lines: ['Smoked eel pie, eel stew, salted eel skewers, and pickled river roe for travelers with silver.', 'The sunken choir bell tolled twice after midnight. Not our timber bell out front; that low drone came up from beneath the big church ruins.', 'A tall pale woman in the north mushroom beds pays silver for fresh bog myrtle. Take her coin and leave any pastry she offers untouched.', 'Pull a bench near the porch door so you have clear planks back to the main walk.'], shop: 'general' });
+    npc(-25, -12.5, D, { name: 'Wenna Sallowmoss', role: 'alchemist', race: 'fenling', lines: ['Marsh light sealed in waxed glass keeps its glow for three evenings before fading and leaving foul damp inside the jar.', 'Peat water preserves wood, leather, and bone far longer than dry air ever could.', 'The old storm drains beneath Vael Auren still empty into our mere, yet some mornings the runoff pours clear as spring water.'], shop: 'alchemist' });
+    npc(12, 4.2, D, { name: 'Pog Reedwhistle', role: 'merchant', race: 'fenling', lines: ['Hemp rope, iron boat hooks, tarred boots, and dry kindling wrapped in oilcloth.', 'Dragged a matched pair of calfskin boots out of an eel trap at dawn, still laced neatly to the ankle.', 'If you mean to visit the Sunken Choir, follow the west boardwalk and step high where the planks dip.'], shop: 'general' });
 
     // ================================================================ the bell gallows (landmark)
     b.cyl('plank', 0, D - 0.22, -24, 6, 0.22, { walk: true, color: 0x544030 });
@@ -157,8 +157,8 @@ export default defineLocation({
     b.part('ring', 'gold', 5.6, -2.6, -34, 4.6, 2, 4.6, { roll: 0.75, color: 0x9a8a40, solid: false });
     witch(3, -0.4, -34, COLD);
     spot('pray', -2, -21.5, D); spot('pray', 1.5, -21, D);
-    b.spot('lore', 2.8, -22.5, { title: 'The bell frame', text: 'TWO BELLS FOR THE TWO CHOIRS. ONE WE HUNG. ONE WOULD NOT STAY HUNG. WHEN THE LOW ONE ANSWERS, THE VAULT UNDER THE CHOIR IS OPENING.' }, D);
-    npc(-2.5, -23, D, { name: 'Grandmother Ooll', role: 'priest', race: 'fenling', weapon: 'staff', lines: ['I ring it at dusk so the drowned know which way is up.', 'Three nights now the low bell has hummed. Nobody is down there to hum it. Nobody living.', 'The priests of the big church put something in their cellar and then God let the water in. Draw your own picture.'], quest: 'Go to the Sunken Choir and find what is waking in the vault beneath it.' });
+    b.spot('lore', 2.8, -22.5, { title: 'The bell frame', text: 'Two bronze bells cast for the twin choirs. One hangs above the planks, while the second refused the rope and sank. When the drowned bell hums beneath the peat, the vault beneath the church has unlatched.' }, D);
+    npc(-2.5, -23, D, { name: 'Grandmother Ooll', role: 'priest', race: 'fenling', weapon: 'staff', lines: ['I strike the high bell at dusk so drowned folk drifting under the reeds remember which way lies shore.', 'For three nights running the drowned sister has answered from the mud, though no living ringer stands beneath those arches.', 'The old cathedral priests sealed something dangerous inside their cellar and then let the floodwater in over the steps.'], quest: 'Go to the Sunken Choir and find what is waking in the vault beneath it.' });
     spot('work', -1, -23, D, { job: 'priest' });
     // secret: a low ledge beneath the bell deck, down a ladder of logs
     for (let i = 0; i < 4; i++) b.box('wood', -5.6 - i * 0.75, D - 0.25 - i * 0.22, -27, 0.9, 0.14, 1.6, { walk: true, solid: false });
@@ -184,7 +184,7 @@ export default defineLocation({
       b.box('metal', -0.8, 0, -1, 0.35, 0.55, 0.35); b.box('metal', -0.8, 0.55, -1, 0.9, 0.22, 0.35, { solid: false });
       b.spot('work', -0.8, 0, { job: 'smith' });
     });
-    npc(19.5, 12.5, D, { name: 'Hobb Kettle', role: 'smith', race: 'human', lines: ['Came for the fishing. Stayed because nobody here asks what I did before.', 'Everything rusts. I sell it to you anyway.', 'Saltmere pays for eel-skin. Pays better for what the eels swallow.'], shop: 'smith' });
+    npc(19.5, 12.5, D, { name: 'Hobb Kettle', role: 'smith', race: 'human', lines: ['Settled out on this hummock for the perch fishing and stayed because nobody in the mere pries into a man\'s past.', 'Fen mist eats bare iron overnight, so buy tallow grease along with any blade you take off my rack.', 'Saltmere dealers pay fair coin for cured eel skin, and twice as much for silver rings pulled out of an eel\'s gullet.'], shop: 'smith' });
     b.shrine(20, 17, 'Hollowmere, on the Dry Hummock');
     for (const [x, z] of [[-27, -24], [30, 31]] as const) { b.tree('willow', x - 1.5, z - 1, 0.9); }
     // secret hummock: stepping logs from the alchemist's walk
@@ -192,12 +192,12 @@ export default defineLocation({
     b.chest(-27.5, -25.5, 3, { hidden: true });
     b.statue(-29, -26, 2.2, 'stone', 0.7, 'robed');
     witch(-26, 0.7, -25.5);
-    b.lore(-25.5, -23.5, 'An offering bowl full of rings', 'For the One Under: nine rings, one tooth, one tinker\'s spoon. Please take the spoon back to Pog, it was an accident.');
+    b.lore(-25.5, -23.5, 'An offering bowl full of rings', 'Left for the One Under: nine bronze rings, one elk tooth, and one tinker\'s ladle. Written on bark: kindly return that ladle to Pog at the stall, as it slipped from my pack by mistake.');
     // far hummock: only the lights know the way
     for (const [x, z] of [[18.5, 33.5], [21.5, 34.5], [24.5, 34], [27, 32.8]] as const) { b.cyl('bark', x, -3.4, z, 0.55, 3.4 + D - 0.05, { walk: true }); witch(x, 0.6, z, COLD, x === 24.5); }
     b.chest(31, 30.6, 4, { hidden: true });
     b.grave(29.3, 29.6, 0.4);
-    b.lore(30, 32.2, 'A stone with no name', 'The thirteenth light was a man with a lantern, looking for the twelfth.');
+    b.lore(30, 32.2, 'A stone with no name', 'The thirteenth marsh light belonged to a peat cutter carrying a horn lantern while searching for the twelfth.');
 
     // ================================================================ docks, work, clutter
     walk([[30, -4], [31, 4], [29, 6]], 1.6);
@@ -216,7 +216,7 @@ export default defineLocation({
       for (let i = -2; i <= 2; i++) b.cloth(i * 0.55, 2.9, 0, 0.3, 1 - Math.abs(i) * 0.12, i % 2 ? 0x8a9a4a : 0x4a7a6a);
       b.spot('gate', 0, 2); b.spot('guard', -1.6, -1.2);
     });
-    npc(36, -31, -0.5, { name: 'Sprat', role: 'guard', race: 'fenling', weapon: 'spear', lines: ['Walk in the middle. Edges are for eels.', 'Old Vael road is bad at night. Ghosts, but polite ones.', 'You are very tall. Mind the lanterns.'] });
+    npc(36, -31, -0.5, { name: 'Sprat', role: 'guard', race: 'fenling', weapon: 'spear', lines: ['Keep to the center planks. Step past the rope rail and the mud drops past your waist.', 'Old Vael road turns treacherous after dark. Pale shades wander near the milestones, though they keep to the verge.', 'Duck your shoulders under the lantern hooks along the north arch.'] });
 
     // ================================================================ wild water
     for (const [x, z, y] of [[-33, -8, 0.4], [24, -34, 0], [38, 20, 0.6], [-6, 40, 0.2], [-38, 30, 0.8], [13, -38, 0.3], [-16, -38, -0.3], [44, 4, 0.2]] as const) witch(x, y, z, x < 0 ? WITCH : COLD, Math.abs(x) > 20);

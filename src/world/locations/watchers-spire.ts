@@ -10,7 +10,7 @@ const LEAN_X = 0.19, LEAN_Z = -0.06; // metres of drift per metre of height
 
 export default defineLocation({
   id: 'watchers-spire',
-  tagline: 'It was not built to look at the stars.',
+  tagline: 'A leaning wizard tower whose upper masonry floats in pieces above a brass lens aimed at the earth.',
 
   terrain(t) {
     t.flatten(0, 0, 28, 0, 8);
@@ -79,7 +79,7 @@ export default defineLocation({
     b.box('wood', px, TOP, pz, 0.5, 1.2, 0.5, { color: 0x4a3420 });
     b.beam('gold', [px + 1.2, TOP + 2.1, pz + 0.4], [px - 2.4, TOP + 0.9, pz - 0.8], 0.55, { color: BRASS, shape: 'cyl' });
     b.beam('gold', [px - 2.4, TOP + 0.9, pz - 0.8], [px - 3.3, TOP + 0.6, pz - 1.1], 0.8, { color: BRASS, shape: 'cyl' });
-    b.spot('lore', px + 0.8, pz + 1.2, { title: 'The observer\'s last page', text: 'He sleeps lightly now. Through the glass I watched his fingers move. I have sent word to Winterwatch to keep their fire lit, and to the durn to remember their oath. Neither has written back.' }, TOP);
+    b.spot('lore', px + 0.8, pz + 1.2, { title: 'The observer\'s last page', text: 'He sleeps lightly beneath the ice now. Through the brass lens I watched his fingers twitch against the stone. I sent riders to warn Winterwatch to keep their beacon lit, and to remind the Durn of their oath, though neither post has answered.' }, TOP);
     b.chest(px - 0.8, pz + 1.8, 4, { y: TOP });
     b.torch(px + 1.8, pz - 1.4, 1.4, TOP, ARC);
 
@@ -101,7 +101,7 @@ export default defineLocation({
     b.shelf(-12.2, 8.4, 2.1, true); b.table(-9, 9.5, 0.6);
     for (let i = 0; i < 9; i++) { const x = -9 + Math.sin(i * 2.6) * 3, z = 10 + Math.cos(i * 1.9) * 2.4; b.box('paper', x, b.g(x, z) + 0.02, z, 0.45, 0.1, 0.34, { yaw: i, color: [0x8a3a3a, 0x3a5a7a, 0xc8b890][i % 3], ghost: true }); }
     b.chest(-12, 11, 2);
-    b.lore(-8.4, 10, 'Frozen ledger', 'Received: 1 lens, ground at Vael Auren. 40 sacks salt (circle). 12 lengths cold iron from Hessa\'s grandmother (the grate). Not received: any help whatsoever.');
+    b.lore(-8.4, 10, 'Frozen ledger', 'Received: one glass lens ground in Vael Auren, forty sacks of circle salt, twelve bars of cold iron from Hessa\'s grandmother for the grate. Still awaiting: any relief from the council.');
 
     // ---------------------------------------------------------------- THE FROZEN TOMB door, cut into the mountain
     b.at(-17, -22.5, 0, () => {
@@ -126,13 +126,13 @@ export default defineLocation({
       b.part('taper', 'metal', 0, 0, 0, 0.8, 1.3, 0.55, { color: 0x5a6070 }); b.sphere('bone', 0, 1.6, 0, 0.28, { solid: false }); b.beam('steel', [0.45, 0.2, 0.2], [0.5, 2.3, 0], 0.09);
       b.part('crystal', 'glass', 0, -0.2, 0, 1.5, 2.6, 1.5, { color: 0x98d0e8, solid: false, ghost: true });
     });
-    b.lore(-14.5, -17.5, 'Graven above the path', 'THE HOST OF KING AURVAND, WHO WENT OUT AGAINST THE COLD AND CAME BACK SERVING IT.');
+    b.lore(-14.5, -17.5, 'Graven above the path', 'The host of King Aurvand, who marched out against the winter dark and returned serving it.');
 
     // ---------------------------------------------------------------- camp, secret, dressing
     b.shrine(20, 8, "The Watcher's Spire");
     b.campfire(17, 13);
     b.tent(21, 16, -2.2, 0x4a5a6a, 1, false);
-    b.npc(16, 11.5, { name: 'Lisbet Quill', role: 'scribe', race: 'human', lines: ['I am the eighth apprentice. The other seven went to look through the glass.', 'The pieces stay up. I have stopped standing under them on principle.', 'He did not watch the sky. Climb up and see where the eye points.', 'The durn oath is in the Hall of Kings somewhere. A plinth with no name.'], quest: 'Climb to the brass eye and read what the Watcher saw.', shop: 'magic' });
+    b.npc(16, 11.5, { name: 'Lisbet Quill', role: 'scribe', race: 'human', lines: ['I am the eighth apprentice assigned to this post; the previous seven climbed up to peer through the glass and never came back down.', 'Those broken masonry blocks have hung motionless in midair all winter, though I still pitch my tent well clear of their shadows.', 'The master did not build this tower to chart the stars. Climb the outer stair and see where the brass barrel points.', 'The old Durn oath is carved somewhere inside the Hall of Kings on a plinth bearing no ruler\'s name.'], quest: 'Climb to the brass eye and read what the Watcher saw.', shop: 'magic' });
     // behind the north-east boulders: the wizard's private cache
     b.rock(19, -20, 3.4, 'stone'); b.rock(22.5, -18.5, 2.6, 'stone'); b.rock(16, -21.5, 2.2, 'stone');
     b.chest(19.5, -23, 3, { hidden: true });

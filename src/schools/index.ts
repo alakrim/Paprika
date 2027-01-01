@@ -25,7 +25,7 @@ export function makeSchools(g: Game): Part {
     const s = C.town(ss.lender ?? ''); if (s && n > 0) s.store.food = Math.max(0, s.store.food - n * 2);
   };
   arts.paidYear = (c: Cast) => {
-    if (c.me) { C.st.spent = (C.st.spent ?? 0) + 1; g.hero.stam = 0; g.toast('A spring goes out of you. You will not be able to say which.'); }
+    if (c.me) { C.st.spent = (C.st.spent ?? 0) + 1; g.hero.stam = 0; g.toast('A year slips from your bones, though you feel no wound.'); }
     else if (c.a.mind) c.a.mind.age++;
   };
 
@@ -79,7 +79,7 @@ export function makeSchools(g: Game): Part {
     hour() {
       // a night spent at the Cold Hearth counts whether you sleep through it or sit up
       const t = C.st.s.cold?.me?.test;
-      if (t && t.k !== 'ok' && (g.hour >= 21 || g.hour < 5)) { const w = C.where('cold'); if (hypot2(g.player.x - w.x, g.player.z - w.z) < 18 && ++t.n >= 3) { t.k = 'ok'; g.toast?.('Somebody moved over to make room. You have passed something.'); } }
+      if (t && t.k !== 'ok' && (g.hour >= 21 || g.hour < 5)) { const w = C.where('cold'); if (hypot2(g.player.x - w.x, g.player.z - w.z) < 18 && ++t.n >= 3) { t.k = 'ok'; g.toast?.('Someone shifted on the bench to make room for you. You passed the test.'); } }
     },
     day() { C.day(); player.day(); },
     save: () => C.st,

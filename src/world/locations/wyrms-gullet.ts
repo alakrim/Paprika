@@ -9,7 +9,7 @@ const ROCK = 0x241e28;
 
 export default defineCave({
   id: 'wyrms-gullet',
-  tagline: 'The floor is warm. The floor is breathing.',
+  tagline: 'Sulphur clings to the damp basalt floor, which rises and settles like a sleeping chest.',
   size: 192,
   wallH: 6,
   mood: { ambient: 0x58342c, ambientPower: 1.5, fog: 0x140604, fogDensity: 0.012, music: 'cave' },
@@ -60,7 +60,7 @@ export default defineCave({
     b.arrive(0, 80, 'cinder-crown');
     b.stairs(0, 86, 0, 3.4, 3.4, 2.8, 'darkstone', 0, 0x3a323e);
     b.torch(-4.6, 77, 2.2); b.torch(5, 80, 2);
-    b.lore(3.4, 74, 'The last marker', 'A pilgrim post, hung with red ribbons. The carving reads only: "FURTHER THAN THIS IS NOT DEVOTION."');
+    b.lore(3.4, 74, 'The last marker', 'A pilgrim post hung with faded red ribbons bears one carved line: Beyond this bend you walk for pride alone, not devotion.');
     bone(-4, 73);
 
     // ---------------- the throat: ribs of something that did not get out
@@ -73,7 +73,7 @@ export default defineCave({
     // ---------------- the swallow: where the roads part
     b.shrine(-6, 46, "The Gullet");
     b.tent(7, 47, -2.2, 0x3a2420, 0.9); b.campfire(5, 43.5); b.sacks(8.6, 43); b.bench(3.4, 43, Math.PI / 2 + 0.3);
-    b.npc(5.6, 45, { name: 'Teodor Ask, who turned back', role: 'hunter', weapon: 'greatsword', shop: 'smith', lines: ['Left is hot and sharp. Right is hot and old. Straight is just hot.', 'I got as far as the gold. It opened one eye. I have not been able to get warm since, which is stupid, here.', 'It does not roar. It talks first. Do not let it finish.'], quest: 'Wake the Wyrm, and end it.' });
+    b.npc(5.6, 45, { name: 'Teodor Ask, who turned back', role: 'hunter', weapon: 'greatsword', shop: 'smith', lines: ['The left gallery runs jagged with fresh slag, the right smells of ancient ashes, and the straight passage simply bakes your boots.', 'I crept within sight of the gold pile before one great yellow eye cracked open, and I haven\'t felt properly warm since.', 'It won\'t roar like a common beast when you step into the cavern; it starts talking to throw off your footing, so strike before it finishes speaking.'], quest: 'Descend into the warm chamber, rouse the wyrm, and slay it.' });
     b.spot('sit', 4, 43);
     crust(0, 42, 12, 16);
 
@@ -96,7 +96,7 @@ export default defineCave({
       b.beam('metal', [0.6, 0, 0.3], [0.75, 1.7, 0.1], 0.1, { color: 0x8a8078 });
       bone(0.4, 0.7, 3);
     });
-    b.lore(-29, -23, 'Scratched into a shield', '"Four of us. It offered to let one leave. We are still arguing." The shield is leaning against the fourth.');
+    b.lore(-29, -23, 'Scratched into a shield', '"Four of us crept down past the rib arch, and the beast promised to spare whichever survivor answered its riddle, so we are still arguing." The iron shield leans beside the fourth skeleton.');
     b.chest(-34, -33, 3); vent(-38, -31, 0.9);
 
     // ---------------- the fire river
@@ -118,7 +118,7 @@ export default defineCave({
     });
     for (const [x, z] of [[46, -8], [58, 8]] as const) b.statue(x, z, 4, 'darkstone', x < 52 ? 1.2 : -2.2, 'broken');
     b.chest(60, -6, 4, { hidden: true });
-    b.lore(50, -6, 'On the anvil', 'One arrowhead the length of a forearm, unfinished. Stamped beside it: "UNDER THE LEFT FORELEG. WE ONLY NEEDED ONE MORE DAY."');
+    b.lore(50, -6, 'On the anvil', 'An iron arrowhead the length of a man\'s forearm lies half drawn on the horn, beside a stamped slate reading: Under the left foreleg, where the scales part; we only needed one more day.');
     crust(52, -2, 13, 14);
 
     // ---------------- the last door, and the straight way
@@ -145,9 +145,9 @@ export default defineCave({
     // fangs of rock round the wall, some of them taller than houses
     for (let i = 0; i < 34; i++) { const a = (i / 34) * Math.PI * 2 + rg.range(-0.06, 0.06), x = Math.sin(a) * rg.range(27.5, 30.5), z = -58 + Math.cos(a) * rg.range(27.5, 30.5); if (z > -36 && Math.abs(x) < 9) continue; if (x > 20 && Math.abs(z + 66) < 7) continue; spire(x, z, rg.range(3, i % 5 === 0 ? 9 : 6), rg.range(1.2, 2.6)); }
     bone(-18, -46, 8); bone(19, -55, 8); bone(-22, -60, 6); bone(8, -40, 6);
-    b.boss(0, -63, { name: 'Ysraghul, Who Was Crowned', body: 'wyrm', level: 30, scale: 3.2, color: 0x3a1a18, drops: 'the-unbroken-crown', intro: 'The hoard slides. What you took for the back wall unfolds a neck. "A visitor. Nine hundred years, and they still send them small. Sit. Tell me who wears my crown now."' });
+    b.boss(0, -63, { name: 'Ysraghul, Who Was Crowned', body: 'wyrm', level: 30, scale: 3.2, color: 0x3a1a18, drops: 'the-unbroken-crown', intro: 'The coin bank shifts under its own weight as a serpentine neck uncoils out of the dark. "Another small envoy after nine hundred years. Come closer and tell me which king dares wear my crown tonight."' });
     b.chest(2, -79, 4); b.chest(-10, -71, 4); b.chest(14, -52, 3);
-    b.lore(-3, -45, 'Cut into the floor before the moat', '"WE CROWNED IT AND CALLED IT KING SO IT WOULD HAVE SOMETHING TO GUARD. LET NOBODY TAKE THE CROWN AWAY."');
+    b.lore(-3, -45, 'Cut into the floor before the moat', '"We forged the band and crowned the wyrm so its pride would keep it guarding the vault. Let no hand lift that crown from its brow."');
 
     // ---------------- the eggs: the secret nobody wants
     for (const [x, z, s] of [[58, -68, 1.7], [60.5, -64, 1.3], [55, -71, 1.4], [61, -70, 1], [54, -62, 0.9]] as const) {
@@ -157,7 +157,7 @@ export default defineCave({
     b.part('ring', 'darkstone', 57.5, -1.7, -67, 9, 3.6, 3, { color: 0x2a2028, solid: false });
     b.light(57, 2.2, -66, 0xff9030, 1.5, 15, { flicker: 0.08 });
     b.chest(62, -60, 4, { hidden: true });
-    b.lore(53, -60, 'A midwife\'s satchel', '"They are not dead. They are waiting for the old one to be. I could not decide. I leave it to whoever comes, and I am sorry."');
+    b.lore(53, -60, 'A midwife\'s satchel', '"The clutch inside these shells is still alive, waiting only for the old dragon to breathe its last before hatching. I could not bring myself to smash them, nor to leave them unspoken for."');
     crust(56, -66, 11, 10);
   },
 });

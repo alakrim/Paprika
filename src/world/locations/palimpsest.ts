@@ -10,7 +10,7 @@ const VELLUM = 0xd8c89c, INK = 0x2e3052, BOARD = [0x6e2e2a, 0x2c4a44, 0x34365e, 
 
 export default defineLocation({
   id: 'palimpsest',
-  tagline: 'Everything written here has been written over something.',
+  tagline: 'A tower built of bound ledgers, where every sheet has been scraped and inked anew.',
   settlement: { faction: 'free', pop: 6, races: { human: 4, sylfen: 2, ashen: 1 }, wealth: 2, yields: { food: 1.2, herbs: 0.4 } },
 
   terrain(t) {
@@ -84,7 +84,7 @@ export default defineLocation({
     b.sphere('glow', -15, 2.3, -13, 0.3, { glow: true, color: 0x7080ff, solid: false });
     b.light(-15, 2.6, -13, 0x8090ff, 1.0, 12, { part: bowl });
     b.spot('pray', -9.5, -8.5);
-    b.lore(-8.6, -7.6, 'Cut into the rim of the pool', 'WHAT YOU SPEND HERE IS SPENT. WRITE IT FIRST. IF YOU CANNOT REMEMBER WHETHER YOU WROTE IT FIRST, YOU HAVE BEEN CASTING.');
+    b.lore(-8.6, -7.6, 'Cut into the rim of the pool', 'Whatever memory you spend in this basin is spent for good. Record your errand before you cast, lest you forget why you came.');
 
     // ------------------------------------------------------------- where people sleep, eat and argue
     b.house({ x: 17, z: -2, yaw: -Math.PI / 2, w: 8, d: 7, use: 'tavern', beds: 4, wall: 'plaster', wallColor: 0xb0a488, roofMat: 'slate', roofColor: 0x4a5070, floors: 1, sign: VELLUM });
@@ -110,12 +110,12 @@ export default defineLocation({
     for (let i = 0; i < 8; i++) { const x = -11 + Math.sin(i * 2.6) * 2.4, z = 2.5 + Math.cos(i * 1.9) * 2; b.box('leather', x, b.g(x, z) + 0.02, z, 0.5, 0.14, 0.38, { yaw: i, color: BOARD[i % 5], ghost: true }); }
 
     // ------------------------------------------------------------- people who are not anybody else
-    b.npc(-4, 2.5, { name: 'Orsolet Quennel', role: 'scribe', race: 'sylfen', color: INK, weapon: 'staff', level: 8, lines: ['It says here that I have met you. It does not say that. I am being polite in advance.', 'Every working costs something you knew. We write it down first. Then we know what we no longer know.', 'The tower is our ledgers. When a shelf is full we build on it. You are standing under 1,102 years of people reminding themselves about their mothers.', 'The Lintel on the far stair says we scraped something of theirs. It is possible. I would not know.'] });
-    b.npc(9, 12, { name: 'Beadle Cope', role: 'porter', race: 'human', color: 0x5a5a44, lines: ['I keep the door. I do not cast. Somebody has to remember where the privy is.', 'They ask me their own names about once a month. I charge nothing.', 'If one of them tells you a thing twice, be kind the second time. It is new to them.', 'The Keeper has a book about each of us. I asked for mine once. She had to look up which one I was.'], quest: 'Carry a page to Old Vael and see whether anything there remembers it.' });
+    b.npc(-4, 2.5, { name: 'Orsolet Quennel', role: 'scribe', race: 'sylfen', color: INK, weapon: 'staff', level: 8, lines: ['My daybook notes that I have met you already, though the ink looks fresh enough to be a greeting in advance.', 'Every working draws on something you remember, so we ink the fact onto vellum before it leaves our heads.', 'When a shelf fills, we brick the old ledgers into the walls and build higher. Above you stand eleven centuries of clerks reminding themselves of their mothers\' names.', 'The lintel on the far staircase claims our scribes scraped an older history from these skins. That may be true, though no ledger here admits it.'] });
+    b.npc(9, 12, { name: 'Beadle Cope', role: 'porter', race: 'human', color: 0x5a5a44, lines: ['I mind the front door and don\'t touch the ink. Somebody\'s got to remember where the coal cellar and the privy are.', 'Half the scholars ask me their own names once a month, and I give them back free of charge.', 'If a clerk tells you the same story twice, hear it out kindly. To them it\'s brand new.', 'The Keeper locks a book for every soul in this tower. When I asked to see mine, she had to check the index to remember which one I was.'], quest: 'Carry a page to Old Vael and see whether anything there remembers it.' });
 
     // ------------------------------------------------------------- hidden things
     b.chest(-2.5, -18.5, 3, { hidden: true });
-    b.lore(-4, -17, 'A page that blew out', '"... and if I have forgotten why I left her, then perhaps I did not leave. Perhaps she is still setting the table. I am going back to look." The rest has been washed.');
+    b.lore(-4, -17, 'A page that blew out', '"If I have forgotten why I left her, then perhaps she is still setting two bowls on the table, and I should walk back to see." The lower half has been washed clean.');
     b.chest(-25, 11, 2, { hidden: true });
     b.rocks(-28, 12, 3, 5, 0.6, 1.8); b.rocks(4, -30, 5, 6, 0.6, 2);
     for (const [x, z] of [[-29, -4], [30, -22], [30, 24], [-16, 32]] as const) b.grove('birch', x, z, 4, 4, 0.7, 1.1);

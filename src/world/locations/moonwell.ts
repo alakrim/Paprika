@@ -9,7 +9,7 @@ const MOON = 0xb8d4ff, SILVER = 0xd8e4e8, PALE = 0xf0f4ff, TEAL = 0x78e8d0;
 
 export default defineLocation({
   id: 'moonwell',
-  tagline: 'The water shows the sky as it was, not as it is.',
+  tagline: 'A round spring hidden in white birch, where the reflection lags a season behind.',
 
   terrain(t) {
     t.flatten(0, 0, 30, 0, 6);
@@ -22,7 +22,7 @@ export default defineLocation({
   },
 
   build(b) {
-    // the path spirals in from the south-east
+    // the path spirals in from the southeast
     const spiral: [number, number][] = [];
     for (let i = 0; i <= 14; i++) { const a = 1.0 - (i / 14) * 1.7, r = lerp(33, 13, i / 14); spiral.push([Math.sin(a) * r, Math.cos(a) * r]); }
     const clearOfPath = (x: number, z: number, m: number) => spiral.every((p) => Math.hypot(p[0] - x, p[1] - z) > m);
@@ -72,7 +72,7 @@ export default defineLocation({
     b.part('ring', 'whitestone', 0, 0, -0.6, 3, 1, 3, { color: SILVER, solid: false });
     for (const [x, z] of [[-11, 2.4], [-9.7, 2.6], [-8.5, 1.8], [-7.3, 1.6], [-6.1, 2.2], [-4.9, 1.5], [-3.7, 1.1], [-2.6, 1.1]] as const) b.cyl('whitestone', x, -2.6, z, 0.72, 2.62, { walk: true, color: 0x98a4b0 });
     b.chest(1.4, 0.8, 3, { hidden: true });
-    b.lore(-1, 1.3, 'Words worn into the island', 'Drink, and remember one thing you chose to forget. Leave something of equal weight.');
+    b.lore(-1, 1.3, 'Words worn into the island', 'Drink from the spring to recall one memory you cast aside, and leave an offering of equal weight upon the stone.');
 
     // water-lilies of light
     for (let i = 0; i < 16; i++) {
@@ -90,13 +90,13 @@ export default defineLocation({
     // a single bench, and whoever tends the place
     b.bench(0, -14, 0);
     b.spot('pray', 0, 11.8);
-    b.npc(2.2, -13.6, { name: 'The Attendant', role: 'priest', race: 'sylfen', lines: ['Oh. You found it. Please do not tell many people.', 'The pool has been round for as long as I have measured it. I have measured it for two hundred years.', 'A man from the Giant\'s Table comes for water. Carries it one bucket at a time. I do not stop him.', 'In Old Vael one street is swept. She who sweeps it used to sit on that bench.'] });
+    b.npc(2.2, -13.6, { name: 'The Attendant', role: 'priest', race: 'sylfen', lines: ['You found the spiral path through the birches. Please keep the turning secret from the road.', 'I have measured this basin with a willow rod for two hundred winters, and its rim has not shifted by a thumb.', 'A labourer comes down from the Giant\'s Table to draw water one pail at a time. I let him fill his bucket in peace.', 'One paved street in Old Vael is still swept clean each morning. The woman who holds the broom used to rest on that bench.'] });
     // the shrine sits at the mouth of the spiral
     b.shrine(Math.sin(0.85) * 27.5, Math.cos(0.85) * 27.5, 'Moonwell Glade');
     // hidden outside the ring: the hollow where someone left their armour and walked off unburdened
     b.statue(-27, -12, 2.4, 'whitestone', 1.1, 'broken');
     b.chest(-26, -10.6, 4, { hidden: true });
-    b.lore(-25, -12, 'A knight\'s gear, folded neatly', 'I will not be needing these. If you do, I am sorry.');
+    b.lore(-25, -12, 'A knight\'s gear, folded neatly', 'I have laid down my mail and my oath here. Whoever lifts them next will need more strength than I had.');
     b.lair(-20, -20, 'deer', 3, { radius: 6 });
   },
 });

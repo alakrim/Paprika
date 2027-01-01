@@ -11,7 +11,7 @@ const WATER = -0.7;
 
 export default defineLocation({
   id: 'brackenford',
-  tagline: 'The mill still turns. Not everyone came home to hear it.',
+  tagline: 'A quiet ford by the turning mill, though half the young folk never walked back from the north.',
   settlement: { faction: 'crown', pop: 16, races: { human: 8, durn: 1, fenling: 1 }, wealth: 2, yields: { food: 3, wood: 1, cloth: 1 } },
 
   terrain(t) {
@@ -71,7 +71,7 @@ export default defineLocation({
     // one fresh grave, candles still burning
     b.box('earth', -37.5, b.g(-37.5, -19.5) - 0.05, -19.5, 2, 0.3, 0.9, { solid: false, color: 0x3a2a1a });
     b.torch(-36.2, -19.5, 0.35, undefined, 0xffc060);
-    b.lore(-37.5, -18.4, 'A fresh marker', '"TAM REEVE. Went north to carry water up the capital\'s hill. Came home under it." Someone has added, small: ask what walks beneath Vael Auren.');
+    b.lore(-37.5, -18.4, 'A fresh marker', 'Tam Reeve. Went north to haul water up the capital\'s hill and was buried beneath it. Carved small below the dates: ask what walks beneath Vael Auren.');
 
     // ---------------- smithy, open-fronted yard on the west road
     b.house({ x: -28, z: -2.5, w: 8, d: 6, use: 'smith', wall: 'stone', wallColor: 0x7c746c, roof: 'gable', roofMat: 'slate', sign: 0x44464e, chimney: true });
@@ -91,7 +91,7 @@ export default defineLocation({
     b.bench(-3, -10, 0.2);
     b.lamp(-11.5, -9.5); b.lamp(-3.5, 4.5);
     b.box('wood', -10.5, 0, -2, 0.18, 1.8, 0.18); b.box('plank', -10.5, 0.9, -1.9, 1.3, 0.9, 0.1, { solid: false }); b.box('paper', -10.6, 1.1, -1.83, 0.5, 0.55, 0.04, { ghost: true });
-    b.lore(-10.5, -0.8, 'Crown notice', '"By order of the Seat at Vael Auren: the war levy is doubled. Households of the fallen are not exempt." The last line has been scratched at until the wood shows.');
+    b.lore(-10.5, -0.8, 'Crown notice', 'By order of the Seat at Vael Auren, the war levy is doubled, and households of the fallen are not exempt. Someone has scraped at the bottom line until raw wood shows.');
 
     // ---------------- the mill and its wheel
     b.house({ x: 8.5, z: 6.5, yaw: Math.PI, w: 8, d: 7, floors: 2, use: 'mill', wall: 'stone', wallColor: 0x8a8070, frame: 'darkwood', roof: 'gable', roofMat: 'thatch', chimney: false });
@@ -107,12 +107,12 @@ export default defineLocation({
     for (const [x, z] of [[-10, 10], [-21.5, 28.5]] as const) b.lamp(x, z, 0xffb060, 2.2);
     // under the south arch: a biscuit tin of somebody's savings
     b.chest(-22.5, 23.6, 2, { hidden: true, yaw: 1.2 });
-    b.lore(-21, 26, 'Scratched under the arch', '"If I am not back by harvest it is yours, Wenna. Do not give it to the levy men."');
+    b.lore(-21, 26, 'Scratched under the arch', 'If I am not back by harvest, keep the tin, Wenna. Never hand a single copper to the levy clerks.');
 
     // ---------------- the ford: stepping stones and a marker
     for (let i = 0; i < 6; i++) b.part('cyl', 'stone', 22.8 + i * 1.6, WATER - 0.5, -3.2 + Math.sin(i * 2) * 0.35, 1.05, 0.68, 1.05, { walk: true, color: 0x6a6e66 });
     b.box('stone', 21, b.g(21, -8.5) - 0.2, -8.5, 0.5, 1.6, 0.35, { roll: 0.06 });
-    b.lore(21, -7.2, 'Ford stone', 'Notches mark old floods. Far above them, one arrow points east: "THE GIANT FELL THAT WAY. THE SHRINES IN ITS HAND STILL ANSWER."');
+    b.lore(21, -7.2, 'Ford stone', 'Flood notches climb half the shaft, and near the top an arrow points east: The giant fell that way, and the shrines in its palm still answer.');
 
     // ---------------- the spring: a ledge of rock, a thin fall, and a hollow behind it
     for (const [x, z, sx, sy, sz] of [[33, -51.5, 4.5, 5.5, 4], [40.5, -51, 4.5, 6.5, 4], [37, -54, 7, 5, 3.5], [31, -48.5, 2.5, 2.6, 2.5], [42.5, -46, 3, 3, 3]] as const)
@@ -138,7 +138,7 @@ export default defineLocation({
     b.table(-24, 14.5, 0); b.bed(-25.8, 15.8, Math.PI / 2);
     b.box('metal', -24.4, 0.95, 14.5, 0.3, 0.05, 0.3, { ghost: true }); b.box('glass', -23.7, 0.95, 14.6, 0.14, 0.3, 0.14, { ghost: true });
     b.torch(-23.2, 14.2, 0.25, 1, 0xffd080);
-    b.lore(-24, 13, 'A table set for one', 'The bread is this morning\'s. The chair has not been sat in for two winters.');
+    b.lore(-24, 13, 'A table set for one', 'A fresh loaf sits beside a clean plate, while dust covers the chair rung where nobody has sat for two winters.');
 
     // ---------------- the burnt cottage and its cellar
     b.ruin(33, -27, 0.3, 6.5, 6, 2.8, 'darkstone', 0x4a4440);
@@ -158,7 +158,7 @@ export default defineLocation({
       b.cloth(-3.4, 1.4, 0.86, 1.1, 3.2, 0x8a2f2a);
       b.lamp(-5.2, 1.5, 0xffa850, 2.4);
     });
-    b.lore(-10.5, -39, "The King's Stile", '"Here a king first saw his city and took off his crown to look." The city to the north still wears a broken one.');
+    b.lore(-10.5, -39, "The King's Stile", 'Here a king first beheld his city and lifted off his crown to look. North up the road, that same city now sits beneath a broken circlet.');
     // the avenue stops short of the arch so the view north stays open
     for (const [x, z, k] of [[-16, -28, 1], [-1.5, -44, 0.9], [-19.5, -50, 0.85], [-23.5, -47, 0.8], [-6, -51, 0.95]] as const) b.tree('cypress', x, z, k);
 
@@ -196,13 +196,13 @@ export default defineLocation({
     for (let i = 2; i < BROOK.length; i++) { const [x, z] = BROOK[i]; if (Math.abs(x + 14) < 8 || Math.abs(x - 8) < 7 || Math.abs(z + 4) < 6) continue; b.rock(x + 2.2, z + (i % 2 ? 3.4 : -3.6), 0.7, 'stone', 0x646a58); }
 
     // ---------------- people
-    b.npc(-11, 9, { name: 'Wenna Reeve', role: 'widow', lines: ['I wait here because he would come by the bridge.', 'The levy took him north. The city gave me back a number.', 'If you are going to Vael Auren, look under it. They bury the poor deep and the rich deeper.', 'You were pulled out of that water too, you know. Eat something.'], quest: 'Find out what became of Tam Reeve beneath the capital.' });
-    b.npc(5, -11.5, { name: 'Oddo Bramble', role: 'innkeeper', race: 'durn', shop: 'general', lines: ['Mind the root. It minds you.', 'My gran built round the oak. The oak has been building round us ever since.', 'Traders say the inn at the crossroads has seven floors. Show-offs.', 'A bed is three coppers. Less if you chase the rats from the cellar. I have no cellar. Think about that.'] });
-    b.npc(-20.5, -1.5, { name: 'Hesk the Smith', role: 'smith', shop: 'smith', weapon: 'hammer', lines: ['I used to make ploughs.', 'Crown pays for spearheads by the barrel and never asks where they end up.', 'Horned folk east of the desert forge better than me. Tell nobody I said it.', 'Keep it dry. A brook will rust a blade faster than blood.'] });
-    b.npc(-26, -13, { name: 'Sister Amaranth', role: 'priest', lines: ['The flame is small on purpose.', 'Fifteen stones in two years. I have stopped ordering them one at a time.', 'Something pale walks the orchard of bones north of here at dusk. Do not call to it.', 'The King\'s Stile cracked the night the crown did. I heard both.'] });
-    b.npc(5, 4, { name: 'Perrin Flour', role: 'miller', lines: ['Wheel stops, village stops.', 'Something behind the spring glints when the sun is low. I am too wide to look.', 'Saltmere pays double for flour. Saltmere is also full of Saltmerians.'] });
-    b.npc(-5, 23, { name: 'Little Nim', role: 'child', race: 'fenling', lines: ['My boat went under the bridge and did not come out the other side.', 'There is money under the arch. I did not take any. Much.', 'The scarecrow used to be a soldier.'] });
-    b.npc(24, -1.5, { name: 'Old Carrow', role: 'guard', weapon: 'spear', lines: ['One man to hold a ford. That is the crown\'s generosity.', 'Crows roost in the keep to the south-west. The two-legged kind.', 'East road goes to the fallen giant. Walk up his arm, they say. I say do not.'] });
+    b.npc(-11, 9, { name: 'Wenna Reeve', role: 'widow', lines: ['I wait near the bridge because Tam always crossed this way coming home from the fields.', 'The levy clerks marched him north and sent back a tally number on scrap parchment.', 'If you travel to Vael Auren, search the vaults underneath. They stack the poor deep in the walls and seal the rich deeper still.', 'They dragged you half drowned out of this very brook, you know. Eat a crust before you take the road.'], quest: 'Learn what happened to Tam Reeve beneath Vael Auren.' });
+    b.npc(5, -11.5, { name: 'Oddo Bramble', role: 'innkeeper', race: 'durn', shop: 'general', lines: ['Watch your shins on that root by the hearth; it trips every stranger twice.', 'My grandmother framed the taproom around the oak, and the trunk keeps pushing our floorboards crooked every spring.', 'Drovers brag about seven timber floors at the crossroads inn, yet half their beams groan when a cart rolls past.', 'Three coppers buys a dry pallet upstairs, or two if you clear the flour beetles out of the pantry.'] });
+    b.npc(-20.5, -1.5, { name: 'Hesk the Smith', role: 'smith', shop: 'smith', weapon: 'hammer', lines: ['Ten years back I spent half my mornings hammering ploughshares and gate hinges.', 'Nowadays the Crown buys spearheads by the cask and pays in clipped silver without asking where they go.', 'The horned smiths east of the red sand temper cleaner steel than anyone in this valley, though I wouldn\'t say so in front of the bailiff.', 'Wipe your blade dry after crossing the ford. Brook mist pits iron faster than sweat.'] });
+    b.npc(-26, -13, { name: 'Sister Amaranth', role: 'priest', lines: ['We keep the altar flame small to remind the parish that patience outlasts pride.', 'Fifteen headstones in two years. I have stopped asking the quarryman to carve them one at a time.', 'A pale wraith paces inside the bone orchard to the north after dusk. Keep your distance and do not answer if it hails you.', 'The King\'s Stile split down its keystone the same night the crown broke in Vael. I heard the stone crack from the bell tower.'] });
+    b.npc(5, 4, { name: 'Perrin Flour', role: 'miller', lines: ['While the brook turns that wheel, Brackenford eats. When ice locks the paddles, we tighten our belts.', 'Something bright catches the afternoon sun behind the upper spring, though my shoulders are too wide to squeeze behind the fall.', 'Saltmere buyers pay double for fine ground wheat, if you can stomach dealing with Saltmere factors.'] });
+    b.npc(-5, 23, { name: 'Little Nim', role: 'child', race: 'fenling', lines: ['My bark boat floated under the bridge arch and never came out downstream.', 'Somebody hid a tin box under the stone curve, though I only peeked inside and left the coins alone.', 'That scarecrow out in the wheat wears an old iron helmet from the northern levy.'] });
+    b.npc(24, -1.5, { name: 'Old Carrow', role: 'guard', weapon: 'spear', lines: ['One spearman to guard a whole river ford. That is what the Crown calls a garrison.', 'Outlaws have fortified the ruined keep to the southwest. Keep your purse inside your coat if you ride near it.', 'East road runs straight to the fallen giant. Folk climb its stone arm for offerings, though I wouldn\'t trust the footing.'] });
     b.spot('guard', 25, -9); b.spot('guard', -18, -44);
     b.spot('patrol', -7, -5); b.spot('patrol', -18, 30); b.spot('patrol', 30, -5); b.spot('patrol', -30, 4);
     b.lair(44, -36, 'boar', 2, { level: 1 });

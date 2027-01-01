@@ -23,7 +23,7 @@ const HILL = { x: -68, z: -20, r: 25, h: 4.6 };
 
 export default defineLocation({
   id: 'saltmere',
-  tagline: 'Everything has a price. The sea keeps the receipts.',
+  tagline: 'Three canals, bonded warehouses, and a bronze colossus tallying every hull out of port.',
   settlement: { faction: 'salt', pop: 44, races: { human: 9, durn: 2, sylfen: 2, fenling: 3, gorrak: 1, ashen: 1 }, wealth: 5, yields: { fish: 4, cloth: 2, food: 1, gems: 1 } },
 
   terrain(t) {
@@ -168,7 +168,7 @@ export default defineLocation({
     b.cloth(-18.6, 34, CZ + 3, 4.4, 7, 0x1e6a72);
     b.light(-17, 8, CZ + 6, 0x60d8c0, 1.1, 20, { night: true });
     b.light(17, 8, CZ + 6, 0x60d8c0, 1.1, 20, { night: true });
-    b.lore(-22, 80.5, 'Graven on the left heel', '"HE COUNTS WHAT GOES OUT AND WHAT COMES BACK. THE DIFFERENCE IS HIS." A newer hand: "Door in the right heel. Knock thrice. Ask for credit."');
+    b.lore(-22, 80.5, 'Graven on the left heel', '"He counts what sails out and what sails home, and the difference belongs to him." Chalked below in a fresher hand: "Door in the right heel. Knock thrice and ask for credit."');
     b.chest(25, 87, 4, { hidden: true, y: GL + 1.2 });
     b.box('darkwood', 22, GL + 1.2, CZ - 3.9, 1.4, 2.2, 0.2, { ghost: true, color: 0x1a3a34 });
 
@@ -229,7 +229,7 @@ export default defineLocation({
     b.part('ring', 'gold', -76, 19.6, -23, 2.6, 2.6, 1.5, { solid: false });
     for (let i = -2; i <= 2; i++) if (i) b.pillar(-68, -23 + i * 2.7, 5.4, 0.4, 'marble');
     b.box('marble', -68, hh + 5.4, -23, 1.6, 0.7, 12.4, { solid: false });
-    b.npc(-72, -23, { name: 'Syndic Orsolo Brast', role: 'ruler', color: 0x1e5a68, lines: ['A republic. One coin, one voice.', 'Ushkar buys our rope. What they tie with it is not a Saltmere matter. So the vote went.', 'The Seat at Vael Auren owes us four thousand marks. We are very polite about it. So far.', 'Someone has been taking from the bonded warehouse. Someone with a key, or with no floor.'], quest: 'Find who is skimming the bonded warehouse.' });
+    b.npc(-72, -23, { name: 'Syndic Orsolo Brast', role: 'ruler', color: 0x1e5a68, lines: ['Saltmere is a republic of ledgers: one silver mark, one voice in the Counting Hall.', 'Ushkar buys our hemp rope by the hundredweight. How their buyers knot it afterward falls outside our charter.', 'The Seat at Vael Auren owes our banks four thousand marks. My clerks send polite reminders every quarter.', 'Stock has been vanishing from the bonded warehouse without a broken seal, which points to either a spare key or a tunnel below.'], quest: 'Find who is skimming the bonded warehouse.' });
     // two mansions and a clipped garden with a secret
     b.house({ x: -64, z: -37, yaw: 0.15, w: 10, d: 7, floors: 2, wall: 'whitestone', frame: null, roof: 'hip', roofMat: 'tile', roofColor: 0x2e6a6a, base: 'marble' });
     b.house({ x: -57, z: -5, yaw: Math.PI, w: 9, d: 7, floors: 2, use: 'shop', wall: 'plaster', wallColor: 0xc89038, roof: 'hip', roofMat: 'tile', roofColor: 0x8a3428, sign: 0xd8a838 });
@@ -241,7 +241,7 @@ export default defineLocation({
     b.fountain(-60, -21, 0.65);
     for (const [x, z] of [[-90, -18], [-86, -34], [-52, -14], [-50, -4], [-70, -4], [-52, -27]] as const) b.tree('cypress', x, z, 0.75);
     for (const [x, z] of [[-49, -23], [-49, -15], [-66, -12], [-56, 2]] as const) lantern(x, z, 0xffd890, 2.8);
-    b.npc(-58, -17, { name: 'Lady Caspia Vell', role: 'merchant', race: 'sylfen', shop: 'magic', lines: ['I own a third of that colossus. The arm, mostly.', 'My captain swears the keeper of Gull Light still trims the lamp. My captain buried him.', 'Cross the hedges to the left, dear. Or was it the right. My husband never came out to say.'] });
+    b.npc(-58, -17, { name: 'Lady Caspia Vell', role: 'merchant', race: 'sylfen', shop: 'magic', lines: ['My family holds a third share in that bronze colossus, mostly the lamp arm and the harbour duties.', 'My shipmaster swears the keeper at Gull Light still trims the wick at dusk, though the town buried him last autumn.', 'Take the left turn past the clipped yew hedges, darling, or perhaps the right. My late husband never came back out to tell me which.'] });
 
     // ================================================================ SCALE ISLAND - the fish market
     for (const [x, z, c] of [[-34, 10, 0x2e6a74], [-22, 10, 0xc87838]] as const) {
@@ -259,9 +259,9 @@ export default defineLocation({
     b.barrel(-13, 13); b.barrel(-13.2, 14.2); b.barrel(-40, 15); b.crate(-39, 24, 0.9); b.cart(-41, 5, 1.3, 'crates');
     for (let i = 0; i < 14; i++) fish(-27 + b.rng.range(-2, 2), GL + 0.05, 27 + b.rng.range(-1.5, 1.5), b.rng.range(0, 6));
     for (const [x, z] of [[-40, 9], [-28, 15.5], [-13, 22], [-31, 30]] as const) lantern(x, z, 0xffa040, 3);
-    b.npc(-28, 14.5, { name: 'Mother Gannet', role: 'merchant', race: 'fenling', shop: 'general', lines: ['Fresh! Fresher than yesterday, which is when it was fresh!', 'Fish went odd past the lighthouse. Big-eyed. Looking UP at you.', 'The Tallyman has a door in his heel. I have seen a Syndic use it.', 'Pirates sell me salt cod at Gullhook price. I did not say Gullhook.'] });
+    b.npc(-28, 14.5, { name: 'Mother Gannet', role: 'merchant', race: 'fenling', shop: 'general', lines: ['Fresh cod and plaice off the morning smack! Still twitching in the basket!', 'Fish coming in past the lighthouse have grown swollen and big eyed, staring straight up through the nets.', 'The Tallyman keeps a bolted door inside his heel. I watched a Syndic slip through it before dawn.', 'Corsairs sell me salted cod at half Gullhook rates, and I never ask which cove they dried it in.'] });
     b.house({ x: -47, z: 19, yaw: Math.PI / 2, w: 11, d: 9, floors: 2, use: 'tavern', wall: 'plaster', wallColor: 0x4a6a96, roof: 'gable', roofMat: 'slate', sign: 0x9ab0c8, lit: 0xffa848 });
-    b.npc(-40, 21, { name: 'Old Hollis', role: 'innkeeper', lines: ['The Drowned Ledger. We drink to whatever did not come back.', 'A ship that is all wreck and no sail trades in a cove east of here.', 'Sailors hear the sunken choir from the west marsh. Sailors hear a lot after the fourth cup.'] });
+    b.npc(-40, 21, { name: 'Old Hollis', role: 'innkeeper', lines: ['Welcome to the Drowned Ledger. Drink to the hulls that didn\'t make the bar.', 'A ship built out of salvaged wrecks drops anchor in a cove east of here on new moons.', 'Deckhands claim they hear a choir singing out in the western marsh, though most men hear strange things past their fourth mug of rum.'] });
     // west waterfront
     for (const [x, z, w, f] of [[-58, 39, 6, 3], [-65, 39.5, 6.5, 2], [-72.5, 39, 6, 3], [-80, 39.5, 6.5, 2], [-87.5, 39, 6, 2]] as const) tall(x, z, Math.PI, w, 7, f, PAINT[b.rng.int(0, 7)]);
     for (const [x, z, y] of [[-46, 44, 0], [-68, 47, 0], [-86, 46, 0]] as const) lantern(x, z + y, 0xffb050);
@@ -293,10 +293,10 @@ export default defineLocation({
     for (let i = 0; i < 24; i++) { const x = b.rng.range(19, 37), z = b.rng.range(33, 47); if (i % 3 === 0) b.barrel(x, z); else if (i % 3 === 1) b.crate(x, z, b.rng.range(0.6, 1.3)); else b.sacks(x, z); }
     b.crate(34, 18, 1.2); b.crate(34, 19.4, 0.9); b.crate(34.6, 16.6, 0.8);
     b.chest(35, 20.5, 2, { hidden: true });
-    b.lore(27, 12, 'A loose flagstone', 'A ledger in cipher. One column is names. The other is prices. The last page: "Twelve, from the Ropewalk, by night boat, for the chain."');
+    b.lore(27, 12, 'A loose flagstone', 'A ledger kept in cipher, matching names against prices. The final entry reads: Twelve from the Ropewalk, by night lighter, bound for the chain.');
     b.spot('guard', 22, 6); b.spot('guard', 52, 24);
-    b.npc(21, 34, { name: 'Tarrek Longload', role: 'porter', race: 'gorrak', lines: ['I lift. They count. Guess who eats better.', 'My clan camps past the red canyons. They would burn this quay for what goes out of it.', 'Crates that breathe. I only say crates that breathe.'], quest: 'Stop the night boat before it sails for the chain.' });
-    b.npc(56, 45, { name: 'Factor Imre', role: 'merchant', shop: 'black', lines: ['Everything here is bonded, taxed and accounted. Except the things in my coat.', 'Smugglers run a sea cave under the wreck town. Tide decides who gets in.'] });
+    b.npc(21, 34, { name: 'Tarrek Longload', role: 'porter', race: 'gorrak', lines: ['I haul the heavy bales and the clerks mark the tallies, and guess whose back pays for it.', 'My clan camps beyond the red canyons, and they\'d burn these quays to the waterline if they saw what ships out at night.', 'Some of the locked crates in bay three breathe when you set them down.'], quest: 'Stop the night boat before it sails for the chain.' });
+    b.npc(56, 45, { name: 'Factor Imre', role: 'merchant', shop: 'black', lines: ['Every barrel on this quay is bonded, stamped, and taxed, save the small parcels tucked inside my coat.', 'Smugglers run a sea cavern beneath the wreck town, though only low tide lets a skiff clear the arch.'] });
     tall(76, 17, -Math.PI / 2, 6, 7, 2, PAINT[5]); tall(77, 28, -Math.PI / 2 - 0.1, 7, 7, 3, PAINT[0]); tall(70, 41, Math.PI, 6, 6, 2, PAINT[2]);
     b.house({ x: 66, z: 9, yaw: 0, w: 7, d: 5.5, use: 'barracks', wall: 'stone', roof: 'gable', roofMat: 'slate', frame: null });
 
@@ -305,13 +305,13 @@ export default defineLocation({
     b.shrine(8, -72, 'Saltmere, Chapel Square');
     b.house({ x: -28, z: -75, yaw: 0, w: 10, d: 13, use: 'temple', h: 4.2, wall: 'whitestone', frame: null, roof: 'gable', roofMat: 'slate', roofColor: 0x2e5a68, lit: 0x90e0d8 });
     b.tower(-37, -73, { r: 2.4, h: 17, mat: 'whitestone', top: 'dome', roofMat: 'tile', roofColor: 0x3a8a74, lit: 0x90e0d8, flag: 0x1e6a72 });
-    b.npc(-28, -66.5, { name: 'Tide-Mother Sefa', role: 'priest', color: 0x2a6a72, lines: ['We ring for the drowned at low water, so they can hear where the shore is.', 'Under the marsh west of here a whole choir stands in the water. They still keep time.', 'The Tallyman is older than the Republic. We only polished him and took credit.'] });
+    b.npc(-28, -66.5, { name: 'Tide Mother Sefa', role: 'priest', color: 0x2a6a72, lines: ['We toll the low bell at ebb water so those lost at sea may know which way the shore lies.', 'In the western marsh an entire stone choir stands waist deep in brackish water, and the tide still beats time between the piers.', 'The Tallyman stood watch over this bay before the Republic was chartered. We merely scraped off the barnacles and set our stamp on the plinth.'] });
     b.stall(-12, -60, 0, 0x6a2a6a, 'cloth'); b.stall(4, -59.5, 0, 0x2a6a4a, 'potion'); b.stall(-18, -72, Math.PI / 2, 0xa85828, 'metal'); b.stall(12, -61, -0.2, 0xc8a040, 'cloth');
     b.house({ x: 26, z: -74, yaw: -0.15, w: 12, d: 9, floors: 2, use: 'tavern', wall: 'plaster', wallColor: 0xc89038, roof: 'hip', roofMat: 'tile', sign: 0xa83828 });
     b.house({ x: 26, z: -52, yaw: -Math.PI / 2, w: 8, d: 7, use: 'smith', wall: 'stone', roof: 'gable', roofMat: 'slate', sign: 0x8b9099 });
     b.house({ x: -32, z: -48, yaw: Math.PI / 2, w: 8, d: 7, floors: 2, use: 'alchemist', wall: 'plaster', wallColor: 0x6a8a4a, roof: 'gable', roofMat: 'slate', sign: 0x78b848 });
-    b.npc(20, -52, { name: 'Ferro Ironkettle', role: 'smith', race: 'durn', shop: 'smith', weapon: 'hammer', lines: ['Anchors, hooks, the odd cutlass. Never manacles. Ask the other fellow about manacles.', 'Salt eats steel. Oil it or grieve it.', 'The north holds sell better ore than these thieves will admit.'] });
-    b.npc(-6, -63, { name: 'Beggar King Mallow', role: 'beggar', color: 0x6a5a40, lines: ['Spare a mark for royalty?', 'The fountain is the only free thing in Saltmere and they are voting on it.', 'Behind the hedges on the hill. Left, left, right. You owe me.'] });
+    b.npc(20, -52, { name: 'Ferro Ironkettle', role: 'smith', race: 'durn', shop: 'smith', weapon: 'hammer', lines: ['Ship anchors, cargo hooks, and boarding cutlasses. Never leg irons; take that trade down the alley.', 'Sea salt pits good steel faster than rust. Keep your blade oiled or buy a new one next month.', 'The northern Durn holds smelt cleaner iron than any merchant on this quay cares to admit.'] });
+    b.npc(-6, -63, { name: 'Beggar King Mallow', role: 'beggar', color: 0x6a5a40, lines: ['Spare a copper mark for an uncrowned king of the cobbles?', 'The square fountain gives the only free drink in Saltmere, and the Syndics are drafting a tax on it.', 'Take two lefts and a right inside the hilltop hedge maze. You owe me a drink if you walk out.'] });
     // rows of painted houses along the north streets and canals
     const rows: [number, number, number, number, number, number][] = [
       // x, z, yaw, w, d, floors
@@ -350,7 +350,7 @@ export default defineLocation({
     b.house({ x: 41, z: -32, yaw: Math.PI / 2, w: 6, d: 5.5, wall: 'plank', roof: 'gable', roofMat: 'thatch' });
     b.house({ x: 59, z: -23, yaw: 0, w: 6.5, d: 5, use: 'tavern', wall: 'plank', wallColor: 0x5a4434, roof: 'gable', roofMat: 'thatch', sign: 0x6a8a3a });
     b.campfire(60, -54); b.well(48, -38);
-    b.npc(62, -38, { name: 'Ness the Spinner', role: 'artisan', lines: ['I walk backwards nine miles a day and get nowhere. That is rope.', 'My sister took a night job on a boat. That was spring.', 'The hill folk hang lanterns so they can see us coming.'], quest: 'Find her sister, last seen on the Bonded Quay.' });
+    b.npc(62, -38, { name: 'Ness the Spinner', role: 'artisan', lines: ['I pace backwards nine miles a day twisting hemp into hawser, and never leave the shed.', 'My younger sister took night shift work loading a lighter last spring, and hasn\'t come home since.', 'The gentry on Gilt Hill hang bright lanterns along the stairs so their watchmen can spot us coming up.'], quest: 'Find her sister, last seen on the Bonded Quay.' });
     b.lair(70, -52, 'rat', 3, { level: 3 });
     for (const [x, z] of [[46, -48], [72, -46], [56, -18], [38, -60]] as const) lantern(x, z, 0xff8838, 2);
     // a beached hulk on the west shore with a bellyful of something

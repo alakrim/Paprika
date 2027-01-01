@@ -10,7 +10,7 @@ const sc = (k: number) => shade(ST, k);
 
 export default defineLocation({
   id: 'fallen-colossus',
-  tagline: 'It fell reaching. Nobody agrees for what.',
+  tagline: 'A shattered stone colossus lying between grass and desert, its open palm piled with small offerings.',
 
   terrain(t) {
     t.paintFn(0, 0, 52, (x, z) => (x + z * 0.3 > 10 + (t.rng.next() - 0.5) * 14 ? 'sand' : x + z * 0.3 > -6 ? 'drygrass' : null));
@@ -49,7 +49,7 @@ export default defineLocation({
     }
     b.shrine(-18, -12, 'The Fallen Colossus');
     b.spot('pray', -26.5, 4, {}, 1.4); b.spot('sit', -24, 3, {}, 1.4);
-    b.lore(-27, 3, 'Offerings in the palm', 'Bread, a child\'s shoe, a soldier\'s buckle, a horn filed smooth, a link of broken chain. A slate: "Keep them. You have the room."');
+    b.lore(-27, 3, 'Offerings in the palm', 'A dry loaf, a child\'s wooden shoe, a brass belt buckle, a horn tip polished smooth, and one severed iron link. On a slate beside them: keep these safe, since your stone palm has room.');
 
     // ================================================================ the arm: walk it up to the shoulder
     // forearm and upper arm as a climbing causeway from the palm (y 1.4) to the shoulder (y 9)
@@ -117,8 +117,8 @@ export default defineLocation({
       // behind the ear: a crack you can squeeze into
       b.box('char', -6.6, 0, -2, 0.6, 2.4, 1.4, { color: 0x060504, ghost: true });
       b.chest(-8.4, -3, 4, { hidden: true });
-      b.lore(-8.2, -0.6, 'Inside the ear', 'Someone slept here for a long time. On the wall, over and over, in charcoal: "IT SAYS THE OBSERVATORY. IT SAYS LOOK UP. IT SAYS BEFORE THE REST OF ME WAKES."');
-      b.spot('lore', 3, 9.5, { title: 'Before the face', text: 'Stand here and the eye is on you. It is not on anyone beside you.' });
+      b.lore(-8.2, -0.6, 'Inside the ear', 'Charcoal lines repeat across the curved stone where someone sheltered for months: it names the observatory, it bids us look skyward, and it warns us before the rest wakes.');
+      b.spot('lore', 3, 9.5, { title: 'Before the face', text: 'Step onto this flat sand and the glowing stone pupil holds your gaze alone, even when companions stand beside you.' });
     });
 
     // ================================================================ the legs and the rest, scattered into the desert
@@ -139,8 +139,8 @@ export default defineLocation({
     // ---------------- fragments, pilgrims, scavengers
     for (const [x, z, s] of [[6, 14, 2.4], [-10, -4, 1.4], [30, -6, 2.8], [38, 2, 1.8], [2, -22, 1.6], [14, 20, 2], [-16, 16, 1.2], [33, -27, 2.4], [10, -32, 1.4], [42, -14, 2]] as const) b.rock(x, z, s, 'stone', sc(0.9));
     b.tent(-14, 20, 2.3, 0x8a6a48); b.tent(-7, 25, 2.9, 0x6a5a4a); b.campfire(-10, 17);
-    b.npc(-11, 15.5, { name: 'Pilgrim Ona', role: 'priest', lines: ['I walked from the salt coast to put a button in his hand. He has it now.', 'Do not climb him. ...Well. Climb him politely.', 'The eye moved in spring. East. It was looking at the dome on the mesa.'] });
-    b.npc(-7, 19, { name: 'Chisel Dunn', role: 'miner', race: 'durn', shop: 'general', lines: ['Good stone. Cannot cut it. Broke four wedges and one cousin.', 'There is a gap behind the ear. I am too broad. You are a sensible width.'] });
+    b.npc(-11, 15.5, { name: 'Pilgrim Ona', role: 'priest', lines: ['I walked clear from the salt coast to lay a single horn button inside the stone palm, and now my vow is kept.', 'Refrain from climbing the arm out of idle sport. If you must ascend to the shoulder, tread softly and leave no marks.', 'That glowing eye shifted eastward during the spring thaw, fixing straight toward the brass dome upon the desert mesa.'] });
+    b.npc(-7, 19, { name: 'Chisel Dunn', role: 'miner', race: 'durn', shop: 'general', lines: ['Fine dense granite, yet my wedges won\'t split an inch of it. Snapped four steel points and strained my cousin\'s shoulder trying.', 'There\'s a hollow crevice tucked behind the giant\'s stone ear. Too narrow for my shoulders, though your frame should slip right in.'] });
     for (const [x, z] of [[-20, -16], [-16, -8]] as const) b.banner(x, z, 0xc8b890, 4.5, 0.6);
     b.lair(32, -16, 'scorpion', 3, { level: 7 });
     b.lair(34, 34, 'golem', 1, { level: 12 });

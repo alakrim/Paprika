@@ -3,7 +3,7 @@ import { defineLocation } from '../location';
 // Forty scarecrows over a field nobody sows, all facing the same way.
 export default defineLocation({
   id: 'straw-watch',
-  tagline: 'They are looking south. You find yourself looking south.',
+  tagline: 'Two dozen straw scarecrows planted across an unsown field, every face turned south.',
   terrain(t) { t.flatten(0, 0, 18, 0, 8); t.paint(0, 0, 17, 'drygrass', 0.3); },
   build(b) {
     for (let i = 0; i < 24; i++) {
@@ -15,8 +15,8 @@ export default defineLocation({
       b.sphere('thatch', x, y + 2.5, z, 0.34, { solid: false, color: 0xe8c870 }); b.part('cone', 'thatch', x, y + 2.7, z, 1.15, 0.5, 1.15, { solid: false, color: i % 3 === 1 ? 0x4a3a28 : 0xa88848 });
       b.box('void', x, y + 2.5, z + 0.32, 0.28, 0.08, 0.04, { solid: false });
     }
-    b.box('wood', 2.6, -0.1, 6, 0.3, 0.35, 0.3); b.lore(2.6, 6.8, 'A bare stump where one is missing', 'Boot prints of straw, leading off. They go a long way for a thing with one leg.');
-    b.lore(-15, 12, 'A notebook under a stone', 'I moved them all to face north. In the morning they faced south. I moved them again. In the morning they faced south and one had my hat.');
+    b.box('wood', 2.6, -0.1, 6, 0.3, 0.35, 0.3); b.lore(2.6, 6.8, 'A bare stump where one is missing', 'Broken stalks and straw boot tracks leading south across the boundary ditch.');
+    b.lore(-15, 12, 'A notebook under a stone', 'Turned every scarecrow to face north at dusk. By sunrise they all faced south again, and one had taken my felt hat.');
     b.chest(14.5, -13, 3, { hidden: true }); b.tree('dead', -18, -12, 1.4); b.fence([[-18, -14], [-19, 6], [-10, 16]], 0.9); b.grove('bush', 18, 12, 5, 6, 0.5, 0.9); b.rocks(16, 16, 4, 4, 0.4, 1);
   },
 });

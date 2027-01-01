@@ -3,7 +3,7 @@ import { defineLocation } from '../location';
 // A hermit with no walls to speak of and a very good door.
 export default defineLocation({
   id: 'good-door',
-  tagline: 'It is an excellent door. It is the only thing here that is.',
+  tagline: 'An oak door hung neatly in a whitewashed lintel, standing alone on the grass with a canvas lean to behind it.',
   terrain(t) { t.flatten(0, 0, 11, 0, 5); t.hill(0, -13, 9, 4); t.paint(0, 2, 6, 'dirt', 0.5); },
   build(b) {
     // the door, in its frame, in the middle of the grass
@@ -20,10 +20,10 @@ export default defineLocation({
     b.box('cloth', -6.5, 2.35, -5.5, 4.6, 0.1, 3.4, { color: 0x6a6a58, solid: false, pitch: 0.06 });
     b.bed(-7.6, -5.5); b.shelf(-5.2, -6.4, 0, true); b.campfire(-2.5, -5); b.table(4, -4); b.bench(4, -2.8, Math.PI);
     b.crops(6.5, 4, 4, 4, 0.2, 'cabbage'); b.barrel(-4, -7.5);
-    b.npc(-3, -3, { name: 'Ysolt the Indoors', role: 'scribe', lines: ['You walked round it. Everybody walks round it. I ask them not to.', 'I came out here with a house in mind. I started with what matters.', 'Knock. It is not for my benefit. It is for the door.', 'The stones east of Korrhold have it backwards. They have walls and nowhere to come in.'] });
+    b.npc(-3, -3, { name: 'Ysolt the Indoors', role: 'scribe', lines: ['You walked straight around the jamb again. Every traveler skirts the frame instead of lifting the latch as custom requires.', 'When I first set out to build a study in the woods, I began with proper threshold carpentry and have not yet settled on the walls.', 'Always rap twice on the oak panel before speaking. The courtesy honors the threshold rather than the builder.', 'The standing ruins east of Korrhold suffer from the opposite error, raising thick walls with no proper entry to welcome a guest.'] });
     b.chest(0.1, -13, 4, { hidden: true }); b.box('darkwood', 0, b.g(0, -11), -11.2, 0.9, 1.2, 0.18, { color: 0x2e2018 }); b.sphere('gold', 0.3, b.g(0, -11) + 0.6, -11.05, 0.07, { solid: false });
-    b.lore(0.9, -10.6, 'A very small door in the bank', 'Offcuts. It seemed a waste.');
-    b.lore(-1.8, 1, 'On the step', 'Wipe your feet. Yes, out here.');
+    b.lore(0.9, -10.6, 'A very small door in the bank', 'Built from spare oak offcuts that would have gone to waste in the woodpile.');
+    b.lore(-1.8, 1, 'On the step', 'Brush the mud from your soles before stepping across the sill.');
     b.grove(['pine', 'oak'], -13, 3, 5, 6, 0.9, 1.4); b.grove(['pine', 'birch'], 13, -8, 5, 6); b.grove(['pine'], 0, -17, 5, 5); b.grove(['oak', 'bush'], 11, 11, 5, 5); b.grove('bush', -8, 10, 5, 4);
   },
 });

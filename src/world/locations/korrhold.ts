@@ -23,7 +23,7 @@ function ground(x: number, z: number): number {
 
 export default defineLocation({
   id: 'korrhold',
-  tagline: 'The mountain does not remember who carved it. The durn insist that it was them.',
+  tagline: 'Tiered stone terraces cut into the granite cliff beneath the glowing eyes of the First King.',
   settlement: { faction: 'korr', pop: 40, races: { durn: 8, human: 1, ashen: 1 }, wealth: 4, yields: { ore: 5, gems: 2 } },
 
   terrain(t) {
@@ -174,7 +174,7 @@ export default defineLocation({
     b.box('darkstone', 7.5, 14.05, 40.8, 6, 0.4, 2.6, { walk: true, solid: false, color: 0x55505a });
     b.box('darkstone', 3.8, 14.05, 40.8, 3, 0.4, 2.6, { walk: true, solid: false, color: 0x55505a });
     b.chest(-2.2, 40.6, 4, { y: 14.45, yaw: 0, hidden: true });
-    b.spot('lore', 1, 41.2, { title: 'Scratched inside the King\'s Mouth', text: 'Stood here at dawn. You can see Winterwatch\'s beacon, and past it, nothing. My father says nothing is exactly what they are watching for. — D.' }, 14.45);
+    b.spot('lore', 1, 41.2, { title: 'Scratched inside the King\'s Mouth', text: 'Kept watch here at first light. Across the snowfield you can see the beacon at Winterwatch, and past it only empty white ridge. My father says that emptiness is precisely what the garrison watches. Signed, D.' }, 14.45);
     b.barrel(1.6, 40.4, 14.45);
 
     // ================================================================ THE SKIRT (outer yard, h 0)
@@ -183,7 +183,7 @@ export default defineLocation({
     // caravan inn
     b.house({ x: 29, z: 48, yaw: -0.15, w: 12, d: 9, floors: 2, wall: 'stone', wallColor: 0x6a6066, roof: 'gable', roofMat: 'slate', use: 'tavern', sign: 0xc8903a, base: 'darkstone' });
     on(29, 56, () => { b.bench(-4, -1.5, 0); b.barrel(5, -2.5); b.barrel(5.8, -1.8); b.lamp(4, 0); });
-    npc(26, 55, 0, { name: 'Ottla Brasswhistle', role: 'innkeeper', race: 'durn', lines: ['Sit. The stair will still be there when your legs are.', 'Salt traders say the Choir bells rang under water last new moon. Salt traders say a lot of things.', 'Three miners went down the Cleft door last winter. I still have their tab open.', 'If the King\'s eyes ever go out, don\'t finish your drink. Run.'], shop: 'general' });
+    npc(26, 55, 0, { name: 'Ottla Brasswhistle', role: 'innkeeper', race: 'durn', lines: ['Rest your boots by the hearth before tackling the stone stairs up to the higher wards.', 'Salt factors passing through claim the Choir bells tolled beneath the marsh last new moon, though salt factors spin tall tales over ale.', 'Three pit miners descended through the Red Cleft gate last winter and never climbed back. Their slate tab still hangs behind my counter.', 'Keep one eye on the carved king\'s eyes above the gate. If those coals ever go dark, drop your tankard and bolt for the lower pass.'], shop: 'general' });
     b.house({ x: 46, z: 45, yaw: -0.5, w: 8, d: 7, wall: 'stone', wallColor: 0x5e5a5a, roof: 'hip', roofMat: 'slate', use: 'home' });
     b.house({ x: -29, z: 48, yaw: 0.2, w: 11, d: 7, wall: 'plank', roofMat: 'thatch', roofColor: 0x8a7a5a, use: 'stable' });
     b.fence([[-39, 46], [-40, 58], [-28, 59]], 1.1, 'rail');
@@ -191,7 +191,7 @@ export default defineLocation({
     b.house({ x: -48, z: 46, yaw: 0.5, w: 7, d: 6, wall: 'stone', wallColor: 0x565660, roofMat: 'slate', roof: 'gable', use: 'home' });
     // caravan stalls
     b.stall(-9, 50, Math.PI / 2, 0x7a5a2a, 'food'); b.stall(10, 51, -Math.PI / 2, 0x2a5a6a, 'cloth'); b.stall(12, 45.5, -Math.PI / 2, 0x6a2a3a, 'potion');
-    npc(-7, 53, 0, { name: 'Perrin Vole', role: 'merchant', race: 'human', lines: ['Furs from Winterwatch, apples from Merrowby, and the apples are losing.', 'Never haggle with a durn before noon. Or after.', 'Went by the Giant\'s Table on the way up. Someone had set it. Cups the size of me.'] });
+    npc(-7, 53, 0, { name: 'Perrin Vole', role: 'merchant', race: 'human', lines: ['Winterwatch pelts trade briskly against Merrowby dried apples, though frost on the trail bruises half the fruit.', 'Never open a price dispute with a durn factor before noon, and never offer silver after they\'ve weighed your pack.', 'My caravan skirted the Giant\'s Table coming up the valley. Somebody had already swept the stone and set out brass cups wide as beer casks.'] });
     // toll towers where the roads come in
     for (const [x, z, yaw] of [[-54, 69, -1.2], [62, 62, 1.45]] as const) {
       b.at(x, z, yaw, () => {
@@ -225,7 +225,7 @@ export default defineLocation({
     };
     lift(-40, 35.5, 0, 6, 0.25, true);
     lift(40, 35.5, 0, 6, 3.6, true);
-    npc(-36, 43, 0, { name: 'Grud Hollin, liftmaster', role: 'porter', race: 'durn', lines: ['West lift\'s down, east lift\'s stuck halfway. So, business as usual.', 'Counterweight\'s a whole statue of a king nobody liked.', 'I hear knocking from the Cleft door. Three and three. That\'s miner\'s code, that is.'], quest: 'Someone or something below is knocking in miner\'s code. Find out who.' });
+    npc(-36, 43, 0, { name: 'Grud Hollin, liftmaster', role: 'porter', race: 'durn', lines: ['West winch sits down on the mudsills and the east platform jammed halfway up the shaft. Same trouble every thaw.', 'We rigged an old disgraced king\'s statue as the iron counterweight, since nobody else wanted him in the hall.', 'Three slow knocks, pause, three knocks more echoing up from the Cleft gate. That\'s trapped miners\' signal code, or something below has learned it.'], quest: 'Someone or something below is knocking in miner\'s code. Find out who.' });
 
     // ================================================================ EMBER WARD (h 6)
     // chimneys: the night silhouette of the hold
@@ -253,7 +253,7 @@ export default defineLocation({
       b.light(0, 3, 0, 0xff8030, 0.9, 8, { flicker: 0.6 });
       b.spot('work', 0, 1.9, { job: 'smith' }); b.spot('work', -2.4, 0, { job: 'smith' });
     });
-    npc(-28, 25.5, 6, { name: 'Hessa Coalhand', role: 'smith', race: 'durn', lines: ['You hold a sword like it owes you money.', 'Best iron came up from the Underforge. Now it stays down there with whatever walks.', 'The great anvil\'s cracked. Has been since my grandmother. She hit it harder than I do.', 'Watcher\'s Spire folk ordered cold iron. A great deal of cold iron. For what?'], shop: 'smith', quest: 'Bring back heart-ore from the Underforge and she will reforge your blade.' });
+    npc(-28, 25.5, 6, { name: 'Hessa Coalhand', role: 'smith', race: 'durn', lines: ['You grip a hilt like a clerk holding a wet ledger. Let me balance that tang properly.', 'The richest iron veins lie down in the Underforge, though nobody has hauled a bar out since the old bronze golems began walking.', 'That crack across the great anvil face has been there since my grandmother\'s apprenticeship, when hammers swung heavier than mine.', 'The garrison at Watcher\'s Spire placed a huge order for cold iron rods this autumn without stating what they mean to bar.'], shop: 'smith', quest: 'Bring back heart ore from the Underforge and she will reforge your blade.' });
     for (const [x, z] of [[-18, 24], [-35, 20], [-21, 20], [-9, 10], [-17, 11]] as const) on(x, z, () => { b.crate(0, 0); b.barrel(1, 0.4); });
     // slag kerbs and crossing slabs over the channels
     for (const cx of [-13, 13, -44]) for (const s of [-1, 1]) b.box('darkstone', cx + s * 1.35, 6, 9.5, 0.4, 0.25, 13, { solid: false, color: DARK });
@@ -268,11 +268,11 @@ export default defineLocation({
     b.statue(27, 13, 3.4, 'whitestone', 0, 'sword');
     b.stall(19, 9, 0, 0x8a3a1a, 'metal'); b.stall(24, 7.5, 0, 0x2a4a6a, 'potion'); b.stall(30, 7.5, 0, 0x6a5a2a, 'metal'); b.stall(36, 9, 0, 0x5a2a4a, 'cloth'); b.stall(19, 19, Math.PI, 0x3a5a3a, 'food'); b.stall(36, 18, -Math.PI / 2, 0x8a6a2a, 'food');
     on(22, 17, () => b.lamp(0, 0)); on(33, 10, () => b.lamp(0, 0));
-    npc(31, 11, 6, { name: 'Quill Ambergast', role: 'merchant', race: 'human', lines: ['Gemcutter\'s eye: that stone of yours is glass. Very fine glass.', 'Under Hermit Falls there is a cave where the walls are one enormous jewel. The durn pretend not to know.', 'I price by weight. Including the customer, if they annoy me.'], shop: 'general' });
-    npc(21, 21, 6, { name: 'Brannoc Twoloaves', role: 'baker', race: 'durn', lines: ['Forge bread! Baked on the slag stones. Mind your teeth.', 'My cousin guards the north wall at Winterwatch. He writes that the snow out there has footprints going one way.', 'Thane hasn\'t slept since the Cleft brightened. Neither have I, but I\'m a baker.'] });
+    npc(31, 11, 6, { name: 'Quill Ambergast', role: 'merchant', race: 'human', lines: ['Save your pitch; any cutter\'s loupe shows that stone is blown river glass, albeit cleanly cut.', 'Folk say a flooded cavern beneath Hermit Falls opens through walls of living prism crystal, though durn guildmasters refuse to chart it.', 'I weigh every gem to the quarter grain, and charge extra if a buyer breathes damp onto my brass pan.'], shop: 'general' });
+    npc(21, 21, 6, { name: 'Brannoc Twoloaves', role: 'baker', race: 'durn', lines: ['Hot hearth loaves baked straight on cinder stone! Mind the crust while it\'s still crackling.', 'My cousin holds the north battlement at Winterwatch and writes that boot tracks in the outer snow only point toward the wall.', 'The Thane hasn\'t left her council bench since the lava glow in the Cleft brightened, and my dough rises twice as fast from the updraft.'] });
     b.house({ x: 26, z: 27, yaw: Math.PI, w: 11, d: 8, floors: 2, wall: 'stone', wallColor: 0x5c545c, roof: 'gable', roofMat: 'tile', roofColor: 0x6a2a20, use: 'tavern', sign: 0x8a8a92, base: 'darkstone' });
     b.house({ x: 46, z: 28, yaw: Math.PI, w: 8, d: 7, wall: 'stone', wallColor: 0x66626a, roof: 'flat', roofMat: 'slate', use: 'alchemist', sign: 0x3a8a6a });
-    npc(45, 21.5, 6, { name: 'Magister Ysolde Fenn', role: 'alchemist', race: 'human', lines: ['I came for one season to study the slag. That was nineteen years ago.', 'The mushrooms under Ysmere and the mushrooms in the Witch\'s Garden are the same mushroom. Think about how far that is.', 'Don\'t drink the green one. I\'m serious about the green one.'], shop: 'alchemist' });
+    npc(45, 21.5, 6, { name: 'Magister Ysolde Fenn', role: 'alchemist', race: 'human', lines: ['I rode up here for a single summer to assay volcanic slag, and nineteen winters later my shelves still overflow with crucibles.', 'Mycelium samples from beneath Ysmere match the spore threads gathered in the Witch\'s Garden, proving a continuous fungal root runs miles under the bedrock.', 'Leave the green draught sealed in your pack unless you want your fingernails turning black for a fortnight.'], shop: 'alchemist' });
     b.house({ x: 12, z: 25, yaw: Math.PI, w: 6.5, d: 6, wall: 'stone', wallColor: 0x5a5a62, roof: 'hip', roofMat: 'slate', use: 'workshop' });
     // clan houses of the west, backing onto the wall
     b.house({ x: -13, z: 27, yaw: Math.PI, w: 7, d: 6, wall: 'stone', wallColor: 0x64605e, roof: 'gable', roofMat: 'slate', use: 'home' });
@@ -314,7 +314,7 @@ export default defineLocation({
     }, 0);
     b.door(-56.5, -2, 'underforge', 'Descend into the Underforge', Math.PI / 2);
     b.arrive(-51.5, -2, 'underforge', Math.PI / 2);
-    b.spot('lore', -50, -5.5, { title: 'Notice, nailed and renailed', text: 'BY ORDER OF THE THANE the lower forges are closed. The golems are not broken. They are working. Nobody gave them new orders, and nobody remembers the old ones.' }, 0);
+    b.spot('lore', -50, -5.5, { title: 'Notice, nailed and renailed', text: 'By order of the Thane, the lower forges are sealed. The stone golems remain active on the anvil floor, hammering out forgotten patterns without new commands.' }, 0);
     // secret: a ledge under the Grand Span
     flight(-41, -7.6, 0, -49.5, -5, 0, 1.6, { color: 0x44404a });
     b.box('darkstone', -41, -0.5, -8, 4, 0.5, 4, { walk: true, solid: false, color: 0x3c3840 });
@@ -322,7 +322,7 @@ export default defineLocation({
     b.box('darkstone', -4, -1.1, -8, 10, 0.5, 4.5, { walk: true, solid: false, color: 0x3c3840 });
     b.chest(-1.5, -9, 3, { y: -0.6, hidden: true });
     b.grave(-5, -9, 0.3);
-    b.spot('lore', -5, -7.6, { title: 'A mason\'s last mark', text: 'The span was finished on time. Orm was not. We left him his hammer and told the Thane he had gone to Glimmerdeep, where a durn can get rich enough not to come back.' }, -0.6);
+    b.spot('lore', -5, -7.6, { title: 'A mason\'s last mark', text: 'The Grand Span closed on schedule, though Orm never returned from the scaffolding. We laid his spare mallet beside his stone and told the Thane he had departed for Glimmerdeep to seek crystal.' }, -0.6);
 
     // ================================================================ STONE WARD (h 12)
     // west: clan houses on a crooked lane
@@ -339,13 +339,13 @@ export default defineLocation({
     on(-41, -26, () => b.lamp(0, 0));
     // temple of the Deep Hearth
     b.house({ x: -13, z: -29, yaw: Math.PI / 2, w: 9, d: 11, floors: 2, wall: 'whitestone', wallColor: 0x8a8488, roof: 'gable', roofMat: 'tile', roofColor: 0x7a3420, use: 'temple', frame: null, windows: true, lit: 0xff8a40 });
-    npc(-6, -27, 12, { name: 'Mother Brunhild Ashe', role: 'priest', race: 'durn', lines: ['The Hearth under the mountain has not gone out. That is the comfort. That is also the problem.', 'We carve the king so he can watch for us. Lately I think he watches down.', 'Leave a coal at the shrine. It costs nothing and someone is counting.'] });
+    npc(-6, -27, 12, { name: 'Mother Brunhild Ashe', role: 'priest', race: 'durn', lines: ['The Deep Hearth below our stone has never cooled since the first kings laid their oaths. We draw warmth from it by day and keep vigilant watch over its vents by night.', 'Our ancestors carved the First King tall so his gaze might guard the valley approaches, yet lately his burning sockets seem fixed downward upon our own street.', 'Place a cold coal upon the shrine plate before climbing higher. It honors the old covenant and reminds the stone who still tends the flame.'] });
     // east: the barracks and drill yard
     b.house({ x: 19, z: -18, yaw: 0, w: 12, d: 8, wall: 'darkstone', roof: 'flat', roofMat: 'stone', use: 'barracks', frame: null });
     b.house({ x: 45, z: -20, yaw: -Math.PI / 2, w: 10, d: 7, wall: 'stone', wallColor: 0x585660, roof: 'gable', roofMat: 'slate', use: 'barracks' });
     on(29, -27, () => { for (const x of [-3, 0, 3]) { b.box('wood', x, 0, 0, 0.3, 1.9, 0.3); b.box('wood', x, 1.3, 0, 1.2, 0.2, 0.2, { solid: false }); b.sphere('thatch', x, 2.1, 0, 0.3, { solid: false }); b.spot('work', x, 1.3, { job: 'guard' }); } });
     for (const [x, z] of [[10, -26], [38, -26]] as const) b.banner(x, z, KORR, 7);
-    npc(22, -12.8, 12, { name: 'Captain Torvek Ninefingers', role: 'guard', race: 'durn', lines: ['Nine fingers. Ask the other one where it went.', 'Scouts from the pass say the frozen army under the Spire has turned to face us.', 'If you go to Winterwatch, take my advice: take two coats.', 'No fire-casting on the terraces. We have enough of that below.'], quest: 'Carry a sealed warning over the pass to Winterwatch.' });
+    npc(22, -12.8, 12, { name: 'Captain Torvek Ninefingers', role: 'guard', race: 'durn', lines: ['Lost the fourth finger holding a shield rim at the pass. Keep your grip tight.', 'Outriders report the frozen ranks beneath Watcher\'s Spire have shifted formation to face south toward Korrhold.', 'Crossing to Winterwatch takes heavy wool, oiled boots, and dry tinder. Travel light and keep moving before dusk.', 'No open fire casting on the upper terraces. We have enough molten slag in the Cleft below.'], quest: 'Carry a sealed warning over the pass to Winterwatch.' });
     clan(22, -34.5, 0, 8, 6, 1, 0x646068, 'gable', 0x44343a);
     clan(34, -34.5, 0, 7, 6, 2, 0x5c6068, 'hip', 0x34404e);
     clan(46, -34, -0.25, 7, 6, 1, 0x6a6260, 'flat', 0x4a4a54);
@@ -386,9 +386,9 @@ export default defineLocation({
         b.chest(-14, -6.6, 4, { y: 0.2, hidden: true });
       });
     });
-    npc(0, -59.5, 19.2, { name: 'Thane Durra Vhalgrim', role: 'ruler', race: 'durn', weapon: 'hammer', lines: ['I sit where my mothers sat. The seat is colder than the songs say.', 'The Crown of Vael wants tax on ore. The Chain wants to buy miners. I have one answer for both and it is heavy.', 'Under the Watcher\'s Spire lies a king who swore an oath to us and then did not die properly.', 'Open the lower forges and the hold is rich. Open them wrong and there is no hold.'], quest: 'Still the golems of the Underforge so the lower forges can be reclaimed.' });
-    npc(9, -54, 19.2, { name: 'Loremaster Ebbo', role: 'scribe', race: 'durn', lines: ['Every king has a statue. Count the statues. Count the kings in the book. Ask me why the numbers differ.', 'Old Vael borrowed our masons to raise its dome. It never paid for them, and then it fell. Coincidence, I\'m sure.', 'The Giant\'s Table was a treaty table. We have the minutes. They are very short.'] });
-    b.spot('lore', -12, -52, { title: 'Plinth of the Nameless King', text: 'The name has been chiselled off. Beneath, in small hasty letters: HE WENT UP TO THE SPIRE WITH HIS WHOLE HOST TO FIGHT THE COLD. THE COLD KEPT THEM.' }, 19.2);
+    npc(0, -59.5, 19.2, { name: 'Thane Durra Vhalgrim', role: 'ruler', race: 'durn', weapon: 'hammer', lines: ['I hold the high seat where my mothers sat before me, though the stone beneath this dais feels colder than our chronicles claim.', 'The Crown at Vael Auren demands higher tariffs on smelted ore, while the Chain brokers send buyers seeking cheap pit labor. My answer to both envoys weighs forty pounds of forged iron.', 'Beneath Watcher\'s Spire sits an ancient king who swore mutual defense with Korrhold and never kept the peace of his grave.', 'Reclaim the Underforge cleanly and every anvil in this hold rings rich again; break the seals carelessly and the red glow rises through our floors.'], quest: 'Still the golems of the Underforge so the lower forges can be reclaimed.' });
+    npc(9, -54, 19.2, { name: 'Loremaster Ebbo', role: 'scribe', race: 'durn', lines: ['Each sovereign of Korrhold receives a carved effigy upon this shelf. Count the stone figures, then count the names entered in our lineage ledger, and consider why one king lacks a face.', 'Old Vael Auren contracted our master masons to vault its great dome, defaulted on the final silver stipend, and collapsed within the decade.', 'The megalithic table to the south served as a formal treaty hall. Our archive preserves the full proceedings, brief though they are.'] });
+    b.spot('lore', -12, -52, { title: 'Plinth of the Nameless King', text: 'The royal name has been chiseled clean from the granite. Scratched below in hasty script: he marched up to the Spire with his entire host to battle the winter, and the winter kept them all.' }, 19.2);
     for (const s of [-1, 1]) {
       b.tower(s * 29, -52, { r: 3.2, h: 16, mat: 'stone', color: 0x62626c, top: 'spire', roofColor: 0x36404e, square: true, lit: 0xff8a40 });
       b.statue(s * 21, -46, 8, 'whitestone', 0, 'sword');
@@ -408,7 +408,7 @@ export default defineLocation({
     b.box('plank', 55, 20.6, -29.5, 9, 0.4, 4, { walk: true, solid: false });
     for (const x of [51, 55, 59]) for (const z of [-31, -28]) b.box('wood', x, 0, z, 0.3, 20.6, 0.3, { solid: false });
     b.chest(58.3, -30.5, 4, { y: 21, hidden: true });
-    b.spot('lore', 56, -28.5, { title: 'Frost-stiff journal', text: 'Saw it from up here: a light in the Spire, and the snow below it standing up in ranks. Going down to tell the Thane as soon as I can feel my feet.' }, 21);
+    b.spot('lore', 56, -28.5, { title: 'Frost stiff journal', text: 'Spotted from the ridge: a blue beacon burning inside the Spire while armed figures in the snowfield below formed into marching ranks. Descending to warn the Thane as soon as warmth returns to my heels.' }, 21);
     b.tent(53.8, -30,  Math.PI / 2, 0x5a4a3a, 0.6, false);
 
     // wildlife of the slopes

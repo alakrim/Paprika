@@ -47,7 +47,7 @@ export default defineCave({
     b.box('void', 0, 0, 54.2, 3, 3.6, 0.4);
     b.part('arch', 'stone', 0, -0.2, 40, 6.6, 4.8, 1, { color: STONE, solid: false });
     for (const s of [-1, 1]) { candles(s * 4.6, 51, 0, 7); b.statue(s * 4.8, 44, 2.8, 'stone', s < 0 ? Math.PI / 2 : -Math.PI / 2, 'robed'); }
-    b.lore(-3.4, 47, 'Cut by the door, in a hurry', 'IF THE LOW BELL HUMS THE VAULT IS OPEN. IF YOU CAN HEAR IT, IT IS NOT THE BELL THAT IS MOVING.');
+    b.lore(-3.4, 47, 'Cut by the door, in a hurry', 'When the low bell hums beneath the water, the vault lock has parted. If you hear the hum while standing dry, something inside is already moving.');
 
     // ---------------------------------------------------------------- the reliquary (set piece)
     for (const x of [-10, -4, 4, 10]) for (const z of [3, 12, 21]) column(x, z, x === 4 && z === 12 ? 1.2 : 5.4, x + z);
@@ -72,7 +72,7 @@ export default defineCave({
     for (let j = 0; j < 4; j++) { const x = -41 + j * 4.4; b.box('darkwood', x, 0, 21.8, 3.6, 2.6, 0.8, { color: 0x3a3028 }); for (let i = 0; i < 12; i++) b.sphere('bone', x - 1.3 + (i % 4) * 0.85, 0.55 + Math.floor(i / 4) * 0.8, 21.35, 0.23, { solid: false }); }
     for (let i = 0; i < 18; i++) b.sphere('bone', -41 + Math.sin(i * 2.1) * 1.4, 0.15 + (i % 3) * 0.2, 8 + Math.cos(i * 3.3) * 1.1, 0.22, { solid: false });
     candles(-30, 8, 0, 11); candles(-40, 16, 0, 8);
-    b.lore(-35, 19.6, 'Label on a small box', 'Brother Anselm, who objected. Sister Wen, who objected. The sexton, who only asked what was in the cellar.');
+    b.lore(-35, 19.6, 'Label on a small box', 'Brother Anselm, who spoke against sealing it. Sister Wen, who spoke against sealing it. And the sexton, who merely asked what rested in the cellar.');
     b.chest(-41.5, 20, 2);
     b.lair(-34, 13, 'skeleton', 4, { level: 10, radius: 5 });
 
@@ -91,15 +91,15 @@ export default defineCave({
     // ---------------------------------------------------------------- the Precentor's study
     b.table(-23, -30, 0.1); b.shelf(-27, -35, 0, true); b.shelf(-24.5, -35.4, 0, true); b.shelf(-18, -35, 0, true); b.bed(-27.5, -28, 0);
     candles(-22.6, -30, 0.82, 12);
-    b.spot('lore', -23.5, -28.6, { title: 'The Precentor\'s day book', text: 'We cannot burn it. We cannot bless it. The Chapter votes to keep it in the cellar and sing over it, day and night. I voted with them. I have been listening to what it sings back.' });
-    b.lore(-19, -28, 'A torn page', 'Ilsabet writes that the chapel in the Drown is safe for the child. I have written back that nothing over this water is safe. Tonight I open the sluice.');
+    b.spot('lore', -23.5, -28.6, { title: 'The Precentor\'s day book', text: 'We cannot burn it, nor can our prayers bless it. The Chapter voted to seal it in the cellar and sing unceasingly above the stone. I cast my ballot with them, until I began listening to the notes returning from below.' });
+    b.lore(-19, -28, 'A torn page', 'Ilsabet writes that the chapel in the fen lies safe for the child. I have sent word back that no timber above these waters stands safe, and tonight I draw open the sluice.');
     b.chest(-17.5, -26.5, 4, { hidden: true });
     b.lair(-22, -30, 'cultist', 3, { level: 11, radius: 4 });
 
     // ---------------------------------------------------------------- the sluice room
     for (const x of [19, 25]) { b.box('metal', x, 0, -35.2, 3.4, 3.6, 0.4, { color: 0x5a4a40 }); for (let y = 0.5; y < 3.4; y += 0.9) b.box('rust', x, y, -34.9, 3.6, 0.18, 0.12, { ghost: true }); b.part('ring', 'rust', x, 1.2, -33.9, 1.6, 0.8, 1.6, { pitch: Math.PI / 2, color: 0x8a5a3a, solid: false }); b.beam('water', [x + 1.4, 3, -34.8], [x + 1.6, 0, -34], 0.22, { color: 0x88c8c0 }); }
     candles(16.5, -26, 0, 10);
-    b.lore(22, -32, 'Scored into the great wheel', 'Turned as far as it goes. Do not turn it back. Do not let anyone kind turn it back.');
+    b.lore(22, -32, 'Scored into the great wheel', 'Turned to its iron stop. Leave the spokes locked, and let no merciful hand spin them back.');
     b.chest(27.5, -26, 3);
     b.lair(22, -29, 'rat', 5, { level: 9, radius: 5 });
 
@@ -119,13 +119,13 @@ export default defineCave({
     });
     for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU; b.beam('metal', [Math.sin(a) * 2, 0.2, -52 + Math.cos(a) * 2], [Math.sin(a) * 11, 2, -46 + Math.cos(a) * 11], 0.12, { color: DARK }); }
     glim(-7, -45); glim(7, -45, TEAL);
-    b.boss(0, -46, { name: 'The Choirmaster Below', body: 'troll', level: 16, scale: 2.2, color: 0x508878, drops: 'precentors-key', intro: 'It has been practising. It opens its mouth and you hear the whole choir.' });
+    b.boss(0, -46, { name: 'The Choirmaster Below', body: 'troll', level: 16, scale: 2.2, color: 0x508878, drops: 'precentors-key', intro: 'A hulking figure rises out of the flooded cellar, bronze chain dripping from its shoulders, and lets out a chord that shakes dust from the vault.' });
     b.chest(-8, -51, 5, { y: -0.75 });
 
     // ---------------------------------------------------------------- the secret: the cell that stayed dry
     b.bed(-51.5, -9.5, 0); b.table(-49, -5.8, 0); candles(-49, -5.8, 0.82, 8);
     b.sphere('bone', -51.5, 0.65, -10.2, 0.2, { solid: false });
     b.chest(-52.3, -6, 4, { hidden: true });
-    b.lore(-49, -9, 'A child\'s drawing and a note', 'A bell, a lady, a very tall man made of sticks in a wheat field. The note: She got out. I watched the boat. Let the rest drown.');
+    b.lore(-49, -9, 'A child\'s drawing and a note', 'Charcoal lines showing a bell, a tall woman, and a long legged scarecrow standing in wheat. Written underneath: she escaped in the skiff while I watched the reeds, so let the rest of us drown.');
   },
 });

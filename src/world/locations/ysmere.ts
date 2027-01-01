@@ -20,7 +20,7 @@ const POOLS: [number, number, number][] = [[-17, 10, 8.5], [17, 12, 7.5], [-4, 5
 
 export default defineLocation({
   id: 'ysmere',
-  tagline: 'Nothing here was cut. The sylfen remember exactly who says otherwise.',
+  tagline: 'No timber here has ever known a saw, and the sylfen keep tallies of every branch felled beyond the gate.',
   settlement: { faction: 'leaves', pop: 36, races: { sylfen: 9, fenling: 1 }, wealth: 4, yields: { herbs: 4, food: 3, wood: 1, cloth: 2 } },
 
   terrain(t) {
@@ -140,7 +140,7 @@ export default defineLocation({
     const upLand = spiral(M, mR0 + 3.5, Math.PI * 0.95, 7, 13, 1, 1.5);
     ringDeck(M, mR0 - 0.2, mR0 + 2.7, 13, [upLand, upLand + 0.35], 2);
     b.chest(...polar(M, upLand + 2.6, mR0 + 1.2), 4, { y: 13, hidden: true });
-    { const [x, z] = polar(M, upLand + 1.5, mR0 + 1.6); b.spot('lore', x, z, { title: 'Carved where only a climber would look', text: 'We planted the first seed over the thing under the hill, so that its roots would hold it. If the tree sickens, do not cure the tree. Go down.' }, 13); }
+    { const [x, z] = polar(M, upLand + 1.5, mR0 + 1.6); b.spot('lore', x, z, { title: 'Carved where only a climber would look', text: 'We planted the first sapling directly above the sleeper under the hill so its roots would bind the hollow shut. Should the canopy begin to wither, climb down into the earth instead of tending the bark.' }, 13); }
     { const [x, z] = polar(M, upLand + 3.6, mR0 + 1.6); b.part('tube', 'metal', x, 13.9, z, 0.5, 1.4, 0.5, { pitch: 1.0, color: 0xc0a860, solid: false }); b.box('wood', x, 13, z, 0.2, 1, 0.2, { solid: false }); lantern(x, 15.6, z, MOON); }
     for (const a of [0.2, 2.2, 4.3]) { const [x, z] = polar(M, a, mR1 - 0.7); lantern(x, 5.6, z, a === 2.2 ? ROSE : GOLDLAMP); }
     pod(...polar(M, Math.PI * 0.82, mR1 - 2.3), 7, Math.PI * 0.82 + Math.PI, 0x5a8050, 2, false);
@@ -209,8 +209,8 @@ export default defineLocation({
       b.light(0, 4.2, 1.4, MOON, 1.8, 18, { flicker: 0.04 });
       b.spot('work', 0, 1.4, { job: 'ruler' }, 0.65);
     });
-    npc(0, -8.6, 0.65, { name: 'Queen-of-Leaves Aelith Vaunmere', role: 'ruler', race: 'sylfen', weapon: 'staff', lines: ['You walk loudly. Humans do. It is not an insult; it is a measurement.', 'Greywick took forty-one trees from the old edge. We have counted the rings. All of the rings.', 'My mother forgave the durn once. She was young, and it was a small mountain.', 'The roots below are restless. My court pretends it is wind.'], quest: 'Something beneath the Mother Tree is eating her roots. Go into the Rootwarren and end it.' });
-    npc(-6, -6, 0, { name: 'Caeren Thistlewake', role: 'guard', race: 'sylfen', weapon: 'bow', lines: ['Keep your iron sheathed under the boughs.', 'The loggers light lamps at night now. They think we will not shoot what we can see. It is the other way round.', 'If you must go to Greywick, tell them the stump remembers.'], quest: 'Carry an arrow without a head to the foreman at Greywick. He will know what it means.' });
+    npc(0, -8.6, 0.65, { name: 'Queen of Leaves Aelith Vaunmere', role: 'ruler', race: 'sylfen', weapon: 'staff', lines: ['Your boots strike the moss heavily, as mortal travelers always do; I mention this as simple measurement rather than reproach.', 'Greywick felled forty one ancient oaks along our western border, and our elders have counted every ring on every stump left standing.', 'My mother pardoned the durn once in her youth, when their quarrying troubled only a small limestone hill.', 'The deep roots beneath the courtyard have grown restless all season, though my court prefers to blame the autumn wind.'], quest: 'Something gnaws at the Mother Tree\'s taproots far beneath the grove; descend into the Rootwarren and destroy it.' });
+    npc(-6, -6, 0, { name: 'Caeren Thistlewake', role: 'guard', race: 'sylfen', weapon: 'bow', lines: ['Keep every blade of wrought iron buckled inside its scabbard while you walk beneath these boughs.', 'The timber crews at Greywick burn pitch lamps all night now, believing our arrows only fly in darkness, when the truth is the opposite.', 'If your road takes you east to Greywick, remind their foreman that every oak stump remembers the axe that felled it.'], quest: 'Carry an unheaded ash arrow to the logging foreman at Greywick so he understands the truce has run thin.' });
     spot('guard', 6, -6, 0);
     spot('pray', -2, -5, 0); spot('pray', 2, -5, 0);
     b.bench(-6.5, -2, 2.6); b.bench(6.5, -2, -2.6);
@@ -230,7 +230,7 @@ export default defineLocation({
     for (const [x, z] of [[2.6, 63.4], [1, 61.4], [-0.6, 59.8], [-2.4, 58.4]] as const) b.cyl('stone', x, -1.6, z, 0.75, 1.65, { walk: true, color: 0x8a9488 });
     b.tree('willow', -5.4, 55.8, 0.7);
     b.chest(-3.8, 57.2, 3, { hidden: true });
-    b.lore(-2.8, 56, 'A lantern that will not go out', 'For Ilsabet of Merrowby, who came to sing and stayed one summer. She was not slow to be forgiven, because there was nothing to forgive. — A.');
+    b.lore(-2.8, 56, 'A lantern that will not go out', 'For Ilsabet of Merrowby, who came to sing beneath the elms and lingered through one bright summer. No pardon was ever required where no wrong was given. Signed, A.');
 
     // fireflies over the water and the roots
     for (const [fx, fz, r, n, col] of [[-17, 10, 9, 22, TEAL], [17, 12, 8, 20, GOLDLAMP], [-4, 56, 9, 18, ROSE], [56, -48, 10, 16, TEAL], [0, -8, 7, 16, MOON], [-64, 34, 12, 14, MOON]] as const)
@@ -260,7 +260,7 @@ export default defineLocation({
       b.light(3, 1.5, 0, MOON, 1.3, 16, { flicker: 0.02 });
       for (const a of [3.9, 5.2, 0.9, 2.2]) { b.tree('birch', Math.sin(a) * 19, Math.cos(a) * 19, 1.2); }
     });
-    npc(-60, 37, -1.6, { name: 'Ithrel the Unhurried', role: 'singer', race: 'sylfen', lines: ['The song has nine hundred verses. Sit. We are on forty.', 'Verse twelve is about a drowned bell in the fen. It rings for whoever is next.', 'In Old Vael one street is still swept. Ask who by. Then do not ask again.', 'The white trees west of the river hide a perfectly round pool. It hides you too, if you let it.'] });
+    npc(-60, 37, -1.6, { name: 'Ithrel the Unhurried', role: 'singer', race: 'sylfen', lines: ['The lay of the canopy runs nine hundred stanzas long, so rest upon the moss while I sing the fortieth.', 'In the twelfth stanza a bronze bell tolls beneath the black fen whenever another traveler fails to heed the warning reeds.', 'Along one deserted lane in Old Vael the flagstones remain swept clean of ash, though no mortal sweeper stays behind after dusk.', 'Beyond the white birches west of the river lies a round spring that hides whoever steps into its waters.'] });
 
     // ================================================================ east: gate, landing, market, inn
     // living gate where the Lethe roads arrive
@@ -275,21 +275,21 @@ export default defineLocation({
       }
       b.spot('gate', 0, 4); b.spot('guard', -3, 2); b.spot('guard', 3, 2);
     });
-    npc(80, 30, 0, { name: 'Warden Oleth', role: 'guard', race: 'sylfen', weapon: 'spear', lines: ['State your name. State it once. We remember.', 'The road behind you goes to Merrowby. Their scarecrow turned to face us this spring.', 'No axes past the gate. That one is not a jest.'] });
+    npc(80, 30, 0, { name: 'Warden Oleth', role: 'guard', race: 'sylfen', weapon: 'spear', lines: ['Declare your name once at the threshold, for the bark keepers remember every traveler who crosses.', 'That cart track behind you leads straight toward Merrowby, where their field scarecrow turned its head north toward our eaves this spring.', 'Leave every felling axe outside the gate arch, because that prohibition is enforced with yew bows.'] });
     b.shrine(72, 36, 'Ysmere, at the Living Gate');
     b.stall(56, 14, -0.3, 0x3a7a5a, 'potion'); b.stall(61, 12, -0.1, 0x7a4a8a, 'cloth'); b.stall(67, 14, 0.2, 0x8a7a30, 'food'); b.stall(70, 20, -Math.PI / 2, 0x3a5a8a, 'cloth');
     b.stall(53, 27, Math.PI - 0.3, 0x8a4a5a, 'food'); b.stall(59, 31, Math.PI, 0x4a7a48, 'potion'); b.stall(66, 30, Math.PI + 0.3, 0x6a6a7a, 'metal'); b.stall(50, 10, 0.6, 0x5a8a7a, 'food');
     b.fountain(61, 22, 0.7, 'whitestone');
     for (const [x, z] of [[55, 20], [68, 24], [44, 18], [26, 24], [-10, 30], [-33, 30], [52, -15], [-20, -38], [22, -33], [78, 22]] as const) { const y = b.g(x, z); b.beam('bark', [x, y, z], [x + 0.3, y + 2.6, z], 0.22, { color: BARK }); b.beam('bark', [x + 0.3, y + 2.6, z], [x + 1.1, y + 3.1, z], 0.13, { color: BARK }); lantern(x + 1.1, y + 2.2, z, z < 0 ? TEAL : GOLDLAMP); }
-    npc(63, 17, 0, { name: 'Sefwyn Dewmantle', role: 'merchant', race: 'sylfen', lines: ['Moonpetal, mirror-thread, honey from bees that have never seen an axe.', 'The durn at Korrhold will pay double for healing moss. Do not tell them it grows on anything.', 'The hermit by the high falls buys my salt. He says the water there has a back to it.'], shop: 'magic' });
-    npc(56, 29, 0, { name: 'Nib', role: 'porter', race: 'fenling', lines: ['I came up the river in a basket. They let me stay. They are still deciding.', 'At Hollowmere they eat eels every day! Here they talk to fish and then feel strange about eating.', 'Pssst. Stepping stones. South pool. You did not hear it from a Nib.'] });
+    npc(63, 17, 0, { name: 'Sefwyn Dewmantle', role: 'merchant', race: 'sylfen', lines: ['Fresh moonpetal, silver mirror thread, and comb honey gathered by wild bees that have never heard an iron saw.', 'Durn apothecaries down in Korrhold pay double coin for dried healing moss, provided nobody mentions what it roots upon.', 'The stone hermit living beside the high falls buys my coarse salt every month, claiming the basin water flows backward after moonrise.'], shop: 'magic' });
+    npc(56, 29, 0, { name: 'Nib', role: 'porter', race: 'fenling', lines: ['I floated up the Lethe in a reed basket when I was small, and the elders here are still mulling over whether to keep me on.', 'Back in Hollowmere we fry spotted eels every evening, whereas here folks hold polite conversations with the trout and feel awkward about supper.', 'Keep your boots dry on the southern stepping stones across the pool, though you didn\'t hear the shortcut from me.'] });
     // the Hollow Cup
     b.house({ x: 48, z: 37, yaw: Math.PI - 0.25, w: 11, d: 8, floors: 2, wall: 'bark', wallColor: 0x6a5038, roof: 'dome', roofMat: 'leaf', roofColor: 0x4a7a50, roofH: 5, use: 'tavern', sign: 0x9ac8a0, base: 'stone', frame: 'darkwood' });
-    npc(45, 29, 0, { name: 'Maelis Hollowcup', role: 'innkeeper', race: 'sylfen', lines: ['Mead takes nine years. You may wait, or have water.', 'A logger from Greywick drinks here on quiet nights. Nobody has told the Warden. Nobody will.', 'The woman in the mushroom garden far south is my aunt. We do not discuss it.'], shop: 'general' });
+    npc(45, 29, 0, { name: 'Maelis Hollowcup', role: 'innkeeper', race: 'sylfen', lines: ['Heather mead needs nine slow autumns in the cask to clear properly, so take cool spring water unless you plan on lingering a decade.', 'A timber cutter from Greywick slips in for a quiet pint after sundown now and then, and nobody here reports his boots to the Warden.', 'That herbalist living down by the southern bog mushrooms is indeed my aunt Morwen, though polite guests avoid bringing up her stews at the bar.'], shop: 'general' });
     // silverwright and healer by the north road
     b.house({ x: 60, z: -20, yaw: -Math.PI / 2, w: 8, d: 6.5, wall: 'whitestone', roof: 'cone', roofMat: 'moss', roofColor: 0x5a8050, use: 'smith', frame: 'wood', chimney: true });
     b.house({ x: 59, z: -33, yaw: -1.2, w: 7, d: 6, wall: 'bark', wallColor: 0x74583c, roof: 'dome', roofMat: 'leaf', roofColor: 0x6a8a58, use: 'alchemist', sign: 0xe890b0 });
-    npc(54, -22, 0, { name: 'Faelar Quietanvil', role: 'smith', race: 'sylfen', lines: ['Silver, not iron. Iron is a rude metal.', 'A leaf-blade is grown in a mould for a year. Do not hit rocks with it.', 'Something in the Rootwarren wears armour now. It was mine. I would like to know how.'], shop: 'smith' });
+    npc(54, -22, 0, { name: 'Faelar Quietanvil', role: 'smith', race: 'sylfen', lines: ['I hammer silver and star bronze at this forge, never crude pig iron.', 'A sylfen leaf blade grows inside a clay mould for a full year, so please do not test its edge against granite boulders.', 'Something crawling through the Rootwarren wears a mail coat stamped with my mark, and I should very much like to learn how it reached the caves.'], shop: 'smith' });
     // root-cottages on the ground, tucked between paths
     const cottage = (x: number, z: number, yaw: number, w: number, roof: number) =>
       b.house({ x, z, yaw, w, d: w - 1, wall: 'bark', wallColor: 0x74583c, roof: 'dome', roofMat: 'moss', roofColor: roof, roofH: 3.4, use: 'home', base: 'stone', frame: 'darkwood', chimney: false, lit: 0xffd090 });
@@ -299,7 +299,7 @@ export default defineLocation({
     for (const [x, z] of [[-40, -44], [-46, -30]] as const) b.crops(x, z, 8, 5, 0.4, 'cabbage');
     b.crops(44, 58, 8, 6, -0.3, 'vines');
     spot('work', -44, -26, 0, { job: 'herder' }); spot('work', 40, 50, 0, { job: 'herder' });
-    npc(-45, -33, 0, { name: 'Old Perpetua Vell', role: 'farmer', race: 'sylfen', lines: ['I have been weeding this bed since before your capital had walls.', 'When Old Vael fell, its people ran here. We let them wait at the edge until they stopped.', 'Spiders came up under my cabbages. Big as hounds. The cabbages are fine.'] });
+    npc(-45, -33, 0, { name: 'Old Perpetua Vell', role: 'farmer', race: 'sylfen', lines: ['I\'ve been pulling chickweed out of this kitchen bed since long before your capital raised its stone walls.', 'When Old Vael burned, half its folk came running up our track, so we let them camp beside the border oaks until their panic settled.', 'Cellar spiders the size of hunting hounds crawled up between my cabbage rows last week, though they didn\'t touch a single green leaf.'] });
 
     // ================================================================ the Rootwarren mouth
     b.at(-26, -45.5, 0, () => {
@@ -320,7 +320,7 @@ export default defineLocation({
     });
     b.door(-26, -47.8, 'rootwarren', 'Descend into the Rootwarren', 0);
     b.arrive(-26, -43.8, 'rootwarren', 0);
-    b.spot('lore', -20.5, -43, { title: 'A child\'s ribbon tied to a root', text: 'DO NOT GO DOWN WHEN THE ROOTS HUM. Below this in another hand: they are humming.' });
+    b.spot('lore', -20.5, -43, { title: 'A child\'s ribbon tied to a root', text: 'Stay above ground whenever the roots hum, warns the tidy ink; beneath it, a hasty charcoal hand has scribbled that they are humming tonight.' });
 
     // ================================================================ secrets in the wild edges
     // the grave of the forty-second tree: a felled giant, and what the sylfen left beside it
@@ -331,7 +331,7 @@ export default defineLocation({
       b.box('metal', -1, 1.9, 0.5, 0.7, 0.45, 0.12, { roll: 0.5, color: 0x8a5a40, solid: false });
       b.beam('wood', [-1, 1.9, 0.5], [-2.1, 2.9, 0.9], 0.14);
       for (let i = 0; i < 9; i++) b.grave(-7 + (i % 5) * 1.6, 4 + Math.floor(i / 5) * 2, 0.2);
-      b.lore(1.5, 5, 'Arrow-scratched on the stump', 'He was nine hundred years old. They made a table of him for a tax man in the capital. The table is in Vael Auren. We know which room.');
+      b.lore(1.5, 5, 'Carved by arrow on the stump', 'This oak stood for nine centuries until timbermen cut a council table from his heartwood for a tax magistrate in Vael Auren, and the forest still remembers which chamber holds him.');
       b.chest(19, -3.4, 3, { hidden: true });
       lantern(0, 4.4, 2.5, MOON);
     });
@@ -341,7 +341,7 @@ export default defineLocation({
       b.statue(0, -2, 3, 'whitestone', 0, 'robed');
       b.grave(0, 1.2); b.chest(2.2, -1.5, 4, { hidden: true });
       for (const [x, z] of [[-1.5, 0], [1.2, 1.5], [-2.5, -2]] as const) b.shroom(x, z, 0.6, MOON);
-      b.lore(-1, 2, 'A grave in a birch ring', 'Tobin Reeve, woodcutter. Put down his axe at thirty and picked up a lute. Forgiven at seventy-eight, three days after he died.');
+      b.lore(-1, 2, 'A grave in a birch ring', 'Tobin Reeve, woodcutter, who laid down his felling axe at thirty winters and took up a cedar lute instead. Formally pardoned by the court at seventy eight, three days after his passing.');
     });
 
     // ================================================================ the undergrowth and the Lethe landing

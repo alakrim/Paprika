@@ -146,7 +146,7 @@ export const ARTS_LIST: Art[] = [
     for (const b of mine) b.target = o === c.t ? null : o; for (const b of theirs) b.target = a;
     if (A.foe(c, o)) { o.stun = Math.max(o.stun, 1); o.yaw += Math.PI; } else o.rally = Math.max(o.rally, 4);
   }),
-  on('a_sides', 'yoke', 2, '⋈', 'Both Sides', 11, 16, 'hit', 6, 'attack', 'One blow from in front and one from behind, at the same instant. If your partner is absent the Yoke teaches you to be rude about it and pretend.', (c, A) => {
+  on('a_sides', 'yoke', 2, '⋈', 'Both Sides', 11, 16, 'hit', 6, 'attack', 'One blow from in front and one from behind, at the same instant. If you fight alone, you strike twice yourself from opposite angles.', (c, A) => {
     const g = A.g, a = c.a, t = c.t ?? A.foes(c, c.a.x + c.fx * 3, c.a.z + c.fz * 3, 4)[0]; if (!t || hypot2(t.x - a.x, t.z - a.z) > 9) return;
     const o = A.allies(c, t.x, t.z, 9)[0], dx = t.x - a.x, dz = t.z - a.z, d = hypot2(dx, dz) || 1, bx = t.x + (dx / d) * 1.4, bz = t.z + (dz / d) * 1.4;
     if (o && !o.downed) { g.fx.dust(o.x, o.y, o.z, 6); g.place(o, bx, bz); o.yaw = Math.atan2(t.x - o.x, t.z - o.z); o.play('attack', 0.5, 1); }
@@ -163,42 +163,42 @@ export const ARTS_LIST: Art[] = [
   off('a_widow', 'yoke', 2, '‡', 'Widow\'s Count', 'You count for two whether or not there are two. Harder blows, stouter heart.', { dmg: 0.04, hp: 5 }),
 
   // ------------------------------------------------------------------ the Low School
-  on('a_boar', 'low', 1, '➤', 'Boar\'s Lesson', 10, 18, 'hit', 10, 'attack', 'Put your head down and go. Through people, and through a fair amount of wall.', (c, A) => {
+  on('a_boar', 'low', 1, '➤', 'Boar\'s Lesson', 10, 18, 'hit', 10, 'attack', 'Put your head down and charge straight through enemies and light walls.', (c, A) => {
     const g = A.g, a = c.a, len = 7 + c.rk, x0 = a.x, z0 = a.z, seen = new Set<Actor>(); let gone = 0, beat = 0; g.audio.sfx('roar', a.x, a.z); if (c.me) { g.iframes = Math.max(g.iframes, 0.3); g.dash(c.fx, c.fz, len / 0.4, 0.4); }
     A.add({ t: 0.45, tick: (dt) => { if (!c.me) { gone += (len / 0.4) * dt; if (gone <= len) g.place(a, x0 + c.fx * gone, z0 + c.fz * gone); } for (const b of A.foes(c, a.x + c.fx * 0.8, a.z + c.fz * 0.8, 1.8)) if (!seen.has(b)) { seen.add(b); A.hit(c, b, 34 * c.p, { poise: 90, push: 17, lift: 4, dx: c.fx + c.fz * rnd(-0.4, 0.4), dz: c.fz - c.fx * rnd(-0.4, 0.4) }); } if ((beat -= dt) <= 0) { beat = 0.08; g.fx.dust(a.x, a.y, a.z, 6, 0.35); if (g.realm === g.over) g.ruin.blast(a.x + c.fx, a.y + 0.9, a.z + c.fz, 1.3, 60, 0); } }, end: () => { g.fx.quake(0.2, a.x, a.z); g.audio.sfx('slam', a.x, a.z); } });
   }),
-  on('a_wolf', 'low', 2, '∧', 'Wolf Ring', 22, 18, 'area', 11, 'cheer', 'The sound a pack makes when it has already decided. The faint of heart run. Your own side stands taller.', (c, A) => {
+  on('a_wolf', 'low', 2, '∧', 'Wolf Ring', 22, 18, 'area', 11, 'cheer', 'The sound a pack makes when it closes in. The faint of heart run, and your own side rallies.', (c, A) => {
     const g = A.g, a = c.a; g.audio.sfx('growl', a.x, a.z); g.audio.sfx('horn', a.x, a.z); for (let i = 0; i < 3; i++) A.after(i * 0.15, () => g.fx.ring(a.x, a.y + 0.5, a.z, 1, 12, 0.7, 0xc89858, 0.25));
     for (const b of A.foes(c, a.x, a.z, 12)) { const nerve = b.mind ? b.mind.brave : Math.min(0.9, 0.2 + b.sp.poise / 90); b.slow = Math.max(b.slow, 2); if (big(b) || nerve > 0.45 + c.rk * 0.12) continue; const dx = b.x - a.x, dz = b.z - a.z, d = hypot2(dx, dz) || 1; b.target = null; b.alert = 0; b.provoked.delete(a.id); b.calm = Math.max(b.calm, c.me ? 7 : 0); b.task = { kind: 'flee', x: b.x + (dx / d) * 26, z: b.z + (dz / d) * 26, t: 0, dur: 9, stage: 0 }; b.route = null; if (b.mind) b.say('No.', 2); }
     for (const b of A.allies(c, a.x, a.z, 12)) b.rally = Math.max(b.rally, 6 + c.rk * 2); if (!c.me) a.rally = Math.max(a.rally, 5);
   }),
-  on('a_bear', 'low', 3, '▼', 'Bear Down', 13, 22, 'hit', 11, 'attack', 'All of you, from above. The ground keeps a note of it.', (c, A) => {
+  on('a_bear', 'low', 3, '▼', 'Bear Down', 13, 22, 'hit', 11, 'attack', 'Leap and drop with your full weight. The impact shakes everyone nearby.', (c, A) => {
     const g = A.g, a = c.a, R = g.realm, x = c.t ? c.t.x : c.x, z = c.t ? c.t.z : c.z, dx = x - a.x, dz = z - a.z, d = Math.min(11, hypot2(dx, dz)), l = hypot2(dx, dz) || 1, lx = a.x + (dx / l) * d, lz = a.z + (dz / l) * d;
     g.audio.sfx('roar', a.x, a.z); g.fx.ring(lx, R.h(lx, lz) + 0.15, lz, 3.5, 0.6, 0.5, 0xc89858, 0.3, true); a.vy = 8; a.air = 0.1; if (c.me) { g.iframes = Math.max(g.iframes, 0.5); g.dash(dx / l, dz / l, d / 0.5, 0.5); }
     A.after(0.52, () => { if (!a.alive) return; if (!c.me) g.place(a, lx, lz); g.combat.slam(a, a.x, R.h(a.x, a.z), a.z, 3.8, 44 * c.p, 4, { crater: R === g.over ? 1.6 : 0, push: 13 }); g.audio.sfx('quake', a.x, a.z); g.fx.quake(0.5, a.x, a.z); });
   }),
-  off('a_deer', 'low', 1, '¤', 'Deer\'s Ear', 'You hear the grass move. Quicker on your feet, and you find the soft place.', { speed: 0.035, crit: 0.03 }),
-  off('a_ox', 'low', 2, '∎', 'Ox Neck', 'Thick where it matters. More to get through.', { hp: 14, stam: 8 }),
+  off('a_deer', 'low', 1, '¤', 'Deer\'s Ear', 'You hear the grass move. Quicker on your feet, and sharper at finding openings.', { speed: 0.035, crit: 0.03 }),
+  off('a_ox', 'low', 2, '∎', 'Ox Neck', 'Thick where it matters, with stamina to stay standing.', { hp: 14, stam: 8 }),
 
   // ------------------------------------------------------------------ the Honest Tariff
-  on('a_paid', 'tar', 1, '¢', 'Paid in Full', 10, 12, 'hit', 4, 'attack', 'Spend up to ten coin into one blow. The coin goes somewhere. The blow goes where you put it.', (c, A) => {
+  on('a_paid', 'tar', 1, '¢', 'Paid in Full', 10, 12, 'hit', 4, 'attack', 'Put up to ten coin behind one strike for heavier impact and stagger.', (c, A) => {
     const g = A.g, a = c.a, t = c.t ?? A.foes(c, a.x + c.fx * 2, a.z + c.fz * 2, 3)[0]; if (!t || hypot2(t.x - a.x, t.z - a.z) > 5) return;
     const purse = c.me ? g.hero.gold : a.mind?.gold ?? 0, n = Math.floor(Math.min(10, purse)); if (c.me) g.hero.gold -= n; else if (a.mind) a.mind.gold -= n * 0.5;
     A.after(0.12, () => { A.hit(c, t, (24 + n * 4.5) * c.p, { poise: 30 + n * 8, push: 4 + n, crit: n >= 10 }); g.fx.sparks(t.x, t.y + 1.2, t.z, 4 + n * 3, 0xffd050, 6); g.audio.sfx('coin', t.x, t.z); g.audio.sfx('hitbig', t.x, t.z); });
   }),
-  on('a_buy', 'tar', 2, '₵', 'Buy Off', 18, 8, 'hit', 12, 'cast', 'Everyone has a rate. Meet it and they go home. Not beasts, not the dead, and not the truly devout.', (c, A) => {
+  on('a_buy', 'tar', 2, '₵', 'Buy Off', 18, 8, 'hit', 12, 'cast', 'Everyone has a rate. Meet it and they walk away. Does not work on beasts, the dead, or fanatics.', (c, A) => {
     const g = A.g, a = c.a, t = c.t ?? A.foes(c, c.x, c.z, 5)[0]; if (!t) return;
     const price = Math.round(8 + t.level * 3), purse = c.me ? g.hero.gold : a.mind?.gold ?? 0;
     if (!t.sp.human || big(t) || t.faction === 'undead' || (t.mind?.piety ?? 0) > 0.85 || purse < price) { t.say(purse < price ? 'With what.' : 'Not for that.', 2.5); g.audio.sfx('no'); return; }
     if (c.me) g.hero.gold -= price; else if (a.mind) a.mind.gold -= price; if (t.mind) { t.mind.gold += price; t.mind.opinion = c.me ? clamp(t.mind.opinion + 6, -100, 100) : t.mind.opinion; }
     t.provoked.clear(); t.target = null; t.alert = 0; t.calm = 40; t.lastHit = null; t.task = { kind: 'flee', x: t.x + (t.x - a.x) * 2, z: t.z + (t.z - a.z) * 2, t: 0, dur: 10, stage: 0 }; t.route = null; t.say('Done.', 2.5); g.audio.sfx('coin', t.x, t.z); g.fx.sparks(t.x, t.y + 1.2, t.z, 14, 0xffd050, 3);
   }),
-  on('a_shoulder', 'tar', 1, '◣', 'Shoulder Through', 9, 16, 'area', 4, 'attack', 'Not elegant. Clears a doorway, a bridge or a queue.', (c, A) => {
+  on('a_shoulder', 'tar', 1, '◣', 'Shoulder Through', 9, 16, 'area', 4, 'attack', 'Direct and heavy. Clears a doorway, a bridge, or a crowd.', (c, A) => {
     const g = A.g, a = c.a; if (c.me) g.dash(c.fx, c.fz, 14, 0.18);
     A.after(0.14, () => { const x = a.x + c.fx * 1.8, z = a.z + c.fz * 1.8; for (const b of A.foes(c, x, z, 2.8)) A.hit(c, b, 17 * c.p, { poise: 75, push: 22, lift: 3, dx: c.fx, dz: c.fz }); if (g.realm === g.over) g.ruin.blast(x, a.y + 1, z, 1.5, 40, 0); g.fx.dust(x, a.y, z, 16, 0.4, 5); g.audio.sfx('slam', x, z); g.fx.quake(0.2, x, z); });
   }),
-  off('a_hazard', 'tar', 2, '⁂', 'Hazard Pay', 'You are paid for what you put down. Coin from the fallen, and a nose for more.', { luck: 0.05 }),
-  off('a_fine', 'tar', 3, '§', 'Fine Print', 'You read everything, including armour. Less gets through, and you notice the gap in theirs.', { armor: 3, crit: 0.02 }),
+  off('a_hazard', 'tar', 2, '⁂', 'Hazard Pay', 'You are paid for what you put down, with sharper eyes for loose coin.', { luck: 0.05 }),
+  off('a_fine', 'tar', 3, '§', 'Fine Print', 'You read everything, including armour. Less gets through, and you notice gaps in theirs.', { armor: 3, crit: 0.02 }),
 ];
 export const ART = Object.fromEntries(ARTS_LIST.map((a) => [a.id, a])) as Record<string, Art>;
 export const artsOf = (sid: Sid) => ARTS_LIST.filter((a) => a.sid === sid);

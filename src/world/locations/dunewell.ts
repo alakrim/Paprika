@@ -9,7 +9,7 @@ const MUD = [0xb8895a, 0xc89a68, 0xa87a50, 0xd0a878];
 
 export default defineLocation({
   id: 'dunewell',
-  tagline: 'Water here is free. It is the only rule, and it is enforced.',
+  tagline: 'A cobalt spring bordered by mud brick domes where an ancient waterwheel turns without pause.',
   settlement: { faction: 'free', pop: 12, races: { human: 5, fenling: 2, ashen: 2, gorrak: 2, sylfen: 1 }, wealth: 2, yields: { food: 2, herbs: 2, cloth: 1 } },
 
   terrain(t) {
@@ -47,7 +47,7 @@ export default defineLocation({
       b.beam('water', [R - 0.5, 10, 0], [R + 20, 1.6, 0], 0.7, { thick2: 0.2, ghost: true, color: 0x6ac0d0 });
       b.box('marble', R + 21.5, -0.2, 0, 4, 0.7, 3, { color: 0xc8b898 }); b.box('water', R + 21.5, 0.45, 0, 3.4, 0.12, 2.4, { ghost: true, color: 0x2a7a88 });
     }, 0);
-    b.lore(WX + 4, WZ - 3, 'On the axle pier', 'Glyphs still cold to the touch. A traveller has pencilled a guess: "Turn until the sleeper drinks." Another: "Or: turn so it never has to."');
+    b.lore(WX + 4, WZ - 3, 'On the axle pier', 'Stone glyphs chilled beneath the desert sun. One traveler has penciled a translation: turn until the sleeper drinks, while another hand added below: or turn lest it ever wake thirsty.');
 
     // ================================================================ mud-brick homes, each with its own shape
     const house = (x: number, z: number, w: number, d: number, col: number, o: { yaw?: number; floors?: number; use?: 'home' | 'tavern' | 'smith' | 'alchemist' | 'shop'; roof?: 'dome' | 'flat'; rc?: number; sign?: number } = {}) => {
@@ -112,10 +112,10 @@ export default defineLocation({
     b.spot('work', -27, 26, { job: 'herder' });
     b.grove(['cactus'], -38, -38, 6, 5); b.grove(['cactus', 'dead'], 38, 34, 6, 6); b.grove(['palm'], 14, -40, 4, 4, 0.9, 1.2);
 
-    b.npc(-19, -20, { name: 'Zerrin of the Cups', role: 'innkeeper', race: 'ashen', shop: 'general', lines: ['Drink first. Then tell me who you are.', 'A man with a whip once tried to sell my water. The pool has him now.', 'North is Ushkar. I left by the drains. Do not go by the drains, go by the gate, coming out smells better.'] });
-    b.npc(-19, 10, { name: 'Doctor Femi', role: 'alchemist', shop: 'alchemist', lines: ['Cactus milk, scorpion salt, a little prayer. Mostly the salt.', 'Something glints at the foot of the drowned stair. My lungs are not up to it.', 'East of the red canyons there is a mesa with rings of brass. They move when no one winds them.'], quest: 'Bring water from the drowned stair, three fathoms down.' });
-    b.npc(9, -12, { name: 'Wheelwarden Hama', role: 'artisan', lines: ['I grease it. I do not turn it. Important difference.', 'My grandmother greased it. Her grandmother greased it. It was old then.', 'Some nights it turns the other way for one breath. I go indoors.'] });
-    b.npc(26, 25, { name: 'Scar-backed Iru', role: 'guard', race: 'gorrak', weapon: 'spear', lines: ['Anyone who comes in without a chain leaves without one.', 'The horned camp lies west across the sand. Tell them Iru still breathes.'] });
+    b.npc(-19, -20, { name: 'Zerrin of the Cups', role: 'innkeeper', race: 'ashen', shop: 'general', lines: ['Draw a full cup first, then state your business at my counter.', 'A slaver rode in with a bullwhip once and tried to padlock the well bucket. The pool settled that argument before sundown.', 'Ushkar lies north across the sand. I slipped out through the cistern drains years ago, though any traveler with sense takes the caravan gate instead.'] });
+    b.npc(-19, 10, { name: 'Doctor Femi', role: 'alchemist', shop: 'alchemist', lines: ['Cactus milk, scorpion salt, and a measured bitter root simmered down to clear syrup.', 'Something bright glints at the foot of the submerged steps in the pool, though my breath fails before I reach the bottom.', 'East beyond the red canyons rises a mesa ringed with brass tracks that rotate on their own schedule without weights or wind.'], quest: 'Bring water from the drowned stair, three fathoms down.' });
+    b.npc(9, -12, { name: 'Wheelwarden Hama', role: 'artisan', lines: ['I pack the axle bearings with mutton tallow and replace split paddles. Nobody here touches the brake lever.', 'My grandmother greased this same oak hub, and her grandmother did the same before her, when the piers were already old.', 'On rare still nights the rim shudders backward for a single stroke. Whenever that happens, I latch my shutters and wait for morning.'] });
+    b.npc(26, 25, { name: 'Scarback Iru', role: 'guard', race: 'gorrak', weapon: 'spear', lines: ['Anyone entering this oasis without chains walks out free as well.', 'The horned camp lies west across the dunes. Carry word that Iru still holds the gate.'] });
     b.spot('guard', -20, -38); b.spot('guard', 26, 25); b.spot('patrol', -18, 0); b.spot('patrol', 14, 22); b.spot('patrol', 8, -18);
     b.lair(40, -34, 'scorpion', 3, { level: 5 });
     b.chest(40, -36, 2, { hidden: true });

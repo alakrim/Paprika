@@ -9,7 +9,7 @@ const LOG = 0x7a5432, CUT = 0xc89a64, CROWN = 0x8a2f2a;
 
 export default defineLocation({
   id: 'greywick',
-  tagline: 'Sawdust in the bread, arrows in the fence posts.',
+  tagline: 'Timber mills and sawdust streets pressed tight against the dark edge of the old forest.',
   settlement: { faction: 'crown', pop: 14, races: { human: 8, durn: 1, fenling: 1 }, wealth: 2, yields: { wood: 5, food: 1 } },
 
   terrain(t) {
@@ -62,8 +62,8 @@ export default defineLocation({
     // stall frames sit at stump height
     b.table(-4, 3.5, 0.4, 1.4); b.table(-9, 2.5, -0.5, 1.4);
     b.spot('sit', -4, 4.4, {}, 1.4); b.spot('sit', -9, 3.4, {}, 1.4);
-    b.lore(-4.6, 4.8, 'Brass plate on the stump', 'HERE FELL THE FIRST. 612 rings, counted by Edda Sorrel, who was asked to stop counting. From this wood: the mill, the gate, and a table for the Crown.');
-    npc(-7.5, 5, { name: 'Foreman Garrick Thorne', role: 'ruler', race: 'human', lines: ['The Crown wants two hundred beams by frostfall. The Crown does not come out here at night.', 'We never cut past the white stakes. We moved the stakes, that is different.', 'Lost a team of oxen on the Ysmere road. Found the yoke. Folded.', 'If one of them hands you an arrow with no head on it, bring it to me and nobody else.'], quest: 'Find out who has been moving the boundary stakes deeper into the old wood.' });
+    b.lore(-4.6, 4.8, 'Brass plate on the stump', 'Here fell the first giant oak. Six hundred and twelve growth rings counted by Edda Sorrel before the aldermen ordered her to stop. Its heartwood raised the mill, the town gate, and a council table for the Crown.');
+    npc(-7.5, 5, { name: 'Foreman Garrick Thorne', role: 'ruler', race: 'human', lines: ['The Crown demands two hundred squared beams before frostfall, yet the Crown never sends its clerks out past these stakes after dusk.', 'Our logging crews swore never to fell past the white boundary stakes. Shifting those stakes fifty paces deeper into the moss does not break the letter of the charter.', 'We lost a full yoke of draft oxen on the Ysmere trail last Tuesday. Found the oak yoke folded clean in two beside the ruts.', 'If one of the forest folk leaves a headless shaft across your saddle, bring that arrow straight to my hall and speak of it to nobody else.'], quest: 'Find out who has been moving the boundary stakes deeper into the old wood.' });
     for (const [x, z] of [[-13.5, 8], [2.6, -3.5], [-13, -6], [1, 8]] as const) b.lamp(x, z, 0xffa850, 3.4);
     for (const [x, z] of [[9, 12], [-7, 24], [2, 33], [22, 2], [-16, 11]] as const) b.torch(x, z, 2);
 
@@ -124,22 +124,22 @@ export default defineLocation({
       log(4, 4, 0.6, 6.6, 4.2, 3.2, 0.5, false);
       b.cloth(0, 9.6, 0.4, 1, 1.8, CROWN);
     });
-    npc(16, 9, { name: 'Ysa Kettleby', role: 'lumberjack', race: 'human', lines: ['Mind the blade. Mind the flume. Mind your own business, mostly.', 'We float the big ones down. Sometimes something rides them.', 'My gran said the durn of Korrhold buy seasoned oak for their lifts. Pay in iron. Heavy to carry home.'] });
+    npc(16, 9, { name: 'Ysa Kettleby', role: 'lumberjack', race: 'human', lines: ['Watch your footing around the saw blade and stay clear of the wet flume chute.', 'We float the heavy trunks straight down into the pond, though last week something rode one log right through the sluice gate.', 'My grandmother told me the durn of Korrhold pay good iron for seasoned oak pit props, though dragging iron back uphill ruins a mule.'] });
 
     // ================================================================ homes and trade
     b.house({ x: 8, z: 26, yaw: -Math.PI / 2, w: 11, d: 8, floors: 2, wall: 'wood', wallColor: 0x8a5c38, roof: 'gable', roofMat: 'tile', roofColor: 0x6a3226, use: 'tavern', sign: 0xc89a48 });
     b.at(8, 26, 0, () => { b.bench(-6, -3, -Math.PI / 2); b.barrel(-5.2, 3.2); b.barrel(-5.5, 4.1); b.lamp(-6, 1.5); });
-    npc(1.8, 24, { name: 'Widow Annick Sallow', role: 'innkeeper', race: 'human', lines: ['The Split Round. Beds are dry, the ale is nearly.', 'A tall woman comes on quiet nights, hood up, drinks one cup and leaves a silver leaf. I don\'t see her. You don\'t either.', 'Carters say the king at Korrhold has eyes of fire. Carters drink here.'], shop: 'general' });
+    npc(1.8, 24, { name: 'Widow Annick Sallow', role: 'innkeeper', race: 'human', lines: ['Welcome to the Split Round. Our straw ticks stay dry even when the roof leaks a drop by the chimney.', 'A tall cloaked woman stops in on quiet nights, pays a silver leaf for spiced cider, and keeps her hood low. When silver lands on my bar, I forget faces.', 'Timber carters swear the stone king at Korrhold blinks embers down the pass, though those same carters drink four pints before saying it.'], shop: 'general' });
     b.house({ x: -17, z: 17, yaw: 2.2, w: 7, d: 6, wall: 'wood', wallColor: 0x6e4a2e, roof: 'gable', roofMat: 'thatch', use: 'home', frame: null });
     b.house({ x: -19, z: -12, yaw: 0.5, w: 7.5, d: 6, wall: 'plank', roof: 'gable', roofMat: 'thatch', roofColor: 0x7a6a38, use: 'home' });
     b.house({ x: -6, z: -17, yaw: 0, w: 6, d: 6, floors: 2, wall: 'wood', wallColor: 0x5e4028, roof: 'hip', roofMat: 'plank', use: 'home' });
     b.house({ x: -7, z: 32, yaw: Math.PI / 2 + 0.3, w: 8, d: 6.5, wall: 'plaster', wallColor: 0x9a8a6a, roof: 'gable', roofMat: 'thatch', use: 'home' });
     b.house({ x: 30, z: 18, yaw: Math.PI + 0.3, w: 7, d: 7, wall: 'stone', wallColor: 0x6a6660, roof: 'hip', roofMat: 'slate', use: 'smith', chimney: true, sign: 0x5a5a64 });
-    npc(27, 14, { name: 'Ruddock the Sharpener', role: 'smith', race: 'durn', lines: ['I put edges on saws. Occasionally on swords. The swords complain less.', 'Found an arrowhead in a trunk, forty rings deep. Somebody has been annoyed for a long while.', 'Good axe heads come from Korrhold. Bad ones come from me.'], shop: 'smith' });
+    npc(27, 14, { name: 'Ruddock the Sharpener', role: 'smith', race: 'durn', lines: ['Most mornings I dress crosscut teeth, with an occasional short sword for a caravan guard. Swords hold an edge longer than spruce saws.', 'Pulled a leaf shaped arrowhead out of a trunk forty growth rings deep yesterday. Someone\'s held a grudge against these axes for forty summers.', 'Want a broadaxe that stays true through knotty oak, buy Korrhold iron. Want a cheap wedge by sundown, buy from my bench.'], shop: 'smith' });
     b.well(4, 13);
     b.stall(-15, 9, 1.9, 0x8a5a2a, 'metal'); b.stall(10, -1, -1.3, 0x3a5a6a, 'cloth');
     b.crops(-24, 28, 10, 7, 0.6, 'cabbage'); b.fence([[-31, 29], [-24, 36], [-16, 32]], 1.1);
-    npc(-22, 24, { name: 'Tib', role: 'porter', race: 'fenling', lines: ['Tib stacks. Tib counts. Tib got to forty-one and someone said stop.', 'There is a stump that is hollow. Tib fits. You might fit.', 'The white posts walk. Every night, one step more.'] });
+    npc(-22, 24, { name: 'Tib', role: 'porter', race: 'fenling', lines: ['I stack the cordwood and tally every bundle. Got up to forty one yesterday before the foreman told me to quit counting.', 'There\'s a hollow cedar stump out past the west paddock. I fit inside it fine, and you look narrow enough to squeeze in too.', 'Those white boundary posts creep closer to the clearing every single night, one stride at a time.'] });
     b.cart(12, 35, 0.1, 'crates'); b.cart(-1, -6, 1.8, 'hay');
     b.campfire(17, 24);
 
@@ -155,27 +155,27 @@ export default defineLocation({
     b.fence([[10, 43], [26, 36], [37, 22], [43, 6]], 2.4, 'palisade');
     b.fence([[43, -3], [38, -20], [24, -32], [10, -39]], 2.4, 'palisade');
     b.fence([[3, 43], [-12, 40], [-20, 36]], 2.4, 'palisade');
-    npc(9, 39, { name: 'Sergeant Pim Harrow', role: 'guard', race: 'human', weapon: 'spear', lines: ['Palisade faces west. Don\'t ask what the east side is for. It\'s for the taxman.', 'Merrowby folk say their scarecrow moves. Lucky them. Ours is the whole forest.'] });
+    npc(9, 39, { name: 'Sergeant Pim Harrow', role: 'guard', race: 'human', weapon: 'spear', lines: ['Our spiked wall faces west toward the timber line. East gate only has a toll bar to slow down the Crown tax riders.', 'Merrowby farmers complain their field scarecrow wanders at night. At least theirs is only one bundle of straw instead of an entire forest.'] });
 
     // ================================================================ the cut ground and the old wood
     for (const [x, z, r, h] of [[-27, -4, 1.3, 0.7], [-33, 8, 1.0, 0.5], [-25, 6, 0.8, 0.6], [-36, -12, 1.6, 0.8], [-29, -20, 1.1, 0.6], [-40, 4, 0.9, 0.5], [-31, 16, 1.4, 0.7], [-23, -26, 0.9, 0.5], [-38, 20, 1.0, 0.6], [-16, -28, 1.2, 0.7]] as const) stump(x, z, r, h);
     log(-34, 0.6, -6, -26, 0.8, -13, 0.6); log(-30, 0.5, 11, -36, 0.5, 15, 0.45);
     // the white stakes
     for (const [x, z] of [[-41, -24], [-43, -12], [-44, 0], [-43, 12], [-40, 24]] as const) { const y = b.g(x, z); b.box('whitestone', x, y - 0.2, z, 0.3, 1.5, 0.3, { roll: b.rng.range(-0.15, 0.15) }); b.box('cloth', x, y + 1.3, z, 0.34, 0.2, 0.34, { color: 0x3a9a80, ghost: true }); }
-    b.lore(-42, 2, 'A white stake, freshly moved', 'The hole it came from is sixty paces west. Someone has pressed a leaf into the new one. The leaf is still green.');
+    b.lore(-42, 2, 'A white stake, freshly moved', 'The empty turf hole lies sixty paces west. Someone has tucked a fresh green leaf into the soil beneath the new post.');
     // hollow stump secret: walls with a gap facing west
     b.at(-35, 27, 0, () => {
       for (let i = 0; i < 14; i++) { const a = (i / 14) * TAU; if (i === 10 || i === 11) continue; b.box('bark', Math.sin(a) * 2.6, -0.3, Math.cos(a) * 2.6, 1.25, 1.9 + ((i * 7) % 5) * 0.25, 0.5, { yaw: a, color: shade(0x5a3d28, 0.85 + (i % 3) * 0.1) }); }
       b.chest(0.4, -0.4, 3, { hidden: true });
       b.shroom(-0.8, 0.8, 0.5, 0x68e0c0); b.shroom(0.9, 0.9, 0.35, 0x68e0c0);
-      b.lore(0, 0.6, 'Inside the hollow stump', 'Tib\'s things. DO NOT. One button, one silver leaf, one arrow with no head, one map of a round pool far to the north-west where the trees are white.');
+      b.lore(0, 0.6, 'Inside the hollow stump', 'Tib\'s private stash, hands off. Contains one horn button, one silver leaf, one headless arrow shaft, and a rough charcoal map of a round pool far to the northwest bordered by white trees.');
     });
     // the last giant, hung with sylfen warnings
     b.tree('giant', -43, -30, 0.7);
     for (let i = 0; i < 6; i++) b.cloth(-40 + Math.sin(i) * 1.2, b.g(-40, -30) + 2.2, -29 + i * 0.55 - 1.5, 0.4, 1.5, i % 2 ? 0x3a9a80 : 0xd8d0b0, { yaw: Math.PI / 2 });
     b.box('glow', -40.6, b.g(-40.6, -30) + 1.6, -28.5, 0.2, 0.2, 0.2, { glow: true, color: 0x68e0c0, solid: false }); b.light(-40, b.g(-40, -30) + 2.2, -28, 0x68e0c0, 0.9, 9);
     b.chest(-37, -32.5, 3, { hidden: true });
-    b.lore(-39, -28, 'Ribbons on the old tree', 'Forty-one. When you reach fifty we will stop counting. Come to the Living Gate before then, and come without iron.');
+    b.lore(-39, -28, 'Ribbons on the old tree', 'Forty one knots tied to the bark. When your tally reaches fifty we cease counting, so come to the Living Gate before that day and leave all iron behind.');
     b.grove(['oak', 'maple', 'oak', 'bush'], -46, 16, 7, 9, 1.2, 1.7);
     b.grove(['oak', 'pine', 'bush'], -34, -36, 9, 14, 1.1, 1.7);
     b.grove(['pine', 'pine', 'oak'], -18, -46, 7, 8, 0.9, 1.4);

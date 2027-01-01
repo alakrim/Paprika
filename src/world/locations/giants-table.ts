@@ -9,7 +9,7 @@ const MEGA = 0x80827a, MOSSY = 0x66704e, BONE = 0xd8ccae, RUNE = 0x58c8b0;
 
 export default defineLocation({
   id: 'giants-table',
-  tagline: 'Laid for two. Only one of them came.',
+  tagline: 'A megalithic stone table standing inside thirteen pillars, with a giant skeleton seated beside the cup.',
 
   terrain(t) {
     t.flatten(0, 0, 27, 0, 9);
@@ -68,7 +68,7 @@ export default defineLocation({
     b.part('rock', 'sandstone', -2.2, top, 1, 2.6, 1.4, 1.8, { color: 0x9a8a68 });
     b.box('rust', 1.8, top + 0.02, 2.6, 5.4, 0.12, 0.8, { yaw: -0.15, solid: false, color: 0x8a6a50 });
     b.box('wood', 5.6, top, 3.2, 2.3, 0.45, 0.7, { yaw: -0.15, solid: false, color: 0x4a3424 });
-    b.spot('lore', -6, -2.5, { title: 'Cut into the tabletop', text: 'HERE THE TALL ONE AND THE DEEP ONE WERE TO MAKE PEACE. THE DEEP ONE SENT HIS CROWN AHEAD AND SAID HE WOULD FOLLOW. — The durn have the minutes. They are very short.' }, top);
+    b.spot('lore', -6, -2.5, { title: 'Cut into the tabletop', text: 'Here the Tall One and the Deep One swore to parley for peace. The Deep One sent his crown ahead and promised to follow. Beneath it, carved smaller: the durn elders hold the full treaty minutes, and they are brief.' }, top);
 
     // ---------------------------------------------------------------- the chairs
     const chair = (x: number, z: number, yaw: number) => b.at(x, z, yaw, () => {
@@ -112,13 +112,13 @@ export default defineLocation({
     // his knuckle-bone, loose in the grass, and what is wedged behind his hips
     b.part('rock', 'bone', 13.5, -0.1, 8, 1.4, 0.8, 1.1, { color: BONE });
     b.chest(6, 14.2, 3, { hidden: true });
-    b.lore(8.2, 13.6, 'A pilgrim\'s scrap under a knuckle', 'He waited so long he sat down. We have kept his cup full ever since. When we stopped, the frost came down from the pass. Coincidence, the mayor says.');
+    b.lore(8.2, 13.6, 'A pilgrim\'s scrap under a knuckle', 'He waited so long his knees settled into the turf. Ever since, villagers have kept his stone cup brimming with spring water, and each year we neglected the offering, frost crept down early from the mountain pass.');
 
     // ---------------------------------------------------------------- under the table, the pilgrims
     b.campfire(-2, -1);
     b.tent(-5.5, 0.5, Math.PI / 2, 0x6a5a48, 0.75, false);
     b.sacks(1.5, -2.6); b.barrel(2.3, -1.6);
-    b.npc(0, 0.5, { name: 'Brother Cade Umberly', role: 'priest', race: 'human', lines: ['We fill the cup on midsummer. Takes forty buckets and a long ladder.', 'Look at the hand. It was further from the cup when I was a boy.', 'Thirteen stones. Korrhold has thirteen kings carved, and fourteen names. Ask them.', 'There is something of value in the cup. It is not yours. I say that knowing people.'], quest: 'Bring water from the Moonwell to fill the giant\'s cup.' });
+    b.npc(0, 0.5, { name: 'Brother Cade Umberly', role: 'priest', race: 'human', lines: ['Every midsummer we refill the giant\'s vessel using a twenty foot ladder and forty wooden pails.', 'Measure the distance between his stone knuckles and the cup\'s rim. My elders swore his arm sat a full handbreadth further back when I was a boy.', 'Thirteen monoliths stand in this circle, while the kings\' hall in Korrhold carves thirteen statues for fourteen names in the roll.', 'Something bright rests at the bottom of the bronze cup. Leave it untouched, for it is an offering and not yours to claim.'], quest: 'Bring water from the Moonwell to fill the giant\'s cup.' });
     b.brazier(-10.5, 6, 0.8, 0x58c8b0); b.brazier(9, -7, 0.8, 0x58c8b0);
     // offerings at the foot of the south leg
     for (let i = 0; i < 11; i++) { const x = -7 + Math.sin(i * 2.3) * 2.1, z = 5.6 + Math.cos(i * 1.7) * 0.9; b.sphere(i % 3 ? 'leaf' : 'gold', x, b.g(x, z) + 0.14, z, 0.14, { color: i % 3 ? 0xc84828 : 0xd8a838, solid: false }); }
@@ -130,7 +130,7 @@ export default defineLocation({
       b.box('stone', 0, 2.2, 1.8, 4, 0.8, 2.4, { color: shade(MEGA, 1.1), solid: false });
       b.box('void', 0, -0.2, 0.6, 2, 2.3, 0.3);
       b.chest(0, 1.6, 2, { hidden: true });
-      b.lore(1.9, 3.6, 'A very small standing stone', 'ALSO HERE: THE MAN WHO TRIED TO STEAL THE SPOON.');
+      b.lore(1.9, 3.6, 'A very small standing stone', 'Also buried beneath this slab: the thief who tried to pry loose the giant\'s spoon.');
       b.torch(-2.4, 3.2, 1.6, undefined, 0x58c8b0);
     });
 

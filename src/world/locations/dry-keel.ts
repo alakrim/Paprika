@@ -3,7 +3,7 @@ import { defineLocation } from '../location';
 // A ship, a long way from any water that would have her.
 export default defineLocation({
   id: 'dry-keel',
-  tagline: 'Nobody has a theory that survives seeing the anchor.',
+  tagline: 'An ocean hull settled upright in meadow grass, its anchor bitten deep into dry loam.',
   terrain(t) { t.flatten(0, 0, 24, 0, 8); t.hill(-4, 2, 12, -1.2); t.paint(0, 0, 15, 'drygrass', 0.4); t.paint(-4, 3, 8, 'sand', 0.6); },
   build(b) {
     b.ship(0, 0, Math.PI / 2 - 0.25, 0x8a8478, 0.6, 1.55);
@@ -14,10 +14,10 @@ export default defineLocation({
     for (let i = 0; i < 9; i++) b.part('ring', 'rust', 15.4 - i * 0.9, 0.05 + i * 0.28, 10 - i * 0.85, 0.7, 0.14, 0.7, { solid: false, pitch: i % 2 ? 1.2 : 0 });
     b.cloth(-9, 3.2, 8.6, 4, 2.4, 0xa89c84, { yaw: 0.2 });
     b.campfire(9, 13); b.tent(13, 16, -2.3, 0x5a5a44); b.sacks(7, 16); b.spot('sit', 9, 14.6);
-    b.npc(10, 12, { name: 'Purser Hollis', role: 'scribe', lines: ['I am inventorying. Forty-one years of it, if you count my father.', 'The log stops mid-word. The word is beginning to be a long one.', 'Cargo was bells. I have found none. I hear there is one south, lying down.', 'No water within two days of here. I have walked both of them.'] });
+    b.npc(10, 12, { name: 'Purser Hollis', role: 'scribe', lines: ['I am auditing the manifest. Forty one years of cargo entries, counting the winter my father started the ledger.', 'The captain\'s final entry breaks off halfway through a word, and the word itself looks longer than any port name on our charts.', 'Our hold carried church bells by the manifest, though every timber stands empty now. Rumor places a matching bell lying on its side to the south.', 'There is no navigable water within two days\' march of this ridge. I have walked both valleys to verify the survey.'] });
     b.chest(-2, -1, 3, { hidden: true }); b.chest(6, -9, 2); b.crate(5, -8); b.crate(6.4, -7.4); b.barrel(3, -10); b.barrel(-12, -7); b.crate(-10, -9, 1.1);
-    b.lore(-6, -7.5, 'A page from the log', 'Sounded at dawn: no bottom. Sounded at noon: no bottom. Sounded at dusk: grass. The master has asked me to sound again.');
-    b.lore(12, 8, 'Cut into the anchor', 'IF FOUND, DO NOT WEIGH.');
+    b.lore(-6, -7.5, 'A page from the log', 'Sounded at dawn, no bottom found. Sounded at noon, no bottom found. Sounded at dusk, lead struck meadow grass, yet the master ordered another cast.');
+    b.lore(12, 8, 'Cut into the anchor', 'If found upon dry land, leave the flukes buried.');
     b.lamp(5, 10, 0x88c8ff, 2.6); b.light(-4, 4, 0, 0x88c8ff, 0.8, 12, { night: true, flicker: 0.1 });
     b.grove('dead', -20, -12, 6, 5, 0.7, 1.1); b.grove('bush', 18, -12, 7, 8, 0.5, 1); b.grove(['bush', 'birch'], -18, 16, 6, 7); b.rocks(12, -16, 5, 6, 0.5, 1.4);
     b.lair(-24, -20, 'boar', 2, { radius: 5 });

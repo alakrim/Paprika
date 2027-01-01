@@ -106,7 +106,7 @@ export class Engine {
     const l = this.lines.get(sid)!, ss = this.C.ss(sid), head = this.C.head(sid)!;
     const s: QuestState = { i: 0, r: {}, f: {}, day: this.C.g.day }; ss.q = s;
     const c = new Ctx(this.C, sid, s, l, this);
-    for (const k of Object.keys(l.roles)) if (k !== 'head' && !c.who(k)) { ss.q = undefined; return 'There is something. But there are too few of us just now for me to even say it properly. Come back.'; }
+    for (const k of Object.keys(l.roles)) if (k !== 'head' && !c.who(k)) { ss.q = undefined; return 'Trouble is brewing, though we have too few hands here right now. Check back later.'; }
     const text = l.trouble(c);
     const q: Quest = { id: 'school:' + sid, giver: head.name, giverId: head.id, from: SCHOOL[sid].seat, text: l.name, kind: 'part', part: 'schools', target: '', need: 1, have: 0, done: false, turned: false, goal: l.steps[0].goal(c), at: l.steps[0].at(c), reward: { gold: l.gold, xp: l.xp, tier: l.tier } };
     this.C.g.accept(q);

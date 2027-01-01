@@ -8,7 +8,7 @@ const SAND = 0xb08850, DARK = 0x6a5030, GOLD = 0xd8a030;
 
 export default defineCave({
   id: 'ziggurat',
-  tagline: 'They did not build a temple. They built a lid.',
+  tagline: 'Sand spills upward through the cracked paving of a sunken vault built to keep what sleeps below from rising.',
   size: 160,
   wallH: 6,
   mood: { ambient: 0x544430, ambientPower: 1, fog: 0x120c05, fogDensity: 0.015, music: 'cave' },
@@ -58,7 +58,7 @@ export default defineCave({
     for (const [x, z, s] of [[-5, 57, 1.3], [-4, 55.5, 0.7], [5.4, 58, 1], [4.6, 66, 0.8]] as const) b.part('rock', 'sandstone', x, -0.2, z, s * 1.4, s, s, { color: DARK, yaw: x, solid: s > 0.9 });
     bowl(-4.6, 62); b.sacks(5, 63); b.crate(5.4, 60.6, 0.8); b.box('wood', 4, 0, 56, 0.12, 0.12, 1.8, { yaw: 0.7 });
     sandfall(-5.4, 66);
-    b.lore(3, 58, 'A foreman\'s board', '"Sixty diggers. Lowered on the 3rd. Priests say the lower halls are holy and the men are not to come up speaking of them." The count column stops at 60 / 0.');
+    b.lore(3, 58, 'A foreman\'s board', '"Sixty diggers lowered on the third day. The priests declare the lower galleries sacred and forbid any laborer to return speaking of them." The tally column ends at sixty down and zero returned.');
     bowl(2, 44, 0.7); b.brazier(-2.1, 49, 0.5, 0xff9830);
 
     // ---------------- hall of bearers: two ranks of stone people holding the roof up
@@ -84,15 +84,15 @@ export default defineCave({
     // ---------------- the sixty
     for (let i = 0; i < 20; i++) { const x = -48 + (i % 5) * 3.9 + rg.range(-0.8, 0.8), z = -36 + Math.floor(i / 5) * 3.6 + rg.range(-0.8, 0.8), a = rg.range(-0.5, 0.5); b.at(x, z, a, () => { b.box('cloth', 0, 0.02, 0, 0.6, 0.22, 1.1, { color: 0x6a5a40, ghost: true }); b.part('sphere', 'bone', 0, 0, -0.75, 0.34, 0.3, 0.34, { color: 0xd0c4a0, solid: false }); b.beam('bone', [0.3, 0.14, -0.3], [0.6, 0.1, -1.1], 0.09); if (i % 4 === 0) { b.box('wood', 0.6, 0, 0.3, 0.09, 0.09, 1.2, { yaw: 0.4, color: 0x5a3c28 }); b.box('metal', 0.85, 0.05, 0.85, 0.55, 0.08, 0.14, { yaw: 0.4, solid: false }); } }); }
     b.cart(-33, -37, 0.4, 'empty'); bowl(-35, -24, 0.7); b.torch(-47, -23, 2);
-    b.npc(-44, -25, { name: 'Hod, Last Digger', role: 'thrall', color: 0x5a4a30, lines: ['Fifty-nine. I keep counting them. It comes out fifty-nine every time. Good.', 'The sand is not falling. It is being poured. From down there to up here. Think.', 'The priests say feed the sand. They mean us.', 'The door in the court is behind the sleeper. He does not turn round.'], quest: 'Silence the thing the priests feed.' });
+    b.npc(-44, -25, { name: 'Hod, Last Digger', role: 'thrall', color: 0x5a4a30, lines: ['Fifty nine of us left in the dark, and I count every name on my fingers each shift so I don\'t forget who came down with me.', 'Look at the chutes along the wall: the dry sand isn\'t pouring down from the desert, it\'s climbing upward from whatever breathes under the floor.', 'When the priests talk about feeding the sands of the tomb, they mean locking another crew of diggers behind the stone.', 'There\'s a second door at the back of the court right behind that stone sleeper, and he never turns his head far enough to watch the threshold.'], quest: 'Silence whatever stirs beneath the ziggurat that the priests have been feeding.' });
     b.chest(-48.5, -37.5, 2);
 
     // ---------------- the scarab library: clay tablets and green-gold shells
     for (const [x, z, a] of [[36, 33.6, 3.14], [42, 33.8, 3.1], [48, 33.6, 3.2], [49.6, 27, -1.57], [49.6, 20, -1.5], [36, 15, 0.04], [48.6, 15, -0.05]] as const) b.shelf(x, z, a, true);
     for (const [x, z, a] of [[39, 27, 0.2], [45, 21, -0.35]] as const) { b.table(x, z, a); b.box('paper', x, 0.82, z, 0.5, 0.04, 0.36, { yaw: a + 0.4, solid: false }); b.box('sandstone', x + 1.5, 0, z + 0.5, 0.8, 0.5, 0.8, { yaw: a, color: DARK }); }
     bowl(42, 27, 1); bowl(37, 18, 0.7); scarabs(44, 24, 7, 26);
-    b.lore(40, 25.6, 'A tablet, mended with gold', '"We could not kill it and we could not leave. So we gave it a house, and a god\'s name, and told our children the name."');
-    b.lore(47, 18, 'The last tablet', '"Those above have forgotten and laid a new temple on ours. Good. They will feed it out of habit. It is fat now and sleeps deeply. Do not let it grow hungry. Do not let it grow."');
+    b.lore(40, 25.6, 'A tablet, mended with gold', '"We could neither slay what woke beneath the salt dunes nor abandon the oasis, so we built it a sealed house, carved a god\'s name on the lintel, and taught our children the prayers."');
+    b.lore(47, 18, 'The last tablet', '"Those above have forgotten the old pact and raised a new temple atop our capstone. That suits us well, since their offerings keep the sleeper heavy and sluggish, though no keeper must ever let it grow hungry."');
     b.chest(49, 33, 3, { hidden: true });
 
     // ---------------- the feeding room: how the offerings go down
@@ -102,7 +102,7 @@ export default defineCave({
     for (let i = 0; i < 16; i++) { const x = rg.range(32, 49), z = rg.range(-24, -8); if (Math.abs(x - 40) < 4 && Math.abs(z + 16) < 3) continue; if (i % 3 === 0) b.beam('rust', [x, 0.04, z], [x + rg.range(-1, 1), 0.08, z + rg.range(-1, 1)], 0.09); else b.part('sphere', 'bone', x, -0.06, z, 0.32, 0.28, 0.32, { color: 0xc8b890, solid: false }); }
     bowl(34, -9, 0.9); bowl(48, -23, 0.9);
     b.cage(46, -9, 2, 2); b.cage(48.4, -12, 1.6, 1.8);
-    b.npc(46, -13, { name: 'Acolyte Sen', role: 'priest', color: 0xc8a040, lines: ['I only bring the bowls. Someone else brings what goes in them.', 'If it wakes, the city goes into the sand. So we are, technically, the good ones.', 'You do not believe that either? No. I have been trying to for a year.'] });
+    b.npc(46, -13, { name: 'Acolyte Sen', role: 'priest', color: 0xc8a040, lines: ['My vow binds me solely to carry the brass offering bowls to the chute, while senior priests seal whatever goes inside.', 'Should the sleeper beneath this capstone stir awake, the whole valley of Ushkar sinks into the dunes, which is why our order maintains the rite.', 'You look unconvinced by that doctrine, traveler, yet I have prayed beside these chutes for a full year hoping the penance holds.'] });
     b.lair(38, -20, 'cultist', 2, { level: 11 });
 
     // ---------------- the sleeper's court: the set piece
@@ -118,7 +118,7 @@ export default defineCave({
     for (const [x, z] of [[-12, -14], [12, -13], [-15, -28], [15, -29]] as const) bowl(x, z, 1);
     sandfall(-13, -37); sandfall(13.6, -36); sandfall(-18, -14, 5); sandfall(17.6, -12, 5);
     scarabs(0, -18, 12, 34);
-    b.boss(0, -20, { name: 'The Fed Sleeper', body: 'golem', level: 18, scale: 2.6, color: 0xc89a40, drops: 'sleepers-scarab', intro: 'The lid grinds. Sand runs upward into it. A voice made of sixty voices asks, politely, whether you are the meal or the one who brings it.' });
+    b.boss(0, -20, { name: 'The Fed Sleeper', body: 'golem', level: 18, scale: 2.6, color: 0xc89a40, drops: 'sleepers-scarab', intro: 'The limestone seal grinds open while dry sand climbs upward into the throat of the chamber. Sixty hollow voices speak through the stone chest at once, asking whether you come as an offering or a server.' });
     b.chest(0, -35.8, 3);
 
     // ---------------- behind the sleeper: the first priest, who stayed
@@ -127,6 +127,6 @@ export default defineCave({
     b.part('taper', 'cloth', 0, 0.7, -61.6, 0.9, 1, 0.8, { color: 0x8a7a50, solid: false }); b.part('sphere', 'bone', 0, 1.65, -61.55, 0.4, 0.4, 0.4, { color: 0xd0c4a0, solid: false }); b.part('ring', 'gold', 0, 1.9, -61.55, 0.55, 0.55, 2, { color: GOLD, solid: false });
     bowl(-4, -55, 0.9); b.shelf(8, -56, -Math.PI / 2 + 0.05, true); b.bed(-7.4, -54, 0.05);
     b.chest(3.4, -62, 4, { hidden: true });
-    b.lore(0, -59.4, 'In the first priest\'s lap', '"I sealed the door from this side so that no successor would be tempted to wake it and ask it things. It answers. That is the trouble. It answers truthfully."');
+    b.lore(0, -59.4, 'In the first priest\'s lap', '"I pulled the stone bolt from the inner side so no successor would ever wake this oracle to interrogate it. The trouble is not that it lies, but that every answer it speaks is true."');
   },
 });

@@ -10,7 +10,7 @@ type V = [number, number, number];
 
 export default defineLocation({
   id: 'antler-lodge',
-  tagline: 'Take your boots off. Something in there is asleep.',
+  tagline: 'Lower your voice at the threshold and unlace your boots before you step inside.',
   settlement: { faction: 'free', pop: 6, races: { human: 3, gorrak: 4, fenling: 1 }, wealth: 1, yields: { food: 1.6 } },
 
   terrain(t) {
@@ -75,7 +75,7 @@ export default defineLocation({
     for (let i = 0; i < 5; i++) { const a = 1 + i; b.spot('sit', Math.sin(a) * 2.6, -6 + Math.cos(a) * 2.6); }
     b.spot('tavern', 2.4, -3); b.spot('tavern', -2.4, -3);
     b.box('wood', 0, 0, -13.6, 2.4, 0.9, 1, { color: WOOD }); for (let i = 0; i < 4; i++) b.part('rock', 'bone', -0.9 + i * 0.6, 0.9, -13.6, 0.45, 0.4, 0.55, { yaw: i, color: BONE, solid: false });
-    b.lore(1.8, -12.4, 'Skulls on a bench', 'Elk. Badger. Something with too many teeth. A man. Each has a name scratched on it, and the man\'s is the only one that is not also the name of a teacher.');
+    b.lore(1.8, -12.4, 'Skulls on a bench', 'An elk skull, a badger, a jaw with double rows of teeth, and one human cranium. Each bears a scratched name; only the human skull carries a name nobody taught here.');
     b.chest(-2, -14.5, 3, { hidden: true });
 
     // ------------------------------------------------------------- the yard
@@ -108,8 +108,8 @@ export default defineLocation({
     for (let i = 0; i < 9; i++) { const a = i * 0.7 + 3.4, x = Math.sin(a) * 29, z = Math.cos(a) * 29; b.rocks(x, z, 1.6, 2, 0.6, 1.6); }
     b.bench(4, 11, -0.4); b.bench(-6, 12, 0.5);
 
-    b.npc(1.6, 8, { name: 'Old Vessa', role: 'herder', race: 'gorrak', color: 0x6a5038, weapon: 'none', level: 11, lines: ['Sit. Lower. Good.', 'Boar taught me to start. Wolf taught me who else is running. Bear taught me when to stop, and I was slow with bear.', 'Do not kill your teacher. You can kill other things. You will find there are fewer other things than you thought.', 'Some go out to learn from the elk and learn it too well. We leave the door open. It is a big door.', 'The paired ones in the Rest came to hunt with us once. In twos. The deer heard one of them and not the other.'] });
-    b.npc(-7, 4, { name: 'Pip of the Pen', role: 'herder', race: 'fenling', color: 0x8a8a5a, lines: ['Bit me. Good bite. Learned loads.', 'You smell of town. It washes. Mostly.', 'That is not a dead one you are standing in. It is a finished one. Vessa says there is a difference.', 'Night, you hear them outside. Some of them know my name. That is the bit I do not like.'] });
+    b.npc(1.6, 8, { name: 'Old Vessa', role: 'herder', race: 'gorrak', color: 0x6a5038, weapon: 'none', level: 11, lines: ['Sit down by the fire and keep your hands where I can see them.', 'Boar taught me how to rush a line, wolf taught me to watch the flank, and bear taught me when to plant my heels. Took three bruised ribs before I learned bear.', 'Never strike the beast that teaches you. Plenty of lesser game roams the brush, though less every winter.', 'Some novices wander out to study the great elk and never turn back for supper. We leave the hide door unlatched in case they remember where home is.', 'The paired hunters from the Rest rode out with us once. Deer heard the first rider coming through the bracken and walked straight into the second one.'] });
+    b.npc(-7, 4, { name: 'Pip of the Pen', role: 'herder', race: 'fenling', color: 0x8a8a5a, lines: ['Took a nip on my forearm this morning, right through the leather. Good lesson, though it stings like nettles.', 'You still carry town soap and tallow on your coat. Give it two days by the drying racks and the scent\'ll fade.', 'Don\'t call this hall a carcass. Vessa says the beast finished its work and gave up its ribs to keep the wind off us.', 'After midnight you hear hooves and calls out past the fence. Worst part is when one of them calls me by my own name.'] });
     b.chest(26, -20, 2, { hidden: true }); b.rocks(27, -21, 4, 6, 0.6, 2.2);
     for (const [x, z] of [[-30, -28], [30, -28], [-30, 26], [26, 30], [-4, -34]] as const) b.grove(q.chance(0.5) ? 'pine' : 'oak', x, z, 5, 5, 0.8, 1.3);
     b.tree('dead', -24, 14, 1.4);

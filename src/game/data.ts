@@ -5,16 +5,16 @@ import type { Look, WeaponKind } from '../render/bodies';
 // ------------------------------------------------------------------ factions
 export interface FactionDef { id: string; name: string; color: number; lawful: boolean; desc: string }
 export const FACTIONS: Record<string, FactionDef> = {
-  crown: { id: 'crown', name: 'The Auren Crown', color: 0xc8a040, lawful: true, desc: 'Keeps the roads, the peace and most of your money.' },
-  salt: { id: 'salt', name: 'The Salt Compact', color: 0x4a8aa0, lawful: true, desc: 'Merchant princes. Everything has a price; they wrote the list.' },
-  korr: { id: 'korr', name: 'The Korr Holds', color: 0xc86a30, lawful: true, desc: 'Mountain-born. They remember every debt, in stone.' },
+  crown: { id: 'crown', name: 'The Auren Crown', color: 0xc8a040, lawful: true, desc: 'Holds the high roads, the courts, and the royal tax.' },
+  salt: { id: 'salt', name: 'The Salt Compact', color: 0x4a8aa0, lawful: true, desc: 'Merchant princes of the coast. Trade charters, harbour dues, and hired blades.' },
+  korr: { id: 'korr', name: 'The Korr Holds', color: 0xc86a30, lawful: true, desc: 'Durn of the high stone halls. Every debt and oath is carved in stone.' },
   chain: { id: 'chain', name: 'The Gilded Chain', color: 0xa02a2a, lawful: false, desc: 'Slavers of the red desert.' },
-  leaves: { id: 'leaves', name: 'The Court of Leaves', color: 0x5a9a5a, lawful: true, desc: 'The forest, and those who speak for it.' },
-  horn: { id: 'horn', name: 'The Horn Clans', color: 0x9a6a3a, lawful: false, desc: 'Nomads. Nobody owns a gorrak twice.' },
-  fen: { id: 'fen', name: 'The Fenfolk', color: 0x6a8a6a, lawful: false, desc: 'Small, patient, and always counting you.' },
-  gull: { id: 'gull', name: 'The Free Crews', color: 0x5a6a8a, lawful: false, desc: 'Pirates, by the unkind.' },
-  crows: { id: 'crows', name: "Crow's Banner", color: 0x3a3a44, lawful: false, desc: 'Deserters who found a second trade.' },
-  cinder: { id: 'cinder', name: 'The Cinder Faith', color: 0xd04a20, lawful: true, desc: 'They wait for what sleeps beneath the Crown of fire.' },
+  leaves: { id: 'leaves', name: 'The Court of Leaves', color: 0x5a9a5a, lawful: true, desc: 'Keepers of the deep woods and the old groves.' },
+  horn: { id: 'horn', name: 'The Horn Clans', color: 0x9a6a3a, lawful: false, desc: 'Nomads of the scrubland who bow to no settled banner.' },
+  fen: { id: 'fen', name: 'The Fenfolk', color: 0x6a8a6a, lawful: false, desc: 'Marsh dwellers who know every shifting bank and hidden channel.' },
+  gull: { id: 'gull', name: 'The Free Crews', color: 0x5a6a8a, lawful: false, desc: 'Freebooters and smugglers along the southern coves.' },
+  crows: { id: 'crows', name: "Crow's Banner", color: 0x3a3a44, lawful: false, desc: 'Deserters who turned to highway robbery.' },
+  cinder: { id: 'cinder', name: 'The Cinder Faith', color: 0xd04a20, lawful: true, desc: 'Ascetics who tend the ash shrines and keep watch beneath the mountain.' },
   free: { id: 'free', name: 'Free Folk', color: 0x9a9a88, lawful: true, desc: 'No banner, no master.' },
   beast: { id: 'beast', name: 'The Wild', color: 0x5a5a4a, lawful: false, desc: '' },
   undead: { id: 'undead', name: 'The Unquiet', color: 0x7a8a9a, lawful: false, desc: '' },
@@ -57,14 +57,28 @@ export const HOUSES: Record<string, string[]> = {
   ashen: ['Cinderhand', 'Emberlain', 'Greywake', 'Lastlight', 'Sootling', 'Calcine', 'Ash', 'Warmstone'],
   fenling: ['Reedwhistle', 'Sallowmoss', 'Ninetoes', 'Mudlark', 'Puddlewick', 'Eelfriend', 'Croak', 'Damp', 'Lilypad', 'Stiltwalker'],
 };
-const RANKS = new Set('Regent Syndic Thane Sar Queen-of-Leaves Foreman Captain Reeve Keeper Archivist Gardener Hierarch Assessor Acolyte Lady Lector Loremaster Magister Overseer Pilgrim Sergeant Sexton Factor Gilder Gleaner Crier Diver Doctor Dice Chisel Warden Wheelwarden Wheel-walker Wager-man Gate-Captain Peg-Harbour Harbourmaster Two-Lamps Tide-Mother Scar-backed Doubting Silk Caged Gate Beggar Merchant Crow King'.split(' ')), KEPT = new Set('Old Dry Little Brother Sister Mother Father Widow Auntie Grandmother The'.split(' '));
+const MULTI_RANKS = ['Queen of Leaves', 'Wheel walker', 'Wager man', 'Gate Captain', 'Peg Harbour', 'Two Lamps', 'Tide Mother', 'Scar backed'];
+const RANKS = new Set([
+  'Regent', 'Syndic', 'Thane', 'Sar', 'Foreman', 'Captain', 'Reeve', 'Keeper', 'Archivist', 'Gardener',
+  'Hierarch', 'Assessor', 'Acolyte', 'Lady', 'Lector', 'Loremaster', 'Magister', 'Overseer', 'Pilgrim',
+  'Sergeant', 'Sexton', 'Factor', 'Gilder', 'Gleaner', 'Crier', 'Diver', 'Doctor', 'Dice', 'Chisel',
+  'Warden', 'Wheelwarden', 'Harbourmaster', 'Doubting', 'Silk', 'Caged', 'Gate', 'Beggar', 'Merchant',
+  'Crow', 'King', 'Queen', 'Elder', 'Lord',
+]);
+const KEPT = new Set(['Old', 'Dry', 'Little', 'Brother', 'Sister', 'Mother', 'Father', 'Widow', 'Auntie', 'Grandmother', 'The']);
 /** what you would shout across a square: no rank, but nobody drops the Mother from Mother Hulda */
-export const shortName = (n: string) => { const w = n.replace(/,.*/, '').split(' '); while (w.length > 1 && RANKS.has(w[0])) w.shift(); return KEPT.has(w[0]) && w[1] ? `${w[0]} ${w[1]}` : w[0]; };
+export const shortName = (n: string) => {
+  let s = n.replace(/,.*/, '').trim();
+  for (const r of MULTI_RANKS) if (s.startsWith(r + ' ')) { s = s.slice(r.length + 1); break; }
+  const w = s.split(' ');
+  while (w.length > 1 && RANKS.has(w[0])) w.shift();
+  return KEPT.has(w[0]) && w[1] ? `${w[0]} ${w[1]}` : w[0];
+};
 export const firstName = (r: Rng, race: string) => { const [a, b] = SYL[race] ?? SYL.human; return `${r.pick(a)}${r.pick(b)}`; };
 export const houseName = (r: Rng, race: string) => r.pick(HOUSES[race] ?? HOUSES.human);
 export const makeName = (r: Rng, race: string) => `${firstName(r, race)} ${houseName(r, race)}`;
 /** a world is a word or two; anything typed will do */
-const SEED_A = ['Amber', 'Bitter', 'Copper', 'Drowned', 'Early', 'Feral', 'Gentle', 'Hollow', 'Idle', 'Jealous', 'Kindled', 'Late', 'Molten', 'Nameless', 'Open', 'Patient', 'Quiet', 'Red', 'Salted', 'Tired', 'Unpaid', 'Velvet', 'Weeping', 'Yellow'], SEED_B = ['Anvil', 'Bell', 'Crow', 'Door', 'Ember', 'Feast', 'Goose', 'Harvest', 'Island', 'Jackdaw', 'King', 'Lantern', 'Mirror', 'Needle', 'Orchard', 'Promise', 'River', 'Spoon', 'Thistle', 'Umbrella', 'Violet', 'Widow', 'Winter'];
+const SEED_A = ['Amber', 'Bitter', 'Copper', 'Drowned', 'Early', 'Feral', 'Gentle', 'Hollow', 'Idle', 'Jealous', 'Kindled', 'Late', 'Molten', 'Nameless', 'Open', 'Patient', 'Quiet', 'Red', 'Salted', 'Tired', 'Unpaid', 'Velvet', 'Weeping', 'Yellow'], SEED_B = ['Anvil', 'Bell', 'Crow', 'Door', 'Ember', 'Feast', 'Gale', 'Harvest', 'Island', 'Jackdaw', 'King', 'Lantern', 'Mirror', 'Needle', 'Orchard', 'Promise', 'River', 'Spire', 'Thistle', 'Umbrella', 'Violet', 'Widow', 'Winter'];
 export const seedName = () => `${SEED_A[Math.floor(Math.random() * SEED_A.length)]} ${SEED_B[Math.floor(Math.random() * SEED_B.length)]} ${Math.floor(Math.random() * 900 + 100)}`;
 export const TOWN_A = ['New ', 'Little ', 'High ', 'Far ', 'Last ', 'Good ', '']; export const TOWN_B = ['Haven', 'Harrow', 'Amber', 'Thistle', 'Copper', 'Lark', 'Ember', 'Willow', 'Stone', 'Fox', 'Barley', 'Raven']; export const TOWN_C = ['field', 'stead', 'reach', 'well', 'hollow', 'bridge', 'watch', 'garden', 'rest', 'croft'];
 
@@ -113,15 +127,15 @@ export const WEAPONS: Record<string, WeaponDef> = {
 export interface Item { id: string; name: string; kind: 'weapon' | 'armor' | 'charm' | 'use' | 'good' | 'key'; weapon?: string; tier: number; power?: number; value: number; desc: string; color?: number; fx?: Partial<Stats>; heal?: number; mana?: number; n?: number; burn?: number }
 export interface Stats { hp: number; stam: number; mana: number; dmg: number; magic: number; armor: number; crit: number; speed: number; leech: number; fire: number; storm: number; stone: number; regen: number; luck: number }
 export const GOODS: Record<string, Omit<Item, 'id' | 'tier'>> = {
-  bread: { name: 'Traveller’s Bread', kind: 'use', value: 4, heal: 25, desc: 'Dense enough to stop a knife. Has done so.' },
-  meat: { name: 'Raw Meat', kind: 'use', value: 5, heal: 14, desc: 'Better near a fire.' },
-  salve: { name: 'Red Salve', kind: 'use', value: 24, heal: 70, desc: 'Paprika, tallow, and something the alchemist will not name.' },
-  draught: { name: 'Ember Draught', kind: 'use', value: 28, mana: 60, desc: 'Restores focus. Tastes like a struck match.' },
-  hide: { name: 'Hide', kind: 'good', value: 7, desc: 'Sells anywhere people get cold.' }, silk: { name: 'Weaver Silk', kind: 'good', value: 16, desc: 'Still faintly sticky.' }, venom: { name: 'Venom Sac', kind: 'good', value: 18, desc: 'Handle by the edges.' }, chitin: { name: 'Chitin', kind: 'good', value: 11, desc: 'Armour that grew.' }, bone: { name: 'Old Bone', kind: 'good', value: 3, desc: 'It turns, slightly, to face north.' }, scale: { name: 'Drake Scale', kind: 'good', value: 60, desc: 'Warm to the touch, always.' }, ore: { name: 'Ore', kind: 'good', value: 12, desc: 'Heavy, honest.' }, gem: { name: 'Uncut Gem', kind: 'good', value: 85, desc: 'Someone bled for this.' }, ember: { name: 'Ember Shard', kind: 'good', value: 30, desc: 'A splinter of whatever the shrines are made of.' }, shackle: { name: 'Broken Shackle', kind: 'good', value: 9, desc: 'The Horn Clans pay double.' }, cloth: { name: 'Bolt of Cloth', kind: 'good', value: 14, desc: 'Saltmere blue.' }, herb: { name: 'Bitterleaf', kind: 'good', value: 6, desc: 'Grows where someone was forgiven.' },
+  bread: { name: 'Traveller’s Bread', kind: 'use', value: 4, heal: 25, desc: 'Hard baked journey loaf that keeps for weeks in a pack.' },
+  meat: { name: 'Raw Meat', kind: 'use', value: 5, heal: 14, desc: 'Fresh cut from the hunt. Best cooked over coals.' },
+  salve: { name: 'Red Salve', kind: 'use', value: 24, heal: 70, desc: 'Spiced salve of tallow and paprika that closes wounds fast.' },
+  draught: { name: 'Ember Draught', kind: 'use', value: 28, mana: 60, desc: 'Bitter alchemical tonic that restores focus.' },
+  hide: { name: 'Hide', kind: 'good', value: 7, desc: 'Thick cured pelt, always wanted along northern roads.' }, silk: { name: 'Weaver Silk', kind: 'good', value: 16, desc: 'Strong pale thread spun by cavern weavers.' }, venom: { name: 'Venom Sac', kind: 'good', value: 18, desc: 'Sealed gland of sharp poison.' }, chitin: { name: 'Chitin', kind: 'good', value: 11, desc: 'Light, rigid shell prized by desert armourers.' }, bone: { name: 'Old Bone', kind: 'good', value: 3, desc: 'Dry, pitted bone from an old barrow.' }, scale: { name: 'Drake Scale', kind: 'good', value: 60, desc: 'Heavy, fireproof plate shed by a drake.' }, ore: { name: 'Ore', kind: 'good', value: 12, desc: 'Unrefined iron ore dug from deep seams.' }, gem: { name: 'Uncut Gem', kind: 'good', value: 85, desc: 'Rough stone with a clear heart, ready for the cutter.' }, ember: { name: 'Ember Shard', kind: 'good', value: 30, desc: 'A warm shard chipped from shrine stone.' }, shackle: { name: 'Broken Shackle', kind: 'good', value: 9, desc: 'Iron wrist cuff broken from a chain gang.' }, cloth: { name: 'Bolt of Cloth', kind: 'good', value: 14, desc: 'Woven Saltmere wool dyed deep blue.' }, herb: { name: 'Bitterleaf', kind: 'good', value: 6, desc: 'Sharp smelling marsh herb used in fever broths.' },
 };
-const PRE: [string, Partial<Stats>, number][] = [['Kind', { regen: 1.2 }, 0x8ac088], ['Cinder', { fire: 0.2 }, 0xff7a3a], ['Weeping', { leech: 0.05 }, 0x9a4a5a], ['Thunder-touched', { storm: 0.2 }, 0x9ac8ff], ['Patient', { crit: 0.1 }, 0xc8c8d8], ['Mountain', { stone: 0.2, armor: 4 }, 0x9a9488], ['Hungry', { dmg: 0.12 }, 0xc85a4a], ['Salt-worn', { luck: 0.15 }, 0x7ab0b8], ['Moonlit', { magic: 0.15 }, 0xb8c8f0], ['Fleet', { speed: 0.06 }, 0xd8d080]];
-const NOUN: Record<string, string[]> = { sword: ['Longtooth', 'Oathblade', 'Sabre', 'Sword'], greatsword: ['Greatsword', 'Kingcutter', 'Slab'], axe: ['Hatchet', 'Bearded Axe', 'Woodsorrow'], hammer: ['Maul', 'Bell-Hammer', 'Mason’s Regret'], spear: ['Spear', 'Boarpike', 'Long Answer'], dagger: ['Knife', 'Stiletto', 'Whisper'], staff: ['Staff', 'Crook', 'Lantern-Rod'] };
-const ARM = ['Patched Coat', 'Boiled Leathers', 'Ringmail', 'Warden Plate', 'Relic Plate'], CHM = ['Copper Ring', 'Bone Charm', 'Glass Eye', 'Reliquary', 'Star-Iron Seal'];
+const PRE: [string, Partial<Stats>, number][] = [['Kind', { regen: 1.2 }, 0x8ac088], ['Cinder', { fire: 0.2 }, 0xff7a3a], ['Weeping', { leech: 0.05 }, 0x9a4a5a], ['Stormforged', { storm: 0.2 }, 0x9ac8ff], ['Patient', { crit: 0.1 }, 0xc8c8d8], ['Mountain', { stone: 0.2, armor: 4 }, 0x9a9488], ['Hungry', { dmg: 0.12 }, 0xc85a4a], ['Seaworn', { luck: 0.15 }, 0x7ab0b8], ['Moonlit', { magic: 0.15 }, 0xb8c8f0], ['Fleet', { speed: 0.06 }, 0xd8d080]];
+const NOUN: Record<string, string[]> = { sword: ['Longtooth', 'Oathblade', 'Sabre', 'Sword'], greatsword: ['Greatsword', 'Kingcutter', 'Slab'], axe: ['Hatchet', 'Bearded Axe', 'Woodsorrow'], hammer: ['Maul', 'Bellhammer', 'Mason Maul'], spear: ['Spear', 'Boarpike', 'War Pike'], dagger: ['Knife', 'Stiletto', 'Whisper'], staff: ['Staff', 'Crook', 'Lantern Rod'] };
+const ARM = ['Patched Coat', 'Boiled Leathers', 'Ringmail', 'Warden Plate', 'Relic Plate'], CHM = ['Copper Ring', 'Bone Charm', 'Glass Eye', 'Reliquary', 'Star Iron Seal'];
 export function rollItem(r: Rng, tier: number, kind?: 'weapon' | 'armor' | 'charm'): Item {
   tier = Math.max(1, Math.min(5, Math.round(tier + r.range(-0.6, 0.6)))); const k = kind ?? r.weighted([['weapon', 5], ['armor', 3], ['charm', 2]] as const); const n = tier >= 4 ? 2 : r.chance(0.25 + tier * 0.18) ? 1 : 0; const px = r.shuffle([...PRE]).slice(0, n); const fx: Partial<Stats> = {}; for (const p of px) for (const [a, v] of Object.entries(p[1])) (fx as any)[a] = ((fx as any)[a] ?? 0) + (v as number) * (0.7 + tier * 0.2);
   const pre = px.map((p) => p[0]).join(' '), id = 'i' + Math.floor(r.next() * 1e9).toString(36), color = px[0]?.[2] ?? [0xa7adb8, 0xb0b6c0, 0xc0b8a0, 0xd8b868, 0xff9a5a][tier - 1];
@@ -134,60 +148,60 @@ export const good = (id: string, n = 1): Item => ({ id, tier: 1, n, ...GOODS[id]
 // ------------------------------------------------------------------ skills
 export type Branch = 'blade' | 'ember' | 'stone' | 'storm' | 'veil' | 'bond';
 export const BRANCH: Record<Branch, { name: string; color: number; motto: string }> = {
-  blade: { name: 'Blade', color: 0xd8d0c0, motto: 'The oldest argument.' }, ember: { name: 'Ember', color: 0xff6a2a, motto: 'What burns remembers.' }, stone: { name: 'Stone', color: 0xc0a070, motto: 'The ground has opinions.' },
-  storm: { name: 'Storm', color: 0x7ab8ff, motto: 'Ask the sky nicely.' }, veil: { name: 'Veil', color: 0xb88af0, motto: 'Be elsewhere.' }, bond: { name: 'Bond', color: 0x8ad07a, motto: 'Nobody survives alone.' },
+  blade: { name: 'Blade', color: 0xd8d0c0, motto: 'Steel kept true to the hand.' }, ember: { name: 'Ember', color: 0xff6a2a, motto: 'Ash remembers the fire that made it.' }, stone: { name: 'Stone', color: 0xc0a070, motto: 'Stand like bedrock and break what strikes you.' },
+  storm: { name: 'Storm', color: 0x7ab8ff, motto: 'Wind and lightning answer a steady breath.' }, veil: { name: 'Veil', color: 0xb88af0, motto: 'Walk where no eye follows.' }, bond: { name: 'Bond', color: 0x8ad07a, motto: 'Vows kept in blood and shared bread.' },
 };
 export interface Skill { id: string; branch: Branch; name: string; desc: string; tier: number; x: number; req: string[]; active?: boolean; cd?: number; cost?: number; glyph: string; max: number; fx?: Partial<Stats>; /** an art: the first rank cannot be bought, only taught. The name of whoever teaches it */ taught?: string }
 const S = (id: string, branch: Branch, tier: number, x: number, glyph: string, name: string, desc: string, req: string[] = [], o: Partial<Skill> = {}): Skill => ({ id, branch, tier, x, glyph, name, desc, req, max: o.active ? 3 : 3, ...o });
 export const SKILLS: Skill[] = [
   // blade
   S('edge', 'blade', 0, 0, '/', 'Whetted Edge', '+7% weapon damage per rank.', [], { fx: { dmg: 0.07 } }),
-  S('lunge', 'blade', 1, -1, '>', 'Lunge', 'Burst forward through everything in the way.', ['edge'], { active: true, cd: 5, cost: 14 }),
-  S('whirl', 'blade', 1, 1, '@', 'Whirl', 'A full turn that pulls the grass with it. Hits all around, breaks light cover.', ['edge'], { active: true, cd: 7, cost: 18 }),
+  S('lunge', 'blade', 1, -1, '>', 'Lunge', 'Burst forward through every foe in your path.', ['edge'], { active: true, cd: 5, cost: 14 }),
+  S('whirl', 'blade', 1, 1, '@', 'Whirl', 'Spin through all foes around you and smash light cover.', ['edge'], { active: true, cd: 7, cost: 18 }),
   S('wind', 'blade', 2, 0, '~', 'Second Wind', '+12 stamina and faster recovery per rank.', ['edge'], { fx: { stam: 12 } }),
-  S('riposte', 'blade', 2, -1, '\\', 'Riposte', 'After a well-timed dodge your next blow lands for +60% per rank.', ['lunge']),
+  S('riposte', 'blade', 2, -1, '\\', 'Riposte', 'After a timed dodge, your next blow deals +60% damage per rank.', ['lunge']),
   S('reaper', 'blade', 3, 1, '%', 'Red Harvest', 'Kills restore 5 health per rank.', ['whirl']),
-  S('sky', 'blade', 4, 0, 'X', 'Skysplitter', 'Throw a crescent that carves through men, trees and walls.', ['wind', 'riposte'], { active: true, cd: 14, cost: 34 }),
+  S('sky', 'blade', 4, 0, 'X', 'Skysplitter', 'Cast a wide crescent that carves through foes, trees, and walls.', ['wind', 'riposte'], { active: true, cd: 14, cost: 34 }),
   // ember
-  S('kindle', 'ember', 0, 0, '*', 'Kindle', 'Hurl a fireball. Sets grass, trees and houses alight. Mind the wind.', [], { active: true, cd: 2.2, cost: 12 }),
-  S('heat', 'ember', 1, -1, ':', 'Inner Heat', '+10% fire damage per rank; you burn less.', ['kindle'], { fx: { fire: 0.1 } }),
-  S('wave', 'ember', 1, 1, '^', 'Flame Wave', 'A rolling fan of fire in front of you.', ['kindle'], { active: true, cd: 9, cost: 26 }),
-  S('brand', 'ember', 2, -1, '+', 'Emberbrand', 'Weapon hits have an 18% chance per rank to ignite.', ['heat']),
-  S('phoenix', 'ember', 3, -1, 'Y', 'Ashes, Again', 'Once per rest, rise from a killing blow in a burst of flame.', ['brand'], { max: 1 }),
+  S('kindle', 'ember', 0, 0, '*', 'Kindle', 'Hurl a fireball that ignites grass, timber, and thatch.', [], { active: true, cd: 2.2, cost: 12 }),
+  S('heat', 'ember', 1, -1, ':', 'Inner Heat', '+10% fire damage per rank; you take less burn damage.', ['kindle'], { fx: { fire: 0.1 } }),
+  S('wave', 'ember', 1, 1, '^', 'Flame Wave', 'Sweep a rolling fan of fire forward.', ['kindle'], { active: true, cd: 9, cost: 26 }),
+  S('brand', 'ember', 2, -1, '+', 'Emberbrand', 'Weapon hits have an 18% chance per rank to ignite foes.', ['heat']),
+  S('phoenix', 'ember', 3, -1, 'Y', 'Ashes, Again', 'Once per rest, rise from a fatal blow in a burst of flame.', ['brand'], { max: 1 }),
   S('mana', 'ember', 2, 1, 'o', 'Banked Coals', '+14 focus per rank.', ['wave'], { fx: { mana: 14 } }),
-  S('meteor', 'ember', 4, 0, '#', 'Meteor', 'Call down a burning stone. Leaves a crater where there used to be something.', ['mana', 'heat'], { active: true, cd: 26, cost: 55 }),
+  S('meteor', 'ember', 4, 0, '#', 'Meteor', 'Call down a burning stone that shatters earth and masonry.', ['mana', 'heat'], { active: true, cd: 26, cost: 55 }),
   // stone
   S('hide', 'stone', 0, 0, '0', 'Stoneskin', '+5 armour and +10 health per rank.', [], { fx: { armor: 5, hp: 10 } }),
-  S('quake', 'stone', 1, -1, '=', 'Quake', 'Slam the ground. Staggers everyone, cracks walls, dents the earth.', ['hide'], { active: true, cd: 9, cost: 24 }),
-  S('wall', 'stone', 1, 1, 'H', 'Raise Earth', 'Pull a rampart out of the ground. It stays.', ['hide'], { active: true, cd: 12, cost: 22 }),
-  S('heft', 'stone', 2, -1, 'M', 'Heft', '+10% stone damage; blows stagger more and break structures faster.', ['quake'], { fx: { stone: 0.1 } }),
-  S('boulder', 'stone', 3, 1, 'O', 'Boulder', 'Tear a rock from the ground and throw it. Real mass, real consequences.', ['wall'], { active: true, cd: 8, cost: 26 }),
-  S('root', 'stone', 2, 1, 'T', 'Rooted', 'Standing still, take 8% less damage per rank.', ['wall']),
-  S('ruin', 'stone', 4, 0, 'V', 'Undermine', 'Open the earth in a long line. What stands on it, falls.', ['heft', 'boulder'], { active: true, cd: 28, cost: 55 }),
+  S('quake', 'stone', 1, -1, '=', 'Quake', 'Slam the earth to stagger nearby foes and crack walls.', ['hide'], { active: true, cd: 9, cost: 24 }),
+  S('wall', 'stone', 1, 1, 'H', 'Raise Earth', 'Raise a stone rampart from the ground to block foes and fire.', ['hide'], { active: true, cd: 12, cost: 22 }),
+  S('heft', 'stone', 2, -1, 'M', 'Heft', '+10% stone damage per rank; blows stagger harder and break structures faster.', ['quake'], { fx: { stone: 0.1 } }),
+  S('boulder', 'stone', 3, 1, 'O', 'Boulder', 'Tear a boulder from the earth and hurl it through foes and walls.', ['wall'], { active: true, cd: 8, cost: 26 }),
+  S('root', 'stone', 2, 1, 'T', 'Rooted', 'While standing still, take 8% less damage per rank.', ['wall']),
+  S('ruin', 'stone', 4, 0, 'V', 'Undermine', 'Split the earth in a long line, dropping everything in its path.', ['heft', 'boulder'], { active: true, cd: 28, cost: 55 }),
   // storm
-  S('spark', 'storm', 0, 0, 'z', 'Spark', 'Lightning that jumps between enemies. Loves water and wet ground.', [], { active: true, cd: 3, cost: 13 }),
-  S('gale', 'storm', 1, -1, '"', 'Gale', 'A wall of wind: throws people, turns arrows, drives fire where you point it.', ['spark'], { active: true, cd: 8, cost: 18 }),
+  S('spark', 'storm', 0, 0, 'z', 'Spark', 'Cast lightning that jumps between foes, stronger on wet ground.', [], { active: true, cd: 3, cost: 13 }),
+  S('gale', 'storm', 1, -1, '"', 'Gale', 'Send a blast of wind that hurls foes, turns arrows, and drives fire.', ['spark'], { active: true, cd: 8, cost: 18 }),
   S('static', 'storm', 1, 1, ';', 'Static', '+10% storm damage per rank.', ['spark'], { fx: { storm: 0.1 } }),
-  S('rain', 'storm', 2, 0, "'", 'Call Rain', 'Bring the weather in. Puts out fires, soaks everything, strengthens storm.', ['gale', 'static'], { active: true, cd: 60, cost: 30 }),
+  S('rain', 'storm', 2, 0, "'", 'Call Rain', 'Call a heavy storm that douses fire and empowers lightning.', ['gale', 'static'], { active: true, cd: 60, cost: 30 }),
   S('quick', 'storm', 3, -1, 'i', 'Quickened', '+4% movement speed per rank.', ['gale'], { fx: { speed: 0.04 } }),
   S('conduct', 'storm', 3, 1, 'w', 'Conductor', 'Lightning jumps to 2 more targets per rank.', ['static']),
-  S('thunder', 'storm', 4, 0, 'W', 'Thunderfall', 'The sky strikes nine times around you.', ['rain'], { active: true, cd: 24, cost: 50 }),
+  S('thunder', 'storm', 4, 0, 'W', 'Thunderfall', 'Call nine lightning strikes down around you.', ['rain'], { active: true, cd: 24, cost: 50 }),
   // veil
-  S('blink', 'veil', 0, 0, '.', 'Blink', 'Step through the world. Leaves outlines of who you were a moment ago.', [], { active: true, cd: 3.2, cost: 10 }),
+  S('blink', 'veil', 0, 0, '.', 'Blink', 'Step across short ground in an instant, leaving faint afterimages.', [], { active: true, cd: 3.2, cost: 10 }),
   S('soft', 'veil', 1, -1, ',', 'Soft Steps', 'Enemies notice you 15% later per rank.', ['blink']),
-  S('double', 'veil', 1, 1, '&', 'Shade', 'Leave a double behind. They will believe it for a while.', ['blink'], { active: true, cd: 14, cost: 22 }),
+  S('double', 'veil', 1, 1, '&', 'Shade', 'Leave a phantom decoy behind while you slip away.', ['blink'], { active: true, cd: 14, cost: 22 }),
   S('eye', 'veil', 2, -1, 'e', 'Keen Eye', '+5% critical chance per rank.', ['soft'], { fx: { crit: 0.05 } }),
   S('echo', 'veil', 2, 1, '(', 'Echoes', 'Your afterimages strike when you do.', ['double']),
-  S('hush', 'veil', 3, 0, '_', 'Hush', 'Vanish for a few breaths. The next strike is a certain critical.', ['eye'], { active: true, cd: 20, cost: 24 }),
-  S('thousand', 'veil', 4, 0, 'N', 'Nowhere, Everywhere', 'Strike every enemy in sight, one blink each.', ['hush', 'echo'], { active: true, cd: 30, cost: 50 }),
+  S('hush', 'veil', 3, 0, '_', 'Hush', 'Vanish for a few breaths; your next strike is a guaranteed critical hit.', ['eye'], { active: true, cd: 20, cost: 24 }),
+  S('thousand', 'veil', 4, 0, 'N', 'Nowhere, Everywhere', 'Flash from foe to foe in sight, striking each once.', ['hush', 'echo'], { active: true, cd: 30, cost: 50 }),
   // bond
-  S('voice', 'bond', 0, 0, 'v', 'Steady Voice', 'People like you a little more. Better prices, easier recruits.', []),
-  S('company', 'bond', 1, -1, 'c', 'Company', '+1 companion per rank.', ['voice']),
-  S('mend', 'bond', 1, 1, 'u', 'Mend', 'Heal yourself and everyone beside you.', ['voice'], { active: true, cd: 16, cost: 28 }),
-  S('rally', 'bond', 2, -1, 'P', 'Rally', 'A shout: allies hit harder and stop being afraid.', ['company'], { active: true, cd: 22, cost: 22 }),
-  S('breaker', 'bond', 2, 1, '8', 'Chainbreaker', 'Freed captives join you and fight. +12% damage against slavers per rank.', ['mend']),
+  S('voice', 'bond', 0, 0, 'v', 'Steady Voice', 'Improve standing with townsfolk for better prices and easier recruits.', []),
+  S('company', 'bond', 1, -1, 'c', 'Company', '+1 companion slot per rank.', ['voice']),
+  S('mend', 'bond', 1, 1, 'u', 'Mend', 'Heal yourself and all nearby allies.', ['voice'], { active: true, cd: 16, cost: 28 }),
+  S('rally', 'bond', 2, -1, 'P', 'Rally', 'Sound a war cry that strengthens allies and steadies their nerve.', ['company'], { active: true, cd: 22, cost: 22 }),
+  S('breaker', 'bond', 2, 1, '8', 'Chainbreaker', 'Freed captives join you in battle. +12% damage against slavers per rank.', ['mend']),
   S('blood', 'bond', 3, 0, 'd', 'Shared Blood', 'Companions gain +15% health and damage per rank.', ['rally', 'breaker']),
-  S('call', 'bond', 4, 0, 'A', 'The Long Call', 'Something very old hears you, and comes walking.', ['blood'], { active: true, cd: 120, cost: 60 }),
+  S('call', 'bond', 4, 0, 'A', 'The Long Call', 'Sound the ancient horn to summon the Walking Hill to your side.', ['blood'], { active: true, cd: 120, cost: 60 }),
 ];
 export const SKILL: Record<string, Skill> = Object.fromEntries(SKILLS.map((s) => [s.id, s]));
 /** the arts, added by the schools: they are not on the wheel until somebody has taught you one */

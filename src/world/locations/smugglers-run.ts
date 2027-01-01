@@ -10,7 +10,7 @@ const WOOD = [0x54402e, 0x4a3a2c, 0x62503a, 0x3e3228];
 
 export default defineCave({
   id: 'smugglers-run',
-  tagline: 'The tide keeps its own accounts.',
+  tagline: 'A sea cavern under Gullhook where stolen cargo waits on sagging planks above black water.',
   size: 160,
   wallH: 5.5,
   water: WL,
@@ -58,7 +58,7 @@ export default defineCave({
     b.arrive(0, 61, 'gullhook');
     b.stairs(0, 67, 0, 3, 3, 2.4, 'plank', 0, 0x54402e);
     lantern(-4.5, 58, 2); lantern(5, 44, 1.9, 0.8); cargo(-6, 54, 5, 2);
-    b.lore(3.5, 57, 'Chalked on the rock', '"TIDE IN: swim. TIDE OUT: walk. TIDE WRONG: leave." A later hand has added: "It has been wrong since spring."');
+    b.lore(3.5, 57, 'Chalked on the rock', 'Tide in: swim. Tide out: walk. Tide wrong: turn back. Beneath in charcoal: It has run wrong since spring.');
 
     // ---------------- the lagoon: a causeway of planks and the little ship nobody admits to
     walk([[-4, 22], [-7, 9], [-3, 0], [2, -10], [0, -22]], 2.6, 0);
@@ -78,20 +78,20 @@ export default defineCave({
     b.deck(-22, 6, 4, 6, 0.02, { posts: 4 });
     lantern(-25, 11, 2.2, 1.1); lantern(-30, 1, 2, 0.8);
     b.cart(-31, 4, 0.9, 'crates'); cargo(-28, -1, 9, 2.6); b.spot('dock', -20, 6); b.spot('work', -23, 4, { job: 'fisher' });
-    b.npc(-25, 7, { name: 'Harbourmaster Nobody', role: 'merchant', race: 'durn', shop: 'black', lines: ['There is no harbour. So there is no fee. The fee is five.', 'Nothing here is stolen. It is resting.', 'Do not go past the wading passage with a lamp you like.'] });
+    b.npc(-25, 7, { name: 'Harbourmaster Nobody', role: 'merchant', race: 'durn', shop: 'black', lines: ['Officially this cove has no harbour, which saves paperwork when I collect five marks for tying up.', 'Nothing stacked on these planks is stolen goods; it is simply resting between manifests.', 'Carry a cheap lantern if you wade past the east passage, because salt mist ruins good brass.'] });
     cargo(-49, 36, 14, 4); cargo(-40, 39, 7, 2.5); cargo(-52, 26, 6, 2);
     b.cage(-37, 25, 1.8, 1.8); b.cage(-35, 27.6, 1.4, 1.4);
     b.table(-43, 28, 0.3); b.bench(-43, 29.2, Math.PI + 0.3); b.bench(-43, 26.8, 0.3); b.campfire(-47, 25); b.bed(-53, 33, 1.4); b.bed(-51, 39, 2.2);
     lantern(-42, 33, 2.1, 1); lantern(-52, 30, 1.8, 0.7);
     b.spot('tavern', -43, 27); b.spot('sit', -45, 26);
-    b.npc(-45, 33, { name: 'Dice Morwen', role: 'thief', weapon: 'dagger', lines: ['We lost three to the strand past the grotto. They went to "return her hat".', 'The sealed crates are for the capital. Do not shake them. They shake back.'], quest: 'Carry the Captain her hat.' });
+    b.npc(-45, 33, { name: 'Dice Morwen', role: 'thief', weapon: 'dagger', lines: ['Lost three hands to the sandbar past the grotto after they went down to return the Captain\'s hat.', 'Leave those nailed crates bound for the capital well alone. Whatever\'s inside shifts when you tilt them.'], quest: 'Carry the Captain her hat.' });
     b.chest(-54, 37, 2, { hidden: true });
     b.lair(-33, 33, 'rat', 3, { level: 5 });
 
     // ---------------- the counting ledge: ledgers, coin, and what the crabs think of it
     b.table(25, -8, -0.6); b.shelf(29, -11, -0.9, true); lantern(27, -4, 1.9, 1); cargo(29, -2, 5, 1.6);
     b.chest(27, -10.5, 2);
-    b.lore(24, -5.5, 'The smugglers\' ledger', '"Salt, 40 sacks. Silk, 6 bolts. Persons, 0. We do not carry persons." Under it, underlined twice: "Sleet checks."');
+    b.lore(24, -5.5, 'The smugglers\' ledger', '"Salt, 40 sacks. Silk, 6 bolts. Passengers, 0. We carry no passengers." Underlined twice below: "Sleet inspects the manifests."');
     b.lair(22, -2, 'crab', 2, { level: 6 });
 
     // ---------------- the wading passage and the drowned grotto
@@ -125,14 +125,14 @@ export default defineCave({
     b.light(-9, 3.6, -48, 0x40e0a8, 1.6, 20, { part: c, flicker: 0.25 });
     for (const [x, z] of [[-18, -42], [1, -44], [-13, -37]] as const) lantern(x, z, 1.2, 0.6, 0x70e0b0);
     for (let i = 0; i < 26; i++) { const x = b.rng.range(-20, 3), z = b.rng.range(-52, -38); if (i % 4 === 0) b.beam('rust', [x, 0.04, z], [x + b.rng.range(-0.8, 0.8), 0.1, z + b.rng.range(-0.8, 0.8)], 0.07); else b.part('sphere', i % 4 === 1 ? 'bone' : 'gold', x, -0.07, z, 0.3, 0.2, 0.3, { color: i % 4 === 1 ? 0xc8c0a8 : 0xa88430, solid: false }); }
-    b.boss(-9, -45, { name: 'Captain Wrenna Saltgrave', body: 'wraith', level: 13, scale: 1.7, color: 0x3a6a68, drops: 'tide-cutlass', intro: 'She looks up from charts of a sea that has moved. "You are late, sailor. Is the tide in? Answer carefully."' });
+    b.boss(-9, -45, { name: 'Captain Wrenna Saltgrave', body: 'wraith', level: 13, scale: 1.7, color: 0x3a6a68, drops: 'tide-cutlass', intro: 'She lifts her eyes from charts of a vanished coastline. "You are late on watch, sailor. Tell me whether the tide is making."' });
     b.chest(-9, -52.2, 3, { y: 0.1 });
 
     // ---------------- the washer's niche (secret)
     b.bed(-42, -46, 1.9); b.campfire(-37, -44); cargo(-40, -40, 3, 1);
     b.cloth(-38, 1.4, -39.5, 2.6, 1.2, 0x8a8878); b.box('rope', -38, 2.6, -39.5, 3.4, 0.05, 0.05, { ghost: true });
     b.chest(-43, -41, 4, { hidden: true });
-    b.lore(-36.5, -46.5, 'Washed and folded', 'A captain\'s coat, mended many times, folded on a flat stone. Pinned to it: "I did her washing twenty-six years. Somebody tell her she can stop."');
+    b.lore(-36.5, -46.5, 'Washed and folded', 'A mended captain\'s coat folded on a flat stone, pinned with a scrap reading: "I washed her salt wool for twenty six years; somebody tell her I am done."');
 
     // ---------------- the sea arch: a slot of night sky and surf
     for (const [x, z, s] of [[54, 2, 4], [55, 18, 4.5], [46, 22, 3], [45, -2, 3]] as const) rock(x, z, s, -2.6, 0.75);

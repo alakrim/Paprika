@@ -10,7 +10,7 @@ const TOP = 7;
 
 export default defineLocation({
   id: 'crows-keep',
-  tagline: 'Toll is what you have. Tax is what you had.',
+  tagline: 'A broken margrave\'s castle behind sharpened stakes, now holding an outlaw court.',
   settlement: { faction: 'crows', pop: 10, races: { human: 6, gorrak: 2, ashen: 1, fenling: 1 }, wealth: 3, yields: { food: 1 } },
 
   terrain(t) {
@@ -44,7 +44,7 @@ export default defineLocation({
       for (let i = -3; i <= 3; i++) { b.beam('rope', [i * 1.1, 5.4, 0], [i * 1.1, 4.7 - (i & 1) * 0.3, 0], 0.04); b.sphere(i % 2 ? 'bone' : 'metal', i * 1.1, 4.6 - (i & 1) * 0.3, 0, 0.18, { solid: false }); }
       b.spot('gate', 0, 2); b.spot('guard', -2.8, -1); b.spot('guard', 2.8, -1);
     });
-    npc(6.5, 29.5, { name: 'Gate Crow Snib', role: 'guard', race: 'human', faction: 'crows', weapon: 'spear', lines: ['Password. No? Money, then. Money is also a password.', 'Chief sits on a king\'s chair. Gets splinters. Gold splinters.', 'We do NOT sell people to the Chain. We had a vote. It was close.'] });
+    npc(6.5, 29.5, { name: 'Gate Crow Snib', role: 'guard', race: 'human', faction: 'crows', weapon: 'spear', lines: ['Give the countersign. No sign? Then drop silver in the bucket and keep moving.', 'The Chief rules from a gilded throne and still gets gold splinters in her woolens.', 'We don\'t sell prisoners to the Chain slavers. Took a yard vote on it, though half the knives came out before the count ended.'] });
 
     // ---------------------------------------------------------------- the broken keep (landmark)
     const wallPiece = (x: number, z: number, w: number, d: number, h: number, i: number) => b.box('stone', x, TOP - 1, z, w, h + 1, d, { color: shade(STONE, 0.86 + (i % 4) * 0.07), fixed: h > 8 });
@@ -78,11 +78,11 @@ export default defineLocation({
     b.spot('tavern', -3.5, -9, {}, TOP + 0.3); b.spot('tavern', 3.5, -9, {}, TOP + 0.3); b.spot('tavern', 0, -8, {}, TOP + 0.3);
     b.spot('work', 0, -14, { job: 'ruler' }, TOP + 0.3);
     b.light(0, TOP + 4, -12, 0xff9440, 1.3, 15, { flicker: 0.35 });
-    npc(0, -13.6, { name: 'Mother Carrion', role: 'ruler', race: 'ashen', faction: 'crows', weapon: 'axe', level: 9, lines: ['Admire the chair. Everyone does, then they ask whose it was. Mine.', 'Crown calls me a thief. The Crown takes a tenth of everything with a smile and a stamp.', 'My boys say there\'s a lit street in the old capital. My boys have stopped going there.', 'There\'s a way into the tower that isn\'t the door. No, I shan\'t.'], quest: 'Bring her the crown of the last king from under the old dome. Or his seal. She is flexible.' }, TOP + 0.3);
+    npc(0, -13.6, { name: 'Mother Carrion', role: 'ruler', race: 'ashen', faction: 'crows', weapon: 'axe', level: 9, lines: ['Look well upon the throne. Strangers always ask whose hall it came from, yet it sits under my banner now.', 'The Crown names me a bandit. That same Crown levies a tenth of every harvest with a wax seal and a pike.', 'My riders report lantern light along a sunken avenue in old Vael. Even my boldest scouts refuse to cross that street.', 'There is a dry passage into the corner tower that bypasses the stair, though I do not hand out secrets for nothing.'], quest: 'Bring her the crown of the last king from beneath the old dome, or his seal if the vault yields nothing else.' }, TOP + 0.3);
     b.spot('store', 5, -15, {}, TOP + 0.3);
     // way under the floor: a squeeze behind the back wall, reached from the west rubble
     b.chest(-4, -21.3, 4, { y: TOP, hidden: true });
-    b.spot('lore', -1.8, -21.2, { title: 'Wedged in a crack behind the hall', text: 'Inventory of the Margrave, last page: One chair, gilt. One wife, departed. One debt to the salt traders, large. Should the chair go missing, so much the better.' }, TOP);
+    b.spot('lore', -1.8, -21.2, { title: 'Wedged in a crack behind the hall', text: 'Final ledger of the Margrave: one gilded chair, one departed wife, and a steep debt to the salt factors. Should the chair disappear, consider the account settled.' }, TOP);
 
     // ---------------------------------------------------------------- the tower climb
     flight(17.5, -10, TOP, 17.5, -23, TOP + 7.5, 1.7);
@@ -114,8 +114,8 @@ export default defineLocation({
     // ---------------------------------------------------------------- the cage yard
     for (const [x, z] of [[-13, 2], [-13, 5.5], [-9, 8]] as const) on(x, z, () => { b.box('darkstone', 0, -0.3, 0, 2.8, 0.45, 2.8, { walk: true }); b.cage(0, 0, 2.2, 2.4, 0.15); });
     on(-10, 3, () => { b.box('wood', 0, 0, 0, 0.3, 2.4, 0.3); b.box('rust', 0.3, 1.9, 0, 0.12, 0.5, 0.12, { solid: false }); });
-    npc(-10.5, 5.2, { name: 'Caged Merchant Ferro', role: 'merchant', race: 'human', faction: 'free', lines: ['Psst. The key is on the big one. The big one naps after supper.', 'I am worth forty crowns in ransom. My family has offered six.', 'There is a gap in the stakes on the west side. I watched a boy use it.', 'If I get out I will never travel the river road again. Or only for very good money.'], quest: 'Break the lock on his cage and see him safe to Brackenford.' }, TOP);
-    b.spot('lore', -7.5, 6.5, { title: 'Tally scratched on a cage post', text: 'Days: a great many strokes. Underneath: the chief fed me from her own bowl. This is somehow worse.' }, TOP);
+    npc(-10.5, 5.2, { name: 'Caged Merchant Ferro', role: 'merchant', race: 'human', faction: 'free', lines: ['Keep your voice down. The tall guard carries the iron key on his belt and nods off after mutton stew.', 'My guild values me at forty crowns, yet my cousins only sent six by the last courier.', 'There\'s a loose timber gap behind the west palisade. I saw a scullery boy slip right through it at dusk.', 'Get me clear of these cages and I won\'t haul freight on the river road again unless the margin doubles.'], quest: 'Break the lock on his cage and see him safely back to Brackenford.' }, TOP);
+    b.spot('lore', -7.5, 6.5, { title: 'Tally scratched on a cage post', text: 'Dozens of tallies for days in iron. Scratched lower down: the Chief tossed me stew from her own trencher, which somehow leaves me colder than starving.' }, TOP);
     // cook fires, tents, stalls of stolen goods
     on(-2, 2, () => b.campfire(0, 0)); on(12, 6, () => b.campfire(0, 0));
     on(14.5, 0.5, () => b.tent(0, 0, 0, 0x4a3c38, 1), -1.3);
@@ -131,7 +131,7 @@ export default defineLocation({
     b.cart(10, 30, 0.8, 'crates'); b.cart(-4, 36, -0.7, 'cage');
     // gibbet by the road
     on(12, 36, () => { b.box('wood', 0, -0.3, 0, 0.35, 5, 0.35); b.beam('wood', [0, 4.5, 0], [1.8, 4.7, 0], 0.22); b.beam('rope', [1.6, 4.6, 0], [1.6, 3.4, 0], 0.05); b.cage(1.6, 0, 1, 1.5, 1.9); });
-    b.lore(11, 37.4, 'Board under the gibbet', 'THIS IS WHAT HAPPENS. (The cage is empty. Someone has added: WHAT DOES?)');
+    b.lore(11, 37.4, 'Board under the gibbet', 'Warning to road thieves: this cage awaits trespassers. Someone has chalked below the empty iron: awaits whom?');
     // the ferry-box: a stash outside the stakes on the west side
     b.chest(-31, -16, 2, { hidden: true }); b.rocks(-32.5, -17.5, 2, 4, 0.8, 1.6);
 
