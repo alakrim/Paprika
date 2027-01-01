@@ -183,7 +183,7 @@ export class Minds implements Part {
       }
       return;
     }
-    if (now < this.next || g.realm.id !== 'over' || g.paused || g.busy || P.mount || !P.alive || g.active.some((b) => b.target === P)) return; let best: Call | null = null;
+    if (now < this.next || g.realm.id !== 'over' || g.paused || g.busy || g.staged || P.mount || !P.alive || g.active.some((b) => b.target === P)) return; let best: Call | null = null;
     for (const a of g.active) { if (!a.mind || !a.alive || a.target || a.downed || a.anim === 'sleep' || a.task?.kind === 'errand' || a.task?.say === 'trial' || this.L.summoned(a) || hypot2(a.x - P.x, a.z - P.z) > 30 || Math.random() < 0.5) continue; const c = this.why(a); if (c && c.v + Math.random() * 0.4 > (best?.v ?? 0.6)) best = c; }
     if (!best) { this.next = now + 0.12; return; } const a = g.byId(best.who)!; this.call = best; this.next = now + (SMALL.has(best.k) ? 3.6 : 2.6); this.asked[`${a.id}:${best.k}`] = g.day; if (SMALL.has(best.k)) this.asked[`*:${best.k}`] = g.day; if (best.k === 'warn' && best.w) this.asked[`${best.w}:warn`] = g.day; a.route = null; a.task = { kind: 'errand', x: P.x, z: P.z, t: 0, dur: 40, stage: 0, who: P.id, say: 'come' };
   }

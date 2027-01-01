@@ -1,4 +1,6 @@
 import './ui/ui.css';
+import { arm, type Role } from './sim/roles';
+import type { Prologue } from './game/prologue';
 import { Audio } from './audio/audio';
 import { Bench } from './bench';
 import { Game, SAVE_KEY } from './game/game';
@@ -34,16 +36,16 @@ async function boot() {
 
   // behind the title the camera drifts over the first town
   await step('Waking the people', 0.96); const a = ATLAS_BY_ID.brackenford; g.begin(); P.warm(a.x, a.z); g.paused = true; let playing = false, benching = false, t0 = performance.now(), slow = 0;
-  const start = async (saved: string | null, seed?: string) => {
+  const start = async (saved: string | null, seed?: string, opening = false) => {
     ui.fade(true); await new Promise((r) => setTimeout(r, 420)); t.className = 'load'; t.innerHTML = '<div class="st">Finding everyone a bed</div>'; await idle();
     if (saved) { try { g.restore(JSON.parse(saved)); g.begin(); const d = JSON.parse(saved); if (d.realm && d.realm !== 'over' && CAVES.some((c) => c.id === d.realm)) await g.enter(d.realm); } catch (e) { console.warn('save unreadable', e); saved = null; } }
     if (!saved) { g.soc.populate(seed?.trim().slice(0, 40) || q.get('seed') || seedName()); g.soc.strays(); g.begin(); }
-    ui.buildMap(); t.remove(); playing = true; nextAt = 0; avgDt = 0; t0 = performance.now(); g.paused = false; ui.show(true); ui.fade(false); if (!saved) { ui.banner('Paprika', `The year ${g.soc.hist?.year}. You wake on a riverbank. Someone has already named the town after you left it.`); g.hour = 7.4; g.regionT = 8; }
+    ui.buildMap(); t.remove(); playing = true; nextAt = 0; avgDt = 0; t0 = performance.now(); g.paused = false; ui.show(true); ui.fade(false); if (!saved) { g.hour = 7.4; g.regionT = 8; if (opening) (g.parts.get('prologue') as Prologue).open(); else ui.banner('Paprika', `The year ${g.soc.hist?.year}. You wake on a riverbank. Someone has already named the town after you left it.`); }
   };
   const has = stored(); t.className = ''; t.innerHTML = `<h1>Paprika</h1><p>a red scarf, a broken crown, a world that keeps going</p>${has ? '<button class="btn" id="go">Continue</button>' : ''}<button class="btn" id="new">${has ? 'New life' : 'Begin'}</button><div class="sd"><label for="seed">World</label><input id="seed" maxlength="40" autocomplete="off" spellcheck="false"><button id="dice" aria-label="Another world">another</button></div><button class="lk" id="bn">Benchmark this device at High, about 90 seconds</button><button class="lk" id="bw">Benchmark a war, about 90 seconds</button><div class="cr">An open world that does not wait for you. Best with sound.</div>`;
   const press = (id: string, f: () => void) => { const b = document.getElementById(id); if (b) b.onclick = () => { audio.unlock(); (document.querySelectorAll('#title .btn') as NodeListOf<HTMLButtonElement>).forEach((e) => (e.disabled = true)); f(); }; };
   const sd = document.getElementById('seed') as HTMLInputElement; sd.value = q.get('seed') ?? seedName(); document.getElementById('dice')!.onclick = () => { sd.value = seedName(); };
-  let sure = false; press('go', () => start(has)); const nb = document.getElementById('new')!; nb.onclick = () => { audio.unlock(); if (has && !sure) { sure = true; nb.textContent = 'Let the old life go?'; return; } (document.querySelectorAll('#title .btn') as NodeListOf<HTMLButtonElement>).forEach((e) => (e.disabled = true)); start(null, sd.value); };
+  let sure = false; press('go', () => start(has)); const nb = document.getElementById('new')!; nb.onclick = () => { audio.unlock(); if (has && !sure) { sure = true; nb.textContent = 'Let the old life go?'; return; } (document.querySelectorAll('#title .btn') as NodeListOf<HTMLButtonElement>).forEach((e) => (e.disabled = true)); start(null, sd.value, true); };
 
   const bench = async (quick = false, kind: 'tour' | 'war' | 'probe' = 'tour') => {
     benching = true; t.remove(); const B = new Bench({ g, R, P, ui, level, loadMs, make: (k, l) => makeCreature(k, l, new Rng(Math.random() * 1e9)), apply, choose: (l) => { ui.set.q = l; try { localStorage.setItem('paprika.set', JSON.stringify(ui.set)); } catch { /* private mode */ } } }, quick, kind === 'probe' ? 'war' : kind); return kind === 'probe' ? B : B.run();
@@ -64,11 +66,11 @@ async function boot() {
     if (ui.set.q === 'auto' && document.visibilityState === 'visible') { avgDt = avgDt ? avgDt * 0.9 + dt * 0.1 : dt; const budget = Math.max(0.026, (1 / cap) * 1.35); if (avgDt > budget) slow += dt; else slow *= 0.985; if (slow > 5) { slow = 0; avgDt = 0; if (level === 'high') apply('mid'); else if (level === 'mid') apply('low'); else if (R.q.scale > 0.75) { R.q.scale = 0.75; R.q.grass = 0.3; R.resize(); } } }
   };
   document.addEventListener('visibilitychange', () => { const h = document.visibilityState === 'hidden'; audio.suspend(h); if (!h) { nextAt = 0; t0 = performance.now(); } if (h && playing) g.save(); });
-  Object.assign(window as any, { ATLAS: ATLAS_BY_ID, game: g, R, P, ui, audio, __start: start }); (g as any).__mk = (k: string, l: number) => makeCreature(k, l, new Rng(Math.random() * 1e9));
+  Object.assign(window as any, { ATLAS: ATLAS_BY_ID, game: g, R, P, ui, audio, __start: start }); (g as any).__mk = (k: string, l: number, role?: Role) => { const r = new Rng(Math.random() * 1e9), a = makeCreature(k, l, r); if (role) arm(a, role, r); return a; };
   // a new version of the page: keep the life that was being lived
   const hot = (window as any).claude?.hot; hot?.snapshot?.(() => { if (playing) g.save(); return { resume: playing }; }); hot?.ready?.((d: any) => { if (d?.resume && !playing && stored()) void start(stored()); });
   const loadMs = performance.now(); (window as any).__bench = bench;
-  if (q.has('play')) { audio.unlock(); await start(null); } if (!q.has('manual')) requestAnimationFrame(frame); (window as any).__booted = true;
+  if (q.has('play')) { audio.unlock(); await start(null, undefined, q.has('scene')); } if (!q.has('manual')) requestAnimationFrame(frame); (window as any).__booted = true;
 }
 
 if (q.has('preview')) import('./preview').then((m) => m.preview(q));

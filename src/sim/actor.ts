@@ -1,4 +1,5 @@
 import { clamp, hash2, Rng } from '../core/math';
+import type { Role, Special } from './roles';
 import type { Anim, Look, Posed, Ragdoll, WeaponKind } from '../render/bodies';
 import { FACTIONS, RACES, Species, SPECIES, Item, WEAPONS } from '../game/data';
 import type { Spot } from '../world/realm';
@@ -55,7 +56,7 @@ export const setNextId = (n: number) => { NEXT = Math.max(NEXT, n); };
 
 export class Actor implements Posed {
   id = NEXT++;
-  name = ''; race = 'human'; faction = 'free'; realm = 'over'; sp: Species; level = 1;
+  name = ''; /** which entry of the bestiary a creature was made from; '' for people */ kind = ''; race = 'human'; faction = 'free'; realm = 'over'; sp: Species; level = 1;
   x = 0; y = 0; z = 0; yaw = 0; vx = 0; vy = 0; vz = 0; kx = 0; kz = 0; air = 0; speed = 0; phase = 0;
   look!: Look; anim: Anim = 'idle'; at = 0; animDur = 1; swing = 0; seed = 0; hand = new Float32Array([0.36, 0.9, 0.1, -0.36, 0.9, 0.1, 0, 0, 1]); tip = new Float32Array(3); base = new Float32Array(3); flash = 0;
   trail?: number[][]; path?: number[][];
@@ -67,6 +68,10 @@ export class Actor implements Posed {
   party: number = 0; companion = false; active = false; lair: string | null = null; boss: Spot | null = null; hx = 0; hz = 0; pushT = 0; bark = ''; barkT = 0; tool: WeaponKind | null = null; holdWeapon: WeaponKind = 'none'; weaponId = 'sword'; carry = false; mount: Steed | null = null; beast = 0; grown = 1;
   /** seat: how high the saddle is, when in one. own: answers to the player. calm: seconds of not minding you. trust: how far a wild thing has come round. stall: for sale, and where */
   seat = 0; own = false; calm = 0; trust = 0; stall: string | null = null;
+  /** how this one fights: its role, the large move it is in the middle of, and how long its shield stays down */
+  role: Role | null = null; roleCd = 0; special: Special = ''; act = 0; aim: [number, number, number] | null = null; sighted = false; guard = 0; stage = 0;
+  /** part of a staged scene: fights the traveller and nobody else, and nobody else fights it */
+  scene = false;
   constructor(sp: Species) { this.sp = sp; this.seed = this.id * 1.37; }
   get person() { return this.mind !== null; }
   play(a: Anim, dur: number, swing = 0) { this.anim = a; this.at = 0; this.animDur = dur; this.swing = swing; }
@@ -95,7 +100,7 @@ export function makePerson(r: Rng, race: string, faction: string, job: string, l
   a.weaponId = ({ spear: 'spear', axe: 'axe', bow: 'spear', tool: 'axe', sword: 'sword', hammer: 'hammer', none: 'none' } as any)[a.look.weapon] ?? 'sword'; a.phase = r.range(0, 6); a.yaw = r.range(0, 6.28); a.strafe = r.chance(0.5) ? 1 : -1; return a;
 }
 export function makeCreature(kind: string, level: number, r: Rng): Actor {
-  const s = SPECIES[kind] ?? SPECIES.wolf, a = new Actor(s), k = 1 + (level - 1) * 0.17; a.name = s.name; a.faction = s.faction; a.level = level; a.race = kind;
+  const s = SPECIES[kind] ?? SPECIES.wolf, a = new Actor(s), k = 1 + (level - 1) * 0.17; a.name = s.name; a.kind = kind; a.faction = s.faction; a.level = level; a.race = kind;
   if (s.human) { const race = kind === 'cultist' ? 'ashen' : r.weighted([['human', 6], ['durn', 1], ['gorrak', kind === 'bandit' ? 1.4 : 0.3], ['ashen', 1]] as const); a.look = dress(makeLook(r, race), kind === 'slaver' ? 'slaver' : 'warrior', kind === 'cultist' ? 'cinder' : s.faction); a.look.weapon = r.pick(['sword', 'axe', 'spear', 'hammer', 'dagger'] as const); a.look.hood = r.chance(0.5); a.look.shield = r.chance(0.25); if (kind === 'cultist') { a.look.robe = true; a.look.hood = true; a.look.glow = 0xff7a2a; a.look.weapon = r.pick(['staff', 'dagger'] as const); } a.race = race; }
   else a.look = { body: s.body, scale: s.scale * r.range(0.92, 1.1), skin: s.skin, cloth: s.cloth ?? s.skin, cloth2: s.cloth2 ?? s.skin, hair: 0x2a2420, robe: s.robe, hood: s.hood, glow: s.glow, weapon: s.weapon ?? 'none', stout: kind === 'ogre' ? 1.25 : kind === 'golem' ? 1.35 : 1 };
   a.holdWeapon = a.look.weapon; a.weaponId = WEAPONS[a.look.weapon] ? a.look.weapon : 'none'; a.maxHp = a.hp = Math.round(s.hp * k); a.dmg = s.dmg * (1 + (level - 1) * 0.12); a.moveSpeed = s.speed; a.radius = s.radius; a.height = s.height; a.poise = s.poise; a.armor = level * 1.5 + (s.poise > 80 ? 14 : 0); a.phase = r.range(0, 6); a.yaw = r.range(0, 6.28); a.strafe = r.chance(0.5) ? 1 : -1; if (kind === 'titan') a.trail = [[], [], [], []]; return a;
